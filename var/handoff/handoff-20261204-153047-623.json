@@ -1,0 +1,285 @@
+{
+  "handoffVersion": 1,
+  "confirmedAt": "2026-12-04T15:30:46.527Z",
+  "problemText": "仓库里有一批化肥，第一次取出总数的2/5，第二次取出总数的1/3少12袋，这时仓库里还剩24袋，两次共取出多少袋？",
+  "problemType": "word",
+  "boardFocus": "relation_understanding",
+  "relatedKnowledge": [
+    {
+      "知识点": "分数应用题",
+      "考点": "已知部分量及其对应分率求总量：总量=部分量/对应分率",
+      "策略方法": "将两次取走的量合并，剩余量对应分率合并，先求出总数，再求出取走的总量",
+      "总结归纳": "解决分数应用题，核心是找准对应关系，统一标准量"
+    },
+    {
+      "知识点": "分数的加减运算",
+      "考点": "同分母或异分母分数加法，计算剩余量对应的分率",
+      "策略方法": "两次取出量占总数的分率分别为2/5和1/3，相加得到两次取出量占总数的分率",
+      "总结归纳": "先算出两次取出占总数的比例和，再减去它即为剩余量占比"
+    },
+    {
+      "知识点": "列方程解分数应用题",
+      "考点": "设总数为x，列出方程：2/5x + 1/3x - 12 + 24 = x",
+      "策略方法": "设未知数，根据题意列出方程求解，再代入求出第一次和第二次取走的量",
+      "总结归纳": "设未知数是解分数应用题的常用方法，逻辑清晰，不易出错"
+    }
+  ],
+  "knowledgeAnalysis": {
+    "teachingFocus": "掌握分数应用题中“已知部分量与对应分率，求总量”的解题思路，能列方程或分数算式解决实际问题",
+    "keyFormulaList": [
+      "总量 = 部分量 ÷ 对应分率",
+      "方程: (2/5 + 1/3)x - 12 = 24",
+      "x - 2/5x - 1/3x + 12 = 24"
+    ],
+    "formulaHints": [
+      "求总量公式：总量 = 部分量 ÷ 对应分率，用于根据剩余量和剩余占总数分率求总数",
+      "分数加法：2/5 + 1/3 = 11/15，用于合并两次取出的分数比例",
+      "方程法：设总数为x，根据“取出总量 - 12 = 24”列方程 x·11/15 - 12 = 24，求出x"
+    ],
+    "commonMistakes": [
+      "没有统一标准量，把两次取出的分数直接相加后再减去12袋，忘记12袋是绝对量而非分率",
+      "列方程时等量关系列错，如将“第二次取出1/3少12袋”错误写成 x/3 - 12，而没有注意这是取出量，在求剩余量时符号处理错误",
+      "计算分数加法 2/5 + 1/3 时，错误地得到 3/8，而不是 11/15"
+    ]
+  },
+  "suggestedGrade": "",
+  "uncertainItems": [],
+  "suggestedLayout": null,
+  "imageKind": "text_only",
+  "keepOriginal": false,
+  "sourceImageUrl": null,
+  "sourceImageName": null,
+  "hasSourceImage": false,
+  "coordinateSpec": {
+    "coordinateSystem": "百分比坐标（0—100），原点左上",
+    "format": {
+      "region": "区域：[左%, 上%, 宽%, 高%]，所有百分比最多保留 2 位小数",
+      "point": "起点/终点：[x%, y%]"
+    },
+    "example": "若分析区动作锚点为 [6, 40.62]，则动作参考点为 [6, 40.62]（40.62 = 默认分析区 y，见 boardLayout.js DEFAULT_BOARD_PLAN 派生）"
+  },
+  "zoneAnchors": {
+    "question": {
+      "label": {
+        "x": 5.7,
+        "y": 6.6,
+        "w": 7.1
+      },
+      "labelStartCoord": {
+        "x": 5.7,
+        "y": 6.6
+      },
+      "regionStartCoord": {
+        "x": 6,
+        "y": 13.2,
+        "w": 40.4,
+        "h": null
+      }
+    },
+    "analysis": {
+      "label": {
+        "x": 5.7,
+        "y": 34.5,
+        "w": 7.2
+      },
+      "labelStartCoord": {
+        "x": 5.7,
+        "y": 34.5
+      },
+      "regionStartCoord": {
+        "x": 6,
+        "y": 40.62,
+        "w": 44,
+        "h": 54.38
+      }
+    },
+    "solution": {
+      "label": {
+        "x": 53.7,
+        "y": 6.6,
+        "w": 7.4
+      },
+      "labelStartCoord": {
+        "x": 53.7,
+        "y": 6.6
+      },
+      "regionStartCoord": {
+        "x": 54,
+        "y": 14,
+        "w": 40,
+        "h": 44
+      }
+    },
+    "summary": {
+      "label": {
+        "x": 53.7,
+        "y": 62,
+        "w": 7.2
+      },
+      "labelStartCoord": {
+        "x": 53.7,
+        "y": 62
+      },
+      "regionStartCoord": {
+        "x": 54,
+        "y": 69.5,
+        "w": 40,
+        "h": 22
+      }
+    }
+  },
+  "topicLayout": {
+    "topicLabel": {
+      "x": 5.7,
+      "y": 6.6,
+      "w": 7.1
+    },
+    "question": {
+      "x": 6,
+      "y": 13.2,
+      "w": 40.4,
+      "fontSize": 30
+    },
+    "image": null,
+    "keepOriginal": false,
+    "blocks": null
+  },
+  "boardPlan": {
+    "canvas": {
+      "w": 1726,
+      "h": 980
+    },
+    "layoutMode": "portrait",
+    "topicBottomPct": 26.45,
+    "topicLabel": {
+      "x": 5.7,
+      "y": 6.6,
+      "w": 7.1
+    },
+    "question": {
+      "x": 6,
+      "y": 13.2,
+      "w": 40.4,
+      "fontSize": 30
+    },
+    "image": null,
+    "analysisLabel": {
+      "x": 5.7,
+      "y": 34.5,
+      "w": 7.2
+    },
+    "analysis": {
+      "x": 6,
+      "y": 40.62,
+      "w": 44,
+      "h": 54.38
+    },
+    "solutionLabel": {
+      "x": 53.7,
+      "y": 6.6,
+      "w": 7.4
+    },
+    "solution": {
+      "x": 54,
+      "y": 14,
+      "w": 40,
+      "h": 44
+    },
+    "summaryLabel": {
+      "x": 53.7,
+      "y": 62,
+      "w": 7.2
+    },
+    "summary": {
+      "x": 54,
+      "y": 69.5,
+      "w": 40,
+      "h": 22
+    },
+    "plannedAt": "2026-12-04T15:30:39.125Z",
+    "method": "verified-layout-rule",
+    "overflow": false
+  },
+  "canvasParams": {
+    "canvasSize": {
+      "width": 1726,
+      "height": 980,
+      "unit": "px",
+      "origin": "左上角(0,0), X向右Y向下"
+    },
+    "coordinateSystem": "百分比坐标 0-100",
+    "fontSource": {
+      "handwriting": {
+        "family": "LikeJianJianTi",
+        "choice": "lijian",
+        "fontStack": "\"LikeJianJianTi\", \"平方乔木体\", \"平方韶华体\", \"平方上上谦体\", \"平方三生体\", \"PingFangSaTuoTi\", KaiTi, STKaiti, \"PingFang SC\", serif",
+        "label": "手写体（分析/解答/总结板书，主字体=LikeJianJianTi CDN 490）",
+        "fontWeight": "normal",
+        "cssHref": "/fonts/board-local.css",
+        "cssHrefFallbacks": [
+          "/fonts/board-local.css"
+        ],
+        "loadSnippet": "<link href=\"/fonts/board-local.css\" onload=\"this.rel='stylesheet'\" rel=\"preload\" as=\"style\" crossorigin />",
+        "loadSnippetFallbacks": "",
+        "fallbackSnippet": "<noscript><link rel=\"stylesheet\" href=\"/fonts/board-local.css\" /></noscript>",
+        "usage": "渲染前必须先加载该 CSS（font-family: \"LikeJianJianTi\"; font-weight: normal），字体栈 fallback 顺序见 fontStack；490 不可用时按栈降级"
+      },
+      "question": {
+        "family": "微软雅黑（印刷体，本地字体）",
+        "stack": "\"Microsoft YaHei\"",
+        "label": "印刷体（题目层，微软雅黑本地字体，不加载网络字体）",
+        "fontWeight": "normal"
+      }
+    },
+    "fontSize": {
+      "question": {
+        "px": 30,
+        "family": "微软雅黑（印刷体，30px）",
+        "color": "黑色"
+      },
+      "analysis": {
+        "px": 40,
+        "family": "LikeJianJianTi（手写体，网络字体 fontSource.handwriting 主 CDN 490，font-weight: normal，约题目的1.2~1.5倍，推荐40px）",
+        "color": "红色"
+      },
+      "solution": {
+        "px": 40,
+        "family": "LikeJianJianTi（手写体，网络字体 fontSource.handwriting 主 CDN 490，font-weight: normal，约题目的1.2~1.5倍，推荐40px）",
+        "color": "黑色"
+      },
+      "summary": {
+        "px": 40,
+        "family": "LikeJianJianTi（手写体，网络字体 fontSource.handwriting 主 CDN 490，font-weight: normal，约题目的1.2~1.5倍，推荐40px）",
+        "color": "黑色"
+      }
+    },
+    "lineHeight": {
+      "policy": "题目层：自然行高（CSS line-height: normal / 字体自身度量）+2px 分数余量，不设强制行高规范；板书层（分析/解答/总结，2026-12-03 拍板）：固定比行高——普通行 = 字号×1.2、分数堆叠行 = 字号×1.6，不再叠任何像素余量；区域内行内段落自然间距、自然换行，内容不得溢出所在区框",
+      "question": "自然+2px 分数余量（无强制行高规范）",
+      "others": "固定比：普通行 1.2 / 分数行 1.6（无像素余量）",
+      "estimateRatio": 1.2,
+      "extraPx": 2,
+      "normalRatio": 1.2,
+      "stackedRatio": 1.6
+    },
+    "letterSpacing": {
+      "question": "0",
+      "others": "下游渲染参数：字距均匀无随机（2026-10-17 书写抖动全拔，B 不需要处理）"
+    },
+    "style": "老师上课草算演示，微微达芬奇手稿style（草稿推演质感，轻盈生动；板书不可溢出所在区域——区即容器，内容必须留在各区框内）",
+    "boardSpeed": "下游渲染参数：1秒约4.2个汉字，每行±12%轻微抖动；书写时长超出音频窗口时自适应加速压进音频内（音频=行时长唯一主时钟）",
+    "boardSpeedCharsPerSec": 4.2,
+    "boardSpeedJitter": 0.12,
+    "boardSpeedAdaptiveCompress": true,
+    "actionSpeed": "rough-notation underline/circle",
+    "lineHeightPolicy": "题目层：自然行高（CSS line-height: normal / 字体自身度量）+2px 分数余量，不设强制行高规范；板书层（分析/解答/总结，2026-12-03 拍板）：固定比行高——普通行 = 字号×1.2、分数堆叠行 = 字号×1.6，不再叠任何像素余量；区域内行内段落自然间距、自然换行，内容不得溢出所在区框"
+  },
+  "showGrid": true,
+  "agentPageName": "第1步 · 贴题识别",
+  "agentCapability": "multimodal",
+  "screenshotUrl": "/pic/shot-20261204-153045-999.jpg",
+  "knowledgeBasePath": "doc/knowledge-a.compact.json",
+  "essence": "解答为主体，板书草算推演，启发式引导孩子形成直觉",
+  "stageRatioSuggestion": null,
+  "环节配比占比": null
+}
