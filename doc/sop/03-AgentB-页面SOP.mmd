@@ -1,0 +1,37 @@
+sequenceDiagram
+    participant U as 用户
+    participant B as AgentBDirect
+    participant G as /api/agent-b-v2/generate
+    participant T as /api/tts/synthesize
+    participant C as /api/check-agent
+    participant K as /api/knowledge
+    participant D as /api/deliverable
+    participant P as /deliverable/name
+
+    U->>B: 点开始生成
+    B->>G: POST {handoff, canvasParams, skillId}
+    G-->>B: rows
+    B->>B: setRows + bCacheSet
+    U->>B: 编辑 / 排序 / 动作
+    U->>B: 点「一键语音」
+    loop 并发 3，逐行补位
+        B->>T: POST {text, referenceId}
+        T-->>B: {audioUrl, cached}
+        B->>B: setRowAudioUrl + 实测时长
+    end
+    U->>B: 点 Check Agent
+    B->>C: POST {currentRows}
+    C-->>B: rows + changes（失败则本地 ASR）
+    B-->>U: CheckResultModal
+    U->>B: 应用 / 保留
+    B->>C: POST /apply（非 ASR）
+    opt 优化题目分析
+        B->>K: POST /refine
+        K-->>B: 知识提案
+        B->>K: POST /apply
+    end
+    U->>B: 点「生成交付单页」
+    B->>D: POST {deliverable}
+    D-->>B: {ok, url, projectCode}
+    B-->>U: DeliverableModal
+    U->>P: window.open(url)

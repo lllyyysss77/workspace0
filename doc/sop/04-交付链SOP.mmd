@@ -1,0 +1,31 @@
+sequenceDiagram
+    participant U as 用户
+    participant AB as AgentBDirect
+    participant API as /api/deliverable
+    participant H as deliverableStoreHandler
+    participant FS as var/deliverable
+    participant R as renderDeliverableHtml
+    participant P as /deliverable/name
+    participant PL as row-player
+    participant E as /api/deliverable/export
+
+    U->>AB: 点「生成交付单页」
+    AB->>API: POST {deliverable}
+    API->>H: writeDeliverableFile
+    H->>H: rows 归一 + 时间轴 + 字体域 + 路径归一
+    H->>FS: 写 deliverable-code.json
+    H->>R: 读 row-player.html 模板
+    R-->>H: 注入 window.__INITIAL_DELIVERABLE__
+    H->>FS: 写 deliverable-code.html + current.json/html
+    H-->>AB: {ok,url,deliverable}
+    AB-->>U: DeliverableModal
+    U->>P: window.open(url)
+    P->>FS: 读 html
+    P-->>PL: 返回 HTML
+    PL->>PL: normData → compile → load
+    U->>PL: 1 播放 / 2 批注 / 3 录制
+    PL-->>U: WebM 下载
+    U->>AB: 下载 ZIP
+    AB->>E: GET ?projectCode
+    E->>FS: 收集 board/audio-cache/pic/fonts/data
+    E-->>U: 讲题-code.zip

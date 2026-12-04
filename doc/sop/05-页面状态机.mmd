@@ -1,0 +1,18 @@
+stateDiagram-v2
+    [*] --> Step1Idle
+    Step1Idle --> Step1Recognizing: 点识别
+    Step1Recognizing --> Step1Done: 成功
+    Step1Recognizing --> Step1Error: 失败
+    Step1Error --> Step1Idle: 重试/改输入
+    Step1Done --> Step1Done: 调整画布/知识/截图
+    Step1Done --> AgentBIdle: POST handoff + GET handoff 成功
+    AgentBIdle --> AgentBGenerating: 点生成
+    AgentBGenerating --> AgentBReady: 成功
+    AgentBGenerating --> AgentBError: 失败
+    AgentBError --> AgentBIdle: 重试
+    AgentBReady --> AgentBReady: 编辑/排序/动作
+    AgentBReady --> AgentBReady: TTS（并发3）
+    AgentBReady --> AgentBReady: Check/应用/ASR 兜底
+    AgentBReady --> AgentBReady: refine/apply
+    AgentBReady --> AgentBReady: 生成交付单页/ZIP
+    AgentBReady --> Step1Idle: 返回第1步（组件重挂载）

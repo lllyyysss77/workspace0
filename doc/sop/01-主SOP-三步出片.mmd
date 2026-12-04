@@ -1,0 +1,40 @@
+flowchart TB
+    subgraph STEP1["Step1 · 识别与落位"]
+        direction LR
+        A1["输入题文/图"] --> A2["识别<br/>POST /api/recognition/problem"]
+        A2 --> A3{"成功?"}
+        A3 -->|是| A4["落位/调整/规划"]
+        A3 -->|否 有文本| A5["本地兜底"]
+        A3 -->|否 仅图| A6["error"]
+        A5 --> A4
+        A4 --> A7["截图<br/>POST /api/screenshot"]
+        A7 --> A8["确认<br/>POST /api/handoff"]
+        A8 --> A9["GET /api/handoff<br/>→ AgentB"]
+    end
+
+    subgraph AGENTB["AgentB · 五字段生产"]
+        direction LR
+        B1["生成<br/>POST /api/agent-b-v2/generate"] --> B2{"成功?"}
+        B2 -->|否| B3["error 红条"]
+        B2 -->|是| B4["编辑/排序/动作"]
+        B4 --> B5["一键语音<br/>POST /api/tts/synthesize ×3"]
+        B5 --> B6["Check<br/>POST /api/check-agent/check"]
+        B6 --> B7{"LLM 成功?"}
+        B7 -->|是| B8["CheckResultModal"]
+        B7 -->|否| B9["本地 ASR"]
+        B8 --> B10["应用<br/>POST /api/check-agent/apply"]
+        B9 --> B10
+        B10 --> B11["生成交付<br/>POST /api/deliverable"]
+    end
+
+    subgraph DELIVERY["交付与播放"]
+        direction LR
+        C1["var/deliverable<br/>JSON + HTML + current"] --> C2["DeliverableModal"]
+        C2 --> C3["打开 /deliverable/name"]
+        C2 --> C4["下载 ZIP<br/>GET /api/deliverable/export"]
+        C3 --> C5["row-player<br/>播放/批注/录制"]
+        C5 --> C6["WebM"]
+    end
+
+    STEP1 --> AGENTB
+    AGENTB --> DELIVERY

@@ -1,0 +1,93 @@
+/* 1:1 移植自 /home/z/teaching-board/src/components/RealBoardPreview.vue <style scoped>（内容原样保留） */
+.real-board-wrap { width: 100%; }
+.board {
+  container-type: inline-size;
+  position: relative;
+  width: min(100%, var(--board-preview-max, 1240px));
+  aspect-ratio: 1726 / 980;
+  margin: 0 auto;
+  overflow: hidden;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  border-radius: 6px;
+  background: #ffffff;
+  box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.08), 0 1px 3px rgba(15, 23, 42, 0.04);
+  user-select: none;
+}
+.board.interactive { cursor: crosshair; }
+.board-layer {
+  position: absolute;
+  inset: 0;
+}
+.board-layer-l1 { z-index: 0; background: #fff; pointer-events: none; }
+.board-layer-l3 { z-index: 2; background: transparent; pointer-events: none; }
+.board-layer-l4 { z-index: 3; background: transparent; pointer-events: none; }
+.board-region-layer {
+  position: absolute;
+  pointer-events: none;
+  overflow: visible;
+  white-space: pre-wrap;
+}
+.board-region-layer-analysis { color: var(--board-analysis-color); }
+.board-region-layer-solution,
+.board-region-layer-summary { color: var(--board-ink-color); }
+.board-text-anchor {
+  display: block;
+  max-width: 100%;
+  margin: 0 0 18px;
+  white-space: pre-wrap;
+  /* ★ 字体宪法 v2.2（2026-10-16）：行高 = 自然 + 2px 分数余量（分数上下结构越出行盒需呼吸空间）；
+     CSS 无法对 normal 做加法，运行时度量值经内联 lineHeight 注入（naturalLineHeight.js），
+     度量不可用时回落这里的 normal 兜底。
+     v2.1 字体族由 handwritingFontStack 计算属性派生（canvasParams.fontSource.handwriting →
+     真源构造器按用户下拉选择填入；未传兑底 stepHandoff.HANDWRITING_FONT_STACK），旧硬编码栈已拔 */
+  line-height: normal;
+  font-weight: normal;
+  letter-spacing: 0;
+  transform: translateZ(0);
+}
+.board-paper {
+  position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none;
+}
+.rough-drawing-layer {
+  position: absolute; inset: 0; z-index: 4; width: 100%; height: 100%;
+  overflow: visible; pointer-events: none;
+}
+.annotation-layer {
+  position: absolute; inset: 0; z-index: 5; pointer-events: none;
+}
+.hover-readout {
+  position: absolute; z-index: 6; left: 8px; right: 8px; bottom: 8px;
+  background: rgba(15,23,42,.88); color: #e2e8f0; font-size: 11px;
+  padding: 6px 8px; border-radius: 8px; pointer-events: none;
+}
+.hover-readout .hint { float: right; color: #93c5fd; }
+
+/* ★ 软容器策略（2026-11-01）：三区内容溢出提示
+   - 内容超出区框时视觉裁切（overflow: hidden 内联）
+   - 字号压到 35px 还溢出 → 右下角显示警告角标
+   - is-overflowed 状态给区框加淡红色提示边框 */
+.board-region-layer.is-overflowed {
+  box-shadow: inset 0 0 0 2px rgba(239, 68, 68, 0.4);
+  border-radius: 4px;
+}
+.region-overflow-warn {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  background: rgba(239, 68, 68, 0.92);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 4px;
+  pointer-events: none;
+  z-index: 10;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(239, 68, 68, 0.4);
+  animation: pulse-warn 1.5s infinite alternate;
+}
+@keyframes pulse-warn {
+  0% { opacity: 0.8; }
+  100% { opacity: 1; }
+}

@@ -1,0 +1,1632 @@
+{
+  "apiSpecVersion": "2.0.0",
+  "specificationSummary": "Each row contains speech, board, and underline/circle actions; timing is computed by the program.",
+  "specAnnotation": "画布规格批注：尺寸 1726x980、比例、题目/板书字号、stage 四区坐标落座区间、越界与手稿风格。",
+  "projectCode": "20261204-204411-132",
+  "problemText": "学校有一块圆形草坪，它的直径是30米，这块草坪的面积是多少平方米？如果沿着草坪的周围每隔1.57米摆一盆菊花，要准备多少盆菊花？",
+  "sourceImageUrl": "",
+  "keepOriginal": false,
+  "imageKind": "text_only",
+  "screenshotUrl": "../pic/shot-20261204-204131-561.jpg",
+  "topicLayout": {
+    "topicLabel": {
+      "x": 5.7,
+      "y": 6.6,
+      "w": 7.1
+    },
+    "question": {
+      "x": 6,
+      "y": 13.2,
+      "w": 40.4,
+      "fontSize": 30
+    },
+    "image": null,
+    "keepOriginal": false,
+    "blocks": null
+  },
+  "canvasParams": {
+    "source": "handoff (Agent A 根据题目实时判断，为唯一真相源)",
+    "canvasSize": {
+      "width": 1726,
+      "height": 980,
+      "unit": "px",
+      "origin": "左上角(0,0), X向右Y向下"
+    },
+    "coordinateSystem": "百分比坐标 0-100",
+    "fontSource": {
+      "handwriting": {
+        "family": "LikeJianJianTi",
+        "choice": "lijian",
+        "fontStack": "\"LikeJianJianTi\", \"平方乔木体\", \"平方韶华体\", \"平方上上谦体\", \"平方三生体\", \"PingFangSaTuoTi\", KaiTi, STKaiti, \"PingFang SC\", serif",
+        "label": "手写体（分析/解答/总结板书，主字体=LikeJianJianTi CDN 490）",
+        "fontWeight": "normal",
+        "cssHref": "/fonts/board-local.css",
+        "cssHrefFallbacks": [
+          "/fonts/board-local.css"
+        ],
+        "loadSnippet": "<link href=\"/fonts/board-local.css\" onload=\"this.rel='stylesheet'\" rel=\"preload\" as=\"style\" crossorigin />",
+        "loadSnippetFallbacks": "",
+        "fallbackSnippet": "<noscript><link rel=\"stylesheet\" href=\"/fonts/board-local.css\" /></noscript>",
+        "usage": "渲染前必须先加载该 CSS（font-family: \"LikeJianJianTi\"; font-weight: normal），字体栈 fallback 顺序见 fontStack；490 不可用时按栈降级"
+      },
+      "question": {
+        "family": "微软雅黑（印刷体，本地字体）",
+        "stack": "\"Microsoft YaHei\"",
+        "label": "印刷体（题目层，微软雅黑本地字体，不加载网络字体）",
+        "fontWeight": "normal"
+      }
+    },
+    "fontSize": {
+      "question": {
+        "px": 30,
+        "family": "微软雅黑（印刷体，30px）",
+        "color": "黑色"
+      },
+      "analysis": {
+        "px": 40,
+        "family": "LikeJianJianTi（手写体，网络字体 fontSource.handwriting 主 CDN 490，font-weight: normal，约题目的1.2~1.5倍，推荐40px）",
+        "color": "红色"
+      },
+      "solution": {
+        "px": 40,
+        "family": "LikeJianJianTi（手写体，网络字体 fontSource.handwriting 主 CDN 490，font-weight: normal，约题目的1.2~1.5倍，推荐40px）",
+        "color": "黑色"
+      },
+      "summary": {
+        "px": 40,
+        "family": "LikeJianJianTi（手写体，网络字体 fontSource.handwriting 主 CDN 490，font-weight: normal，约题目的1.2~1.5倍，推荐40px）",
+        "color": "黑色"
+      }
+    },
+    "lineHeight": {
+      "policy": "题目层：自然行高（CSS line-height: normal / 字体自身度量）+2px 分数余量，不设强制行高规范；板书层（分析/解答/总结，2026-12-03 拍板）：固定比行高——普通行 = 字号×1.2、分数堆叠行 = 字号×1.6，不再叠任何像素余量；区域内行内段落自然间距、自然换行，内容不得溢出所在区框",
+      "question": "自然+2px 分数余量（无强制行高规范）",
+      "others": "固定比：普通行 1.2 / 分数行 1.6（无像素余量）",
+      "estimateRatio": 1.2,
+      "extraPx": 2,
+      "normalRatio": 1.2,
+      "stackedRatio": 1.6
+    },
+    "letterSpacing": {
+      "question": "0",
+      "others": "下游渲染参数：字距均匀无随机（2026-10-17 书写抖动全拔，B 不需要处理）"
+    },
+    "style": "老师上课草算演示，微微达芬奇手稿style（草稿推演质感，轻盈生动；板书不可溢出所在区域——区即容器，内容必须留在各区框内）",
+    "boardSpeed": "下游渲染参数：1秒约4.2个汉字，每行±12%轻微抖动；书写时长超出音频窗口时自适应加速压进音频内（音频=行时长唯一主时钟）",
+    "boardSpeedCharsPerSec": 4.2,
+    "boardSpeedJitter": 0.12,
+    "boardSpeedAdaptiveCompress": true,
+    "actionSpeed": "rough-notation underline/circle",
+    "lineHeightPolicy": "题目层：自然行高（CSS line-height: normal / 字体自身度量）+2px 分数余量，不设强制行高规范；板书层（分析/解答/总结，2026-12-03 拍板）：固定比行高——普通行 = 字号×1.2、分数堆叠行 = 字号×1.6，不再叠任何像素余量；区域内行内段落自然间距、自然换行，内容不得溢出所在区框"
+  },
+  "boardPlan": {
+    "canvas": {
+      "w": 1726,
+      "h": 980
+    },
+    "layoutMode": "portrait",
+    "topicLabel": {
+      "x": 5.7,
+      "y": 6.6,
+      "w": 7.1
+    },
+    "question": {
+      "x": 6,
+      "y": 13.2,
+      "w": 40.4,
+      "h": ""
+    },
+    "analysisLabel": {
+      "x": 5.7,
+      "y": 34.5,
+      "w": 7.2
+    },
+    "analysis": {
+      "x": 6,
+      "y": 40.62,
+      "w": 44,
+      "h": 54.38
+    },
+    "solutionLabel": {
+      "x": 53.7,
+      "y": 6.6,
+      "w": 7.4
+    },
+    "solution": {
+      "x": 54,
+      "y": 14,
+      "w": 40,
+      "h": 44
+    },
+    "summaryLabel": {
+      "x": 53.7,
+      "y": 62,
+      "w": 7.2
+    },
+    "summary": {
+      "x": 54,
+      "y": 69.5,
+      "w": 40,
+      "h": 22
+    },
+    "image": null
+  },
+  "uiSettings": {
+    "coordinateMode": "百分比",
+    "questionFontFamily": "\"Microsoft YaHei\"",
+    "lineHeightPolicy": "题目层：自然行高（CSS line-height: normal / 字体自身度量）+2px 分数余量，不设强制行高规范；板书层（分析/解答/总结，2026-12-03 拍板）：固定比行高——普通行 = 字号×1.2、分数堆叠行 = 字号×1.6，不再叠任何像素余量；区域内行内段落自然间距、自然换行，内容不得溢出所在区框",
+    "audioSpeedPolicy": "（有音频 url 的，以音频自然播放时间为准，一组一组自然播放；无音频 url 的，用兜底演示数据占位，按 160 字/分估算凑数演示）",
+    "questionFontSize": "30px",
+    "rowGapMs": 1000,
+    "voiceReferenceId": "fcee4dd834844f28a92b246e0d996104",
+    "handwritingFontChoice": "lijian",
+    "handwritingFont": "LikeJianJianTi"
+  },
+  "problemInfo": {
+    "screenshotUrl": "../pic/shot-20261204-204131-561.jpg",
+    "sourceImageUrl": "",
+    "keepOriginal": false,
+    "imageKind": "text_only",
+    "problemType": "geometry",
+    "relatedKnowledge": [
+      {
+        "知识点": "圆的面积",
+        "考点": "圆的面积公式 S=πr²",
+        "策略方法": "先由直径求出半径 r=d/2，再代入公式 S=πr² 计算面积，结果保留平方单位",
+        "总结归纳": "已知直径求圆面积时，第一步一定是把直径除以2得到半径"
+      },
+      {
+        "知识点": "圆的周长",
+        "考点": "圆的周长公式 C=πd 或 C=2πr",
+        "策略方法": "已知直径 d=30m，直接用 C=πd 计算草坪一圈的长度，这是后续植树问题的总长",
+        "总结归纳": "圆周长的计算是封闭图形植树问题中求总距离的关键一步"
+      },
+      {
+        "知识点": "封闭图形植树问题",
+        "考点": "棵数 = 总长度 ÷ 间距",
+        "策略方法": "圆形是封闭图形，每隔1.57米摆一盆，菊花盆数 = 圆周长 ÷ 1.57，注意不需要加1",
+        "总结归纳": "封闭曲线（如圆、正方形、长方形）的植树问题，棵数等于间隔数，不额外加1"
+      }
+    ],
+    "teachingFocus": "掌握圆周长与面积的公式应用，并理解封闭图形植树问题中棵数等于间隔数的原理",
+    "keyFormulaList": [
+      "S=πr²",
+      "C=πd",
+      "棵数=总长度÷间距"
+    ],
+    "zoneAnchors": {
+      "question": {
+        "label": {
+          "x": 5.7,
+          "y": 6.6,
+          "w": 7.1
+        },
+        "labelStartCoord": {
+          "x": 5.7,
+          "y": 6.6
+        },
+        "regionStartCoord": {
+          "x": 6,
+          "y": 13.2,
+          "w": 40.4,
+          "h": null
+        }
+      },
+      "analysis": {
+        "label": {
+          "x": 5.7,
+          "y": 34.5,
+          "w": 7.2
+        },
+        "labelStartCoord": {
+          "x": 5.7,
+          "y": 34.5
+        },
+        "regionStartCoord": {
+          "x": 6,
+          "y": 40.62,
+          "w": 44,
+          "h": 54.38
+        }
+      },
+      "solution": {
+        "label": {
+          "x": 53.7,
+          "y": 6.6,
+          "w": 7.4
+        },
+        "labelStartCoord": {
+          "x": 53.7,
+          "y": 6.6
+        },
+        "regionStartCoord": {
+          "x": 54,
+          "y": 14,
+          "w": 40,
+          "h": 44
+        }
+      },
+      "summary": {
+        "label": {
+          "x": 53.7,
+          "y": 62,
+          "w": 7.2
+        },
+        "labelStartCoord": {
+          "x": 53.7,
+          "y": 62
+        },
+        "regionStartCoord": {
+          "x": 54,
+          "y": 69.5,
+          "w": 40,
+          "h": 22
+        }
+      }
+    },
+    "stageRatios": {
+      "analysis": "5-15%",
+      "solution": "55-65%",
+      "summary": "5-10%",
+      "introAndClosing": "23%"
+    },
+    "stageRatioSuggestion": {
+      "type": "b",
+      "cuCode": "CU-03",
+      "category": "方法确定",
+      "topicExamples": "长方形&正方形(面积/周长)、平行四边形/梯形(面积)、植树、鸡兔同笼(假设)、归一、税率、利润利率、比和比例",
+      "suggestedRatio": {
+        "analysis": "5-15%",
+        "solution": "55-65%",
+        "summary": "5-10%",
+        "introAndClosing": "23%"
+      },
+      "essence": "解答绝对主体，标准结构",
+      "confidence": "high"
+    }
+  },
+  "meta": {
+    "problemType": "geometry",
+    "boardFocus": "geometry_diagram",
+    "gradeLevel": "未提供",
+    "knowledgeTitle": "圆的面积",
+    "canvasSize": {
+      "width": 1726,
+      "height": 980
+    }
+  },
+  "stats": {
+    "totalDuration": 267,
+    "totalDurationText": "4分27秒",
+    "stepCount": 24,
+    "charCount": 564,
+    "actionCount": 2
+  },
+  "checkInfo": {
+    "checkApplied": false,
+    "changeCount": 0
+  },
+  "rows": [
+    {
+      "duration": 0,
+      "durationLabel": "预估",
+      "stage": "题目",
+      "speech": "同学你好！很高兴为你讲解这道题！",
+      "audioUrl": "音频暂未生成",
+      "mp3": "",
+      "audioDurationMs": null,
+      "board": {
+        "stage": "题目",
+        "content": "",
+        "startDelay": 0
+      },
+      "actionSpec": [],
+      "estimatedDurationMs": 5250,
+      "exclusiveExecutionPlan": [
+        {
+          "type": "speech",
+          "role": "narration_full",
+          "startOffsetMs": 0,
+          "durationMs": 5250,
+          "endOffsetMs": 5250,
+          "text": "同学你好！很高兴为你讲解这道题！"
+        }
+      ],
+      "timingPolicy": "speech-full-board-action-mutually-exclusive",
+      "totalDurationMs": 5250,
+      "plan": [
+        {
+          "type": "speech",
+          "role": "narration_full",
+          "startOffsetMs": 0,
+          "durationMs": 5250,
+          "endOffsetMs": 5250,
+          "text": "同学你好！很高兴为你讲解这道题！"
+        }
+      ]
+    },
+    {
+      "duration": 0,
+      "durationLabel": "预估",
+      "stage": "题目",
+      "speech": "我们来看这道题哈。",
+      "audioUrl": "音频暂未生成",
+      "mp3": "",
+      "audioDurationMs": null,
+      "board": {
+        "stage": "题目",
+        "content": "",
+        "startDelay": 0
+      },
+      "actionSpec": [],
+      "estimatedDurationMs": 3700,
+      "exclusiveExecutionPlan": [
+        {
+          "type": "speech",
+          "role": "narration_full",
+          "startOffsetMs": 0,
+          "durationMs": 3700,
+          "endOffsetMs": 3700,
+          "text": "我们来看这道题哈。"
+        }
+      ],
+      "timingPolicy": "speech-full-board-action-mutually-exclusive",
+      "totalDurationMs": 3700,
+      "plan": [
+        {
+          "type": "speech",
+          "role": "narration_full",
+          "startOffsetMs": 0,
+          "durationMs": 3700,
+          "endOffsetMs": 3700,
+          "text": "我们来看这道题哈。"
+        }
+      ]
+    },
+    {
+      "duration": 0,
+      "durationLabel": "预估",
+      "stage": "题目",
+      "speech": "学校有一块圆形草坪，它的直径是30米。",
+      "audioUrl": "音频暂未生成",
+      "mp3": "",
+      "audioDurationMs": null,
+      "board": {
+        "stage": "题目",
+        "content": "",
+        "startDelay": 0
+      },
+      "actionSpec": [
+        {
+          "action": {
+            "tool": "rough-notation",
+            "action": "underline",
+            "target": {
+              "region": "question",
+              "exactText": "直径是30米",
+              "occurrence": 1
+            },
+            "order": 1,
+            "options": {
+              "type": "underline",
+              "animate": true,
+              "color": "#dc2626",
+              "strokeWidth": 2,
+              "padding": 5,
+              "iterations": 2,
+              "multiline": false,
+              "rtl": false
+            }
+          }
+        }
+      ],
+      "estimatedDurationMs": 7575,
+      "exclusiveExecutionPlan": [
+        {
+          "type": "speech",
+          "role": "narration_full",
+          "startOffsetMs": 0,
+          "durationMs": 7575,
+          "endOffsetMs": 7575,
+          "text": "学校有一块圆形草坪，它的直径是30米。"
+        },
+        {
+          "type": "action",
+          "role": "punctuation_pause",
+          "index": 0,
+          "startOffsetMs": 909,
+          "durationMs": 1500,
+          "endOffsetMs": 2409,
+          "action": {
+            "action": {
+              "tool": "rough-notation",
+              "action": "underline",
+              "target": {
+                "region": "question",
+                "exactText": "直径是30米",
+                "occurrence": 1
+              },
+              "order": 1,
+              "options": {
+                "type": "underline",
+                "animate": true,
+                "color": "#dc2626",
+                "strokeWidth": 2,
+                "padding": 5,
+                "iterations": 2,
+                "multiline": false,
+                "rtl": false
+              }
+            }
+          }
+        }
+      ],
+      "timingPolicy": "speech-full-board-action-mutually-exclusive",
+      "totalDurationMs": 7575,
+      "plan": [
+        {
+          "type": "speech",
+          "role": "narration_full",
+          "startOffsetMs": 0,
+          "durationMs": 7575,
+          "endOffsetMs": 7575,
+          "text": "学校有一块圆形草坪，它的直径是30米。"
+        },
+        {
+          "type": "action",
+          "role": "punctuation_pause",
+          "index": 0,
+          "startOffsetMs": 909,
+          "durationMs": 1500,
+          "endOffsetMs": 2409,
+          "action": {
+            "action": {
+              "tool": "rough-notation",
+              "action": "underline",
+              "target": {
+                "region": "question",
+                "exactText": "直径是30米",
+                "occurrence": 1
+              },
+              "order": 1,
+              "options": {
+                "type": "underline",
+                "animate": true,
+                "color": "#dc2626",
+                "strokeWidth": 2,
+                "padding": 5,
+                "iterations": 2,
+                "multiline": false,
+                "rtl": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "duration": 0,
+      "durationLabel": "预估",
+      "stage": "题目",
+      "speech": "这块草坪的面积是多少平方米？",
+      "audioUrl": "音频暂未生成",
+      "mp3": "",
+      "audioDurationMs": null,
+      "board": {
+        "stage": "题目",
+        "content": "",
+        "startDelay": 0
+      },
+      "actionSpec": [],
+      "estimatedDurationMs": 4875,
+      "exclusiveExecutionPlan": [
+        {
+          "type": "speech",
+          "role": "narration_full",
+          "startOffsetMs": 0,
+          "durationMs": 4875,
+          "endOffsetMs": 4875,
+          "text": "这块草坪的面积是多少平方米？"
+        }
+      ],
+      "timingPolicy": "speech-full-board-action-mutually-exclusive",
+      "totalDurationMs": 4875,
+      "plan": [
+        {
+          "type": "speech",
+          "role": "narration_full",
+          "startOffsetMs": 0,
+          "durationMs": 4875,
+          "endOffsetMs": 4875,
+          "text": "这块草坪的面积是多少平方米？"
+        }
+      ]
+    },
+    {
+      "duration": 0,
+      "durationLabel": "预估",
+      "stage": "题目",
+      "speech": "如果沿着草坪的周围，每隔1点五七米摆一盆菊花。",
+      "audioUrl": "音频暂未生成",
+      "mp3": "",
+      "audioDurationMs": null,
+      "board": {
+        "stage": "题目",
+        "content": "",
+        "startDelay": 0
+      },
+      "actionSpec": [
+        {
+          "action": {
+            "tool": "rough-notation",
+            "action": "underline",
+            "target": {
+              "region": "question",
+              "exactText": "每隔1.57米摆一盆菊花",
+              "occurrence": 1
+            },
+            "order": 2,
+            "options": {
+              "type": "underline",
+              "animate": true,
+              "color": "#dc2626",
+              "strokeWidth": 2,
+              "padding": 5,
+              "iterations": 2,
+              "multiline": false,
+              "rtl": false
+            }
+          }
+        }
+      ],
+      "estimatedDurationMs": 9075,
+      "exclusiveExecutionPlan": [
+        {
+          "type": "speech",
+          "role": "narration_full",
+          "startOffsetMs": 0,
+          "durationMs": 9075,
+          "endOffsetMs": 9075,
+          "text": "如果沿着草坪的周围，每隔1点五七米摆一盆菊花。"
+        },
+        {
+          "type": "action",
+          "role": "punctuation_pause",
+          "index": 0,
+          "startOffsetMs": 1089,
+          "durationMs": 2000,
+          "endOffsetMs": 3089,
+          "action": {
+            "action": {
+              "tool": "rough-notation",
+              "action": "underline",
+              "target": {
+                "region": "question",
+                "exactText": "每隔1.57米摆一盆菊花",
+                "occurrence": 1
+              },
+              "order": 2,
+              "options": {
+                "type": "underline",
+                "animate": true,
+                "color": "#dc2626",
+                "strokeWidth": 2,
+                "padding": 5,
+                "iterations": 2,
+                "multiline": false,
+                "rtl": false
+              }
+            }
+          }
+        }
+      ],
+      "timingPolicy": "speech-full-board-action-mutually-exclusive",
+      "totalDurationMs": 9075,
+      "plan": [
+        {
+          "type": "speech",
+          "role": "narration_full",
+          "startOffsetMs": 0,
+          "durationMs": 9075,
+          "endOffsetMs": 9075,
+          "text": "如果沿着草坪的周围，每隔1点五七米摆一盆菊花。"
+        },
+        {
+          "type": "action",
+          "role": "punctuation_pause",
+          "index": 0,
+          "startOffsetMs": 1089,
+          "durationMs": 2000,
+          "endOffsetMs": 3089,
+          "action": {
+            "action": {
+              "tool": "rough-notation",
+              "action": "underline",
+              "target": {
+                "region": "question",
+                "exactText": "每隔1.57米摆一盆菊花",
+                "occurrence": 1
+              },
+              "order": 2,
+              "options": {
+                "type": "underline",
+                "animate": true,
+                "color": "#dc2626",
+                "strokeWidth": 2,
+                "padding": 5,
+                "iterations": 2,
+                "multiline": false,
+                "rtl": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "duration": 0,
+      "durationLabel": "预估",
+      "stage": "题目",
+      "speech": "要准备多少盆菊花？",
+      "audioUrl": "音频暂未生成",
+      "mp3": "",
+      "audioDurationMs": null,
+      "board": {
+        "stage": "题目",
+        "content": "",
+        "startDelay": 0
+      },
+      "actionSpec": [],
+      "estimatedDurationMs": 3000,
+      "exclusiveExecutionPlan": [
+        {
+          "type": "speech",
+          "role": "narration_full",
+          "startOffsetMs": 0,
+          "durationMs": 3000,
+          "endOffsetMs": 3000,
+          "text": "要准备多少盆菊花？"
+        }
+      ],
+      "timingPolicy": "speech-full-board-action-mutually-exclusive",
+      "totalDurationMs": 3000,
+      "plan": [
+        {
+          "type": "speech",
+          "role": "narration_full",
+          "startOffsetMs": 0,
+          "durationMs": 3000,
+          "endOffsetMs": 3000,
+          "text": "要准备多少盆菊花？"
+        }
+      ]
+    },
+    {
+      "duration": 0,
+      "durationLabel": "预估",
+      "stage": "分析",
+      "speech": "嗯，这道题有两个问题哈，一个是求草坪的面积，另一个是求要准备多少盆菊花。",
+      "audioUrl": "音频暂未生成",
+      "mp3": "",
+      "audioDurationMs": null,
+      "board": {
+        "stage": "分析",
+        "content": "求：草坪面积、菊花盆数",
+        "startDelay": 0.5
+      },
+      "actionSpec": [],
+      "estimatedDurationMs": 14200,
+      "exclusiveExecutionPlan": [
+        {
+          "type": "speech",
+          "role": "narration_full",
+          "startOffsetMs": 0,
+          "durationMs": 14200,
+          "endOffsetMs": 14200,
+          "text": "嗯，这道题有两个问题哈，一个是求草坪的面积，另一个是求要准备多少盆菊花。"
+        },
+        {
+          "type": "board",
+          "role": "writing",
+          "startOffsetMs": 500,
+          "durationMs": 2640,
+          "endOffsetMs": 3140,
+          "content": "求：草坪面积、菊花盆数"
+        }
+      ],
+      "timingPolicy": "speech-full-board-action-mutually-exclusive",
+      "totalDurationMs": 14200,
+      "plan": [
+        {
+          "type": "speech",
+          "role": "narration_full",
+          "startOffsetMs": 0,
+          "durationMs": 14200,
+          "endOffsetMs": 14200,
+          "text": "嗯，这道题有两个问题哈，一个是求草坪的面积，另一个是求要准备多少盆菊花。"
+        },
+        {
+          "type": "board",
+          "role": "writing",
+          "startOffsetMs": 500,
+          "durationMs": 2640,
+          "endOffsetMs": 3140,
+          "content": "求：草坪面积、菊花盆数"
+        }
+      ]
+    },
+    {
+      "duration": 0,
+      "durationLabel": "预估",
+      "stage": "分析",
+      "speech": "题目告诉我们，这是一块圆形草坪，直径是30米，对吧？",
+      "audioUrl": "音频暂未生成",
+      "mp3": "",
+      "audioDurationMs": null,
+      "board": {
+        "stage": "分析",
+        "content": "已知：圆形，直径d=30米",
+        "startDelay": 1.6
+      },
+      "actionSpec": [],
+      "estimatedDurationMs": 9750,
+      "exclusiveExecutionPlan": [
+        {
+          "type": "speech",
+          "role": "narration_full",
+          "startOffsetMs": 0,
+          "durationMs": 9750,
+          "endOffsetMs": 9750,
+          "text": "题目告诉我们，这是一块圆形草坪，直径是30米，对吧？"
+        },
+        {
+          "type": "board",
+          "role": "writing",
+          "startOffsetMs": 1600,
+          "durationMs": 3120,
+          "endOffsetMs": 4720,
+          "content": "已知：圆形，直径d=30米"
+        }
+      ],
+      "timingPolicy": "speech-full-board-action-mutually-exclusive",
+      "totalDurationMs": 9750,
+      "plan": [
+        {
+          "type": "speech",
+          "role": "narration_full",
+          "startOffsetMs": 0,
+          "durationMs": 9750,
+          "endOffsetMs": 9750,
+          "text": "题目告诉我们，这是一块圆形草坪，直径是30米，对吧？"
+        },
+        {
+          "type": "board",
+          "role": "writing",
+          "startOffsetMs": 1600,
+          "durationMs": 3120,
+          "endOffsetMs": 4720,
+          "content": "已知：圆形，直径d=30米"
+        }
+      ]
+    },
+    {
+      "duration": 0,
+      "durationLabel": "预估",
+      "stage": "分析",
+      "speech": "要算圆的面积，咱们得先求出半径，半径等于直径除以2。",
+      "audioUrl": "音频暂未生成",
+      "mp3": "",
+      "audioDurationMs": null,
+      "board": {
+        "stage": "分析",
+        "content": "半径r=d.-.2=30.-.2=15（米）",
+        "startDelay": 0.4
+      },
+      "actionSpec": [],
+      "estimatedDurationMs": 10325,
+      "exclusiveExecutionPlan": [
+        {
+          "type": "speech",
+          "role": "narration_full",
+          "startOffsetMs": 0,
+          "durationMs": 10325,
+          "endOffsetMs": 10325,
+          "text": "要算圆的面积，咱们得先求出半径，半径等于直径除以2。"
+        },
+        {
+          "type": "board",
+          "role": "writing",
+          "startOffsetMs": 400,
+          "durationMs": 4320,
+          "endOffsetMs": 4720,
+          "content": "半径r=d.-.2=30.-.2=15（米）"
+        }
+      ],
+      "timingPolicy": "speech-full-board-action-mutually-exclusive",
+      "totalDurationMs": 10325,
+      "plan": [
+        {
+          "type": "speech",
+          "role": "narration_full",
+          "startOffsetMs": 0,
+          "durationMs": 10325,
+          "endOffsetMs": 10325,
+          "text": "要算圆的面积，咱们得先求出半径，半径等于直径除以2。"
+        },
+        {
+          "type": "board",
+          "role": "writing",
+          "startOffsetMs": 400,
+          "durationMs": 4320,
+          "endOffsetMs": 4720,
+          "content": "半径r=d.-.2=30.-.2=15（米）"
+        }
+      ]
+    },
+    {
+      "duration": 0,
+      "durationLabel": "预估",
+      "stage": "分析",
+      "speech": "圆的面积公式是S=圆周率派r的平方，这里的圆周率派取3点一四哈。",
+      "audioUrl": "音频暂未生成",
+      "mp3": "",
+      "audioDurationMs": null,
+      "board": {
+        "stage": "分析",
+        "content": "面积公式：S=圆周率派xr²，圆周率派=3.14",
+        "startDelay": 0.4
+      },
+      "actionSpec": [],
+      "estimatedDurationMs": 12075,
+      "exclusiveExecutionPlan": [
+        {
+          "type": "speech",
+          "role": "narration_full",
+          "startOffsetMs": 0,
+          "durationMs": 12075,
+          "endOffsetMs": 12075,
+          "text": "圆的面积公式是S=圆周率派r的平方，这里的圆周率派取3点一四哈。"
+        },
+        {
+          "type": "board",
+          "role": "writing",
+          "startOffsetMs": 400,
+          "durationMs": 5760,
+          "endOffsetMs": 6160,
+          "content": "面积公式：S=圆周率派xr²，圆周率派=3.14"
+        }
+      ],
+      "timingPolicy": "speech-full-board-action-mutually-exclusive",
+      "totalDurationMs": 12075,
+      "plan": [
+        {
+          "type": "speech",
+          "role": "narration_full",
+          "startOffsetMs": 0,
+          "durationMs": 12075,
+          "endOffsetMs": 12075,
+          "text": "圆的面积公式是S=圆周率派r的平方，这里的圆周率派取3点一四哈。"
+        },
+        {
+          "type": "board",
+          "role": "writing",
+          "startOffsetMs": 400,
+          "durationMs": 5760,
+          "endOffsetMs": 6160,
+          "content": "面积公式：S=圆周率派xr²，圆周率派=3.14"
+        }
+      ]
+    },
+    {
+      "duration": 0,
+      "durationLabel": "预估",
+      "stage": "分析",
+      "speech": "算菊花盆数呢，得先算出草坪一圈的周长，也就是圆的周长公式C=圆周率派x直径。",
+      "audioUrl": "音频暂未生成",
+      "mp3": "",
+      "audioDurationMs": null,
+      "board": {
+        "stage": "分析",
+        "content": "周长公式：C=圆周率派x直径",
+        "startDelay": 0.4
+      },
+      "actionSpec": [],
+      "estimatedDurationMs": 14450,
+      "exclusiveExecutionPlan": [
+        {
+          "type": "speech",
+          "role": "narration_full",
+          "startOffsetMs": 0,
+          "durationMs": 14450,
+          "endOffsetMs": 14450,
+          "text": "算菊花盆数呢，得先算出草坪一圈的周长，也就是圆的周长公式C=圆周率派x直径。"
+        },
+        {
+          "type": "board",
+          "role": "writing",
+          "startOffsetMs": 400,
+          "durationMs": 3360,
+          "endOffsetMs": 3760,
+          "content": "周长公式：C=圆周率派x直径"
+        }
+      ],
+      "timingPolicy": "speech-full-board-action-mutually-exclusive",
+      "totalDurationMs": 14450,
+      "plan": [
+        {
+          "type": "speech",
+          "role": "narration_full",
+          "startOffsetMs": 0,
+          "durationMs": 14450,
+          "endOffsetMs": 14450,
+          "text": "算菊花盆数呢，得先算出草坪一圈的周长，也就是圆的周长公式C=圆周率派x直径。"
+        },
+        {
+          "type": "board",
+          "role": "writing",
+          "startOffsetMs": 400,
+          "durationMs": 3360,
+          "endOffsetMs": 3760,
+          "content": "周长公式：C=圆周率派x直径"
+        }
+      ]
+    },
+    {
+      "duration": 0,
+      "durationLabel": "预估",
+      "stage": "分析",
+      "speech": "因为是绕着圆形摆，这是个封闭图形哈，封闭图形植树问题的规律是：棵数等于总长度除以间距，不用加1哦。",
+      "audioUrl": "音频暂未生成",
+      "mp3": "",
+      "audioDurationMs": null,
+      "board": {
+        "stage": "分析",
+        "content": "封闭图形植树：棵数=总长.-.间距",
+        "startDelay": 0.4
+      },
+      "actionSpec": [],
+      "estimatedDurationMs": 18700,
+      "exclusiveExecutionPlan": [
+        {
+          "type": "speech",
+          "role": "narration_full",
+          "startOffsetMs": 0,
+          "durationMs": 18700,
+          "endOffsetMs": 18700,
+          "text": "因为是绕着圆形摆，这是个封闭图形哈，封闭图形植树问题的规律是：棵数等于总长度除以间距，不用加1哦。"
+        },
+        {
+          "type": "board",
+          "role": "writing",
+          "startOffsetMs": 400,
+          "durationMs": 3600,
+          "endOffsetMs": 4000,
+          "content": "封闭图形植树：棵数=总长.-.间距"
+        }
+      ],
+      "timingPolicy": "speech-full-board-action-mutually-exclusive",
+      "totalDurationMs": 18700,
+      "plan": [
+        {
+          "type": "speech",
+          "role": "narration_full",
+          "startOffsetMs": 0,
+          "durationMs": 18700,
+          "endOffsetMs": 18700,
+          "text": "因为是绕着圆形摆，这是个封闭图形哈，封闭图形植树问题的规律是：棵数等于总长度除以间距，不用加1哦。"
+        },
+        {
+          "type": "board",
+          "role": "writing",
+          "startOffsetMs": 400,
+          "durationMs": 3600,
+          "endOffsetMs": 4000,
+          "content": "封闭图形植树：棵数=总长.-.间距"
+        }
+      ]
+    },
+    {
+      "duration": 0,
+      "durationLabel": "预估",
+      "stage": "解答",
+      "speech": "好，咱们先算第一个问题，求草坪的面积。",
+      "audioUrl": "音频暂未生成",
+      "mp3": "",
+      "audioDurationMs": null,
+      "board": {
+        "stage": "解答",
+        "content": "",
+        "startDelay": 0
+      },
+      "actionSpec": [],
+      "estimatedDurationMs": 7700,
+      "exclusiveExecutionPlan": [
+        {
+          "type": "speech",
+          "role": "narration_full",
+          "startOffsetMs": 0,
+          "durationMs": 7700,
+          "endOffsetMs": 7700,
+          "text": "好，咱们先算第一个问题，求草坪的面积。"
+        }
+      ],
+      "timingPolicy": "speech-full-board-action-mutually-exclusive",
+      "totalDurationMs": 7700,
+      "plan": [
+        {
+          "type": "speech",
+          "role": "narration_full",
+          "startOffsetMs": 0,
+          "durationMs": 7700,
+          "endOffsetMs": 7700,
+          "text": "好，咱们先算第一个问题，求草坪的面积。"
+        }
+      ]
+    },
+    {
+      "duration": 0,
+      "durationLabel": "预估",
+      "stage": "解答",
+      "speech": "半径算出来是15米，代入公式S等于3点一四乘以15乘以15。",
+      "audioUrl": "音频暂未生成",
+      "mp3": "",
+      "audioDurationMs": null,
+      "board": {
+        "stage": "解答",
+        "content": "S=3.14x15x15",
+        "startDelay": 0
+      },
+      "actionSpec": [],
+      "estimatedDurationMs": 11700,
+      "exclusiveExecutionPlan": [
+        {
+          "type": "speech",
+          "role": "narration_full",
+          "startOffsetMs": 0,
+          "durationMs": 11700,
+          "endOffsetMs": 11700,
+          "text": "半径算出来是15米，代入公式S等于3点一四乘以15乘以15。"
+        },
+        {
+          "type": "board",
+          "role": "writing",
+          "startOffsetMs": 0,
+          "durationMs": 2880,
+          "endOffsetMs": 2880,
+          "content": "S=3.14x15x15"
+        }
+      ],
+      "timingPolicy": "speech-full-board-action-mutually-exclusive",
+      "totalDurationMs": 11700,
+      "plan": [
+        {
+          "type": "speech",
+          "role": "narration_full",
+          "startOffsetMs": 0,
+          "durationMs": 11700,
+          "endOffsetMs": 11700,
+          "text": "半径算出来是15米，代入公式S等于3点一四乘以15乘以15。"
+        },
+        {
+          "type": "board",
+          "role": "writing",
+          "startOffsetMs": 0,
+          "durationMs": 2880,
+          "endOffsetMs": 2880,
+          "content": "S=3.14x15x15"
+        }
+      ]
+    },
+    {
+      "duration": 0,
+      "durationLabel": "预估",
+      "stage": "解答",
+      "speech": "15乘以15是225，3点一四乘以225等于706点五，单位是平方米。",
+      "audioUrl": "音频暂未生成",
+      "mp3": "",
+      "audioDurationMs": null,
+      "board": {
+        "stage": "解答",
+        "content": "S=3.14x225=706.5（平方米）",
+        "startDelay": 0.4
+      },
+      "actionSpec": [],
+      "estimatedDurationMs": 13700,
+      "exclusiveExecutionPlan": [
+        {
+          "type": "speech",
+          "role": "narration_full",
+          "startOffsetMs": 0,
+          "durationMs": 13700,
+          "endOffsetMs": 13700,
+          "text": "15乘以15是225，3点一四乘以225等于706点五，单位是平方米。"
+        },
+        {
+          "type": "board",
+          "role": "writing",
+          "startOffsetMs": 400,
+          "durationMs": 5040,
+          "endOffsetMs": 5440,
+          "content": "S=3.14x225=706.5（平方米）"
+        }
+      ],
+      "timingPolicy": "speech-full-board-action-mutually-exclusive",
+      "totalDurationMs": 13700,
+      "plan": [
+        {
+          "type": "speech",
+          "role": "narration_full",
+          "startOffsetMs": 0,
+          "durationMs": 13700,
+          "endOffsetMs": 13700,
+          "text": "15乘以15是225，3点一四乘以225等于706点五，单位是平方米。"
+        },
+        {
+          "type": "board",
+          "role": "writing",
+          "startOffsetMs": 400,
+          "durationMs": 5040,
+          "endOffsetMs": 5440,
+          "content": "S=3.14x225=706.5（平方米）"
+        }
+      ]
+    },
+    {
+      "duration": 0,
+      "durationLabel": "预估",
+      "stage": "解答",
+      "speech": "所以草坪的面积是706点五平方米，咱们写下来哈。",
+      "audioUrl": "音频暂未生成",
+      "mp3": "",
+      "audioDurationMs": null,
+      "board": {
+        "stage": "解答",
+        "content": "答：草坪面积=706.5平方米",
+        "startDelay": 0.4
+      },
+      "actionSpec": [],
+      "estimatedDurationMs": 9450,
+      "exclusiveExecutionPlan": [
+        {
+          "type": "speech",
+          "role": "narration_full",
+          "startOffsetMs": 0,
+          "durationMs": 9450,
+          "endOffsetMs": 9450,
+          "text": "所以草坪的面积是706点五平方米，咱们写下来哈。"
+        },
+        {
+          "type": "board",
+          "role": "writing",
+          "startOffsetMs": 400,
+          "durationMs": 3600,
+          "endOffsetMs": 4000,
+          "content": "答：草坪面积=706.5平方米"
+        }
+      ],
+      "timingPolicy": "speech-full-board-action-mutually-exclusive",
+      "totalDurationMs": 9450,
+      "plan": [
+        {
+          "type": "speech",
+          "role": "narration_full",
+          "startOffsetMs": 0,
+          "durationMs": 9450,
+          "endOffsetMs": 9450,
+          "text": "所以草坪的面积是706点五平方米，咱们写下来哈。"
+        },
+        {
+          "type": "board",
+          "role": "writing",
+          "startOffsetMs": 400,
+          "durationMs": 3600,
+          "endOffsetMs": 4000,
+          "content": "答：草坪面积=706.5平方米"
+        }
+      ]
+    },
+    {
+      "duration": 0,
+      "durationLabel": "预估",
+      "stage": "解答",
+      "speech": "接下来算第二个问题，要准备多少盆菊花。",
+      "audioUrl": "音频暂未生成",
+      "mp3": "",
+      "audioDurationMs": null,
+      "board": {
+        "stage": "解答",
+        "content": "",
+        "startDelay": 0
+      },
+      "actionSpec": [],
+      "estimatedDurationMs": 7575,
+      "exclusiveExecutionPlan": [
+        {
+          "type": "speech",
+          "role": "narration_full",
+          "startOffsetMs": 0,
+          "durationMs": 7575,
+          "endOffsetMs": 7575,
+          "text": "接下来算第二个问题，要准备多少盆菊花。"
+        }
+      ],
+      "timingPolicy": "speech-full-board-action-mutually-exclusive",
+      "totalDurationMs": 7575,
+      "plan": [
+        {
+          "type": "speech",
+          "role": "narration_full",
+          "startOffsetMs": 0,
+          "durationMs": 7575,
+          "endOffsetMs": 7575,
+          "text": "接下来算第二个问题，要准备多少盆菊花。"
+        }
+      ]
+    },
+    {
+      "duration": 0,
+      "durationLabel": "预估",
+      "stage": "解答",
+      "speech": "先算周长，C=圆周率派x直径，就是3点一四乘以30。",
+      "audioUrl": "音频暂未生成",
+      "mp3": "",
+      "audioDurationMs": null,
+      "board": {
+        "stage": "解答",
+        "content": "周长C=3.14x30=94.2（米）",
+        "startDelay": 0.1
+      },
+      "actionSpec": [],
+      "estimatedDurationMs": 9950,
+      "exclusiveExecutionPlan": [
+        {
+          "type": "speech",
+          "role": "narration_full",
+          "startOffsetMs": 0,
+          "durationMs": 9950,
+          "endOffsetMs": 9950,
+          "text": "先算周长，C=圆周率派x直径，就是3点一四乘以30。"
+        },
+        {
+          "type": "board",
+          "role": "writing",
+          "startOffsetMs": 100,
+          "durationMs": 4560,
+          "endOffsetMs": 4660,
+          "content": "周长C=3.14x30=94.2（米）"
+        }
+      ],
+      "timingPolicy": "speech-full-board-action-mutually-exclusive",
+      "totalDurationMs": 9950,
+      "plan": [
+        {
+          "type": "speech",
+          "role": "narration_full",
+          "startOffsetMs": 0,
+          "durationMs": 9950,
+          "endOffsetMs": 9950,
+          "text": "先算周长，C=圆周率派x直径，就是3点一四乘以30。"
+        },
+        {
+          "type": "board",
+          "role": "writing",
+          "startOffsetMs": 100,
+          "durationMs": 4560,
+          "endOffsetMs": 4660,
+          "content": "周长C=3.14x30=94.2（米）"
+        }
+      ]
+    },
+    {
+      "duration": 0,
+      "durationLabel": "预估",
+      "stage": "解答",
+      "speech": "总长是94点二米，每隔1点五七米摆一盆，盆数=94点二除以1点五七。",
+      "audioUrl": "音频暂未生成",
+      "mp3": "",
+      "audioDurationMs": null,
+      "board": {
+        "stage": "解答",
+        "content": "盆数=94.2.-.1.57=60（盆）",
+        "startDelay": 0.4
+      },
+      "actionSpec": [],
+      "estimatedDurationMs": 12950,
+      "exclusiveExecutionPlan": [
+        {
+          "type": "speech",
+          "role": "narration_full",
+          "startOffsetMs": 0,
+          "durationMs": 12950,
+          "endOffsetMs": 12950,
+          "text": "总长是94点二米，每隔1点五七米摆一盆，盆数=94点二除以1点五七。"
+        },
+        {
+          "type": "board",
+          "role": "writing",
+          "startOffsetMs": 400,
+          "durationMs": 4320,
+          "endOffsetMs": 4720,
+          "content": "盆数=94.2.-.1.57=60（盆）"
+        }
+      ],
+      "timingPolicy": "speech-full-board-action-mutually-exclusive",
+      "totalDurationMs": 12950,
+      "plan": [
+        {
+          "type": "speech",
+          "role": "narration_full",
+          "startOffsetMs": 0,
+          "durationMs": 12950,
+          "endOffsetMs": 12950,
+          "text": "总长是94点二米，每隔1点五七米摆一盆，盆数=94点二除以1点五七。"
+        },
+        {
+          "type": "board",
+          "role": "writing",
+          "startOffsetMs": 400,
+          "durationMs": 4320,
+          "endOffsetMs": 4720,
+          "content": "盆数=94.2.-.1.57=60（盆）"
+        }
+      ]
+    },
+    {
+      "duration": 0,
+      "durationLabel": "预估",
+      "stage": "解答",
+      "speech": "算出来是60盆，因为圆形是封闭的，不用加1哈。",
+      "audioUrl": "音频暂未生成",
+      "mp3": "",
+      "audioDurationMs": null,
+      "board": {
+        "stage": "解答",
+        "content": "答：要准备60盆菊花",
+        "startDelay": 0.4
+      },
+      "actionSpec": [],
+      "estimatedDurationMs": 9200,
+      "exclusiveExecutionPlan": [
+        {
+          "type": "speech",
+          "role": "narration_full",
+          "startOffsetMs": 0,
+          "durationMs": 9200,
+          "endOffsetMs": 9200,
+          "text": "算出来是60盆，因为圆形是封闭的，不用加1哈。"
+        },
+        {
+          "type": "board",
+          "role": "writing",
+          "startOffsetMs": 400,
+          "durationMs": 2400,
+          "endOffsetMs": 2800,
+          "content": "答：要准备60盆菊花"
+        }
+      ],
+      "timingPolicy": "speech-full-board-action-mutually-exclusive",
+      "totalDurationMs": 9200,
+      "plan": [
+        {
+          "type": "speech",
+          "role": "narration_full",
+          "startOffsetMs": 0,
+          "durationMs": 9200,
+          "endOffsetMs": 9200,
+          "text": "算出来是60盆，因为圆形是封闭的，不用加1哈。"
+        },
+        {
+          "type": "board",
+          "role": "writing",
+          "startOffsetMs": 400,
+          "durationMs": 2400,
+          "endOffsetMs": 2800,
+          "content": "答：要准备60盆菊花"
+        }
+      ]
+    },
+    {
+      "duration": 0,
+      "durationLabel": "预估",
+      "stage": "总结",
+      "speech": "来，咱们总结一下哈。这道题用到了圆的面积公式和周长公式，还有一个封闭图形植树问题的规律。",
+      "audioUrl": "音频暂未生成",
+      "mp3": "",
+      "audioDurationMs": null,
+      "board": {
+        "stage": "总结",
+        "content": "方法：①面积S=圆周率派xr²；②周长C=圆周率派xd；③封闭植树：棵数=总长.-.间距",
+        "startDelay": 0.4
+      },
+      "actionSpec": [],
+      "estimatedDurationMs": 17400,
+      "exclusiveExecutionPlan": [
+        {
+          "type": "speech",
+          "role": "narration_full",
+          "startOffsetMs": 0,
+          "durationMs": 17400,
+          "endOffsetMs": 17400,
+          "text": "来，咱们总结一下哈。这道题用到了圆的面积公式和周长公式，还有一个封闭图形植树问题的规律。"
+        },
+        {
+          "type": "board",
+          "role": "writing",
+          "startOffsetMs": 400,
+          "durationMs": 10080,
+          "endOffsetMs": 10480,
+          "content": "方法：①面积S=圆周率派xr²；②周长C=圆周率派xd；③封闭植树：棵数=总长.-.间距"
+        }
+      ],
+      "timingPolicy": "speech-full-board-action-mutually-exclusive",
+      "totalDurationMs": 17400,
+      "plan": [
+        {
+          "type": "speech",
+          "role": "narration_full",
+          "startOffsetMs": 0,
+          "durationMs": 17400,
+          "endOffsetMs": 17400,
+          "text": "来，咱们总结一下哈。这道题用到了圆的面积公式和周长公式，还有一个封闭图形植树问题的规律。"
+        },
+        {
+          "type": "board",
+          "role": "writing",
+          "startOffsetMs": 400,
+          "durationMs": 10080,
+          "endOffsetMs": 10480,
+          "content": "方法：①面积S=圆周率派xr²；②周长C=圆周率派xd；③封闭植树：棵数=总长.-.间距"
+        }
+      ]
+    },
+    {
+      "duration": 0,
+      "durationLabel": "预估",
+      "stage": "总结",
+      "speech": "最容易错的地方是哈，求面积时忘记把直径除以2，直接拿直径去套公式，就错啦。",
+      "audioUrl": "音频暂未生成",
+      "mp3": "",
+      "audioDurationMs": null,
+      "board": {
+        "stage": "总结",
+        "content": "易错1：求面积先求半径r=d.-.2，不能用直径直接算",
+        "startDelay": 0.4
+      },
+      "actionSpec": [],
+      "estimatedDurationMs": 14575,
+      "exclusiveExecutionPlan": [
+        {
+          "type": "speech",
+          "role": "narration_full",
+          "startOffsetMs": 0,
+          "durationMs": 14575,
+          "endOffsetMs": 14575,
+          "text": "最容易错的地方是哈，求面积时忘记把直径除以2，直接拿直径去套公式，就错啦。"
+        },
+        {
+          "type": "board",
+          "role": "writing",
+          "startOffsetMs": 400,
+          "durationMs": 6000,
+          "endOffsetMs": 6400,
+          "content": "易错1：求面积先求半径r=d.-.2，不能用直径直接算"
+        }
+      ],
+      "timingPolicy": "speech-full-board-action-mutually-exclusive",
+      "totalDurationMs": 14575,
+      "plan": [
+        {
+          "type": "speech",
+          "role": "narration_full",
+          "startOffsetMs": 0,
+          "durationMs": 14575,
+          "endOffsetMs": 14575,
+          "text": "最容易错的地方是哈，求面积时忘记把直径除以2，直接拿直径去套公式，就错啦。"
+        },
+        {
+          "type": "board",
+          "role": "writing",
+          "startOffsetMs": 400,
+          "durationMs": 6000,
+          "endOffsetMs": 6400,
+          "content": "易错1：求面积先求半径r=d.-.2，不能用直径直接算"
+        }
+      ]
+    },
+    {
+      "duration": 0,
+      "durationLabel": "预估",
+      "stage": "总结",
+      "speech": "第二个易错点是封闭图形植树别加1，加1就变成开放图形的算法了哈。",
+      "audioUrl": "音频暂未生成",
+      "mp3": "",
+      "audioDurationMs": null,
+      "board": {
+        "stage": "总结",
+        "content": "易错2：封闭图形棵数=总长.-.间距，不加1",
+        "startDelay": 0.4
+      },
+      "actionSpec": [],
+      "estimatedDurationMs": 12450,
+      "exclusiveExecutionPlan": [
+        {
+          "type": "speech",
+          "role": "narration_full",
+          "startOffsetMs": 0,
+          "durationMs": 12450,
+          "endOffsetMs": 12450,
+          "text": "第二个易错点是封闭图形植树别加1，加1就变成开放图形的算法了哈。"
+        },
+        {
+          "type": "board",
+          "role": "writing",
+          "startOffsetMs": 400,
+          "durationMs": 4800,
+          "endOffsetMs": 5200,
+          "content": "易错2：封闭图形棵数=总长.-.间距，不加1"
+        }
+      ],
+      "timingPolicy": "speech-full-board-action-mutually-exclusive",
+      "totalDurationMs": 12450,
+      "plan": [
+        {
+          "type": "speech",
+          "role": "narration_full",
+          "startOffsetMs": 0,
+          "durationMs": 12450,
+          "endOffsetMs": 12450,
+          "text": "第二个易错点是封闭图形植树别加1，加1就变成开放图形的算法了哈。"
+        },
+        {
+          "type": "board",
+          "role": "writing",
+          "startOffsetMs": 400,
+          "durationMs": 4800,
+          "endOffsetMs": 5200,
+          "content": "易错2：封闭图形棵数=总长.-.间距，不加1"
+        }
+      ]
+    },
+    {
+      "duration": 0,
+      "durationLabel": "预估",
+      "stage": "总结",
+      "speech": "路虽远，行则将至，加油！",
+      "audioUrl": "音频暂未生成",
+      "mp3": "",
+      "audioDurationMs": null,
+      "board": {
+        "stage": "总结",
+        "content": "",
+        "startDelay": 0
+      },
+      "actionSpec": [],
+      "estimatedDurationMs": 4375,
+      "exclusiveExecutionPlan": [
+        {
+          "type": "speech",
+          "role": "narration_full",
+          "startOffsetMs": 0,
+          "durationMs": 4375,
+          "endOffsetMs": 4375,
+          "text": "路虽远，行则将至，加油！"
+        }
+      ],
+      "timingPolicy": "speech-full-board-action-mutually-exclusive",
+      "totalDurationMs": 4375,
+      "plan": [
+        {
+          "type": "speech",
+          "role": "narration_full",
+          "startOffsetMs": 0,
+          "durationMs": 4375,
+          "endOffsetMs": 4375,
+          "text": "路虽远，行则将至，加油！"
+        }
+      ]
+    }
+  ],
+  "filename": "deliverable-20261204-204411-132.json",
+  "htmlFilename": "deliverable-20261204-204411-132.html",
+  "createdAt": "2026-12-04T12:44:11.218Z"
+}

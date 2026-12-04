@@ -1,0 +1,31 @@
+sequenceDiagram
+    participant U as 用户
+    participant S as Step1Entry
+    participant R as /api/recognition/problem
+    participant K as 本地知识库
+    participant P as /api/screenshot
+    participant H as /api/handoff
+    participant A as AgentBDirect
+
+    U->>S: 输入题文 / 上传题图
+    S->>S: 压缩图片 / 判断横竖
+    U->>S: 点识别
+    S->>R: POST {problemText, imageDataUrl, model, endpoint, apiKey}
+    alt 成功
+        R-->>S: result{题文, 题型, 侧重, 知识}
+        S->>S: 题文回填 / 画布落位 / 知识映射
+    else 失败且有文本
+        S->>K: 本地 suggestFromText + 知识匹配
+        K-->>S: 题型 / 知识
+    else 失败且仅图
+        S-->>U: error toast，停留
+    end
+    U->>S: 拖拽调整 / 规划四标签
+    S->>P: POST {imageBase64}
+    P-->>S: {ok, urlPath}
+    U->>S: 点「确定进入生成表」
+    S->>H: POST {handoff}
+    H-->>S: {ok, projectCode, filename}
+    S->>H: GET /api/handoff（唯一真相）
+    H-->>S: {ok, handoff}
+    S-->>A: setPage('agent-b') + initialHandoff

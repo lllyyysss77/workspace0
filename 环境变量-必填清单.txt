@@ -1,0 +1,27 @@
+讲题视频工作台 · 环境变量清单（2026-12-03 修复版）
+说明：本包不含 .env（真实密钥已剔除）。按下列键新建 .env，等号后填你自己的值。
+优先级：.env.local > .env。改完必须重启进程。
+
+一、语音合成（Fish Audio）
+FISH_AUDIO_API_BASE_URL=https://api.fish.audio
+FISH_AUDIO_API_KEYS=密钥1,密钥2            # 多枚用半角逗号分隔，逐请求轮询；缺失则 TTS 不可用
+FISH_AUDIO_MODEL=s2.1-pro-free
+FISH_AUDIO_REFERENCE_ID=                   # 复刻音色参考 ID，不填用内置默认
+
+二、工作台前端（Agent 配置，localStorage 也可覆盖）
+NEXT_PUBLIC_AGENT_A_API_ENDPOINT=
+NEXT_PUBLIC_AGENT_A_API_MODEL=
+NEXT_PUBLIC_AGENT_A_API_KEY=
+NEXT_PUBLIC_AI_API_ENDPOINT=
+NEXT_PUBLIC_AI_API_MODEL=
+NEXT_PUBLIC_AI_API_KEY=
+NEXT_PUBLIC_AGENT_B_API_ENDPOINT=
+NEXT_PUBLIC_AGENT_B_API_MODEL=
+NEXT_PUBLIC_AGENT_B_API_KEY=
+NEXT_PUBLIC_CHECK_API_ENDPOINT=
+NEXT_PUBLIC_CHECK_API_MODEL=
+NEXT_PUBLIC_CHECK_API_KEY=
+
+三、检查
+- 建好后执行 `bun run dev`，打开 http://localhost:3000/api/health，返回 "ok": true 即通。
+- 前端项为空时，页面仍可打开，需在「Agent 配置」抽屉里填；TTS 项为空时，合成按钮会明确报错，不会静默失败。

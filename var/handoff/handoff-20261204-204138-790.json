@@ -1,0 +1,311 @@
+{
+  "handoffVersion": 1,
+  "confirmedAt": "2026-12-04T12:41:37.241Z",
+  "problemText": "学校有一块圆形草坪，它的直径是30米，这块草坪的面积是多少平方米？如果沿着草坪的周围每隔1.57米摆一盆菊花，要准备多少盆菊花？",
+  "problemType": "geometry",
+  "boardFocus": "geometry_diagram",
+  "relatedKnowledge": [
+    {
+      "知识点": "圆的面积",
+      "考点": "圆的面积公式 S=πr²",
+      "策略方法": "先由直径求出半径 r=d/2，再代入公式 S=πr² 计算面积，结果保留平方单位",
+      "总结归纳": "已知直径求圆面积时，第一步一定是把直径除以2得到半径"
+    },
+    {
+      "知识点": "圆的周长",
+      "考点": "圆的周长公式 C=πd 或 C=2πr",
+      "策略方法": "已知直径 d=30m，直接用 C=πd 计算草坪一圈的长度，这是后续植树问题的总长",
+      "总结归纳": "圆周长的计算是封闭图形植树问题中求总距离的关键一步"
+    },
+    {
+      "知识点": "封闭图形植树问题",
+      "考点": "棵数 = 总长度 ÷ 间距",
+      "策略方法": "圆形是封闭图形，每隔1.57米摆一盆，菊花盆数 = 圆周长 ÷ 1.57，注意不需要加1",
+      "总结归纳": "封闭曲线（如圆、正方形、长方形）的植树问题，棵数等于间隔数，不额外加1"
+    }
+  ],
+  "knowledgeAnalysis": {
+    "teachingFocus": "掌握圆周长与面积的公式应用，并理解封闭图形植树问题中棵数等于间隔数的原理",
+    "keyFormulaList": [
+      "S=πr²",
+      "C=πd",
+      "棵数=总长度÷间距"
+    ],
+    "formulaHints": [
+      "圆面积公式：S=πr²，已知直径需先求半径 r=d/2，再代入计算",
+      "圆周长公式：C=πd，直接利用直径计算周长，作为植树的总长度",
+      "封闭图形植树公式：棵数=总长÷间距，圆形属于封闭曲线，棵数与间隔数相等，无需加1"
+    ],
+    "commonMistakes": [
+      "求圆面积时忘记将直径除以2得到半径，直接用直径代入 S=πr²",
+      "封闭图形植树问题误用开放图形公式，错误地加1（即棵数=间隔数+1）",
+      "圆周率π取值不准确，题目中1.57暗示π取3.14，计算周长时应使用3.14×30=94.2"
+    ]
+  },
+  "suggestedGrade": "",
+  "uncertainItems": [],
+  "suggestedLayout": null,
+  "imageKind": "text_only",
+  "keepOriginal": false,
+  "sourceImageUrl": null,
+  "sourceImageName": null,
+  "hasSourceImage": false,
+  "coordinateSpec": {
+    "coordinateSystem": "百分比坐标（0—100），原点左上",
+    "format": {
+      "region": "区域：[左%, 上%, 宽%, 高%]，所有百分比最多保留 2 位小数",
+      "point": "起点/终点：[x%, y%]"
+    },
+    "example": "若分析区动作锚点为 [6, 40.62]，则动作参考点为 [6, 40.62]（40.62 = 默认分析区 y，见 boardLayout.js DEFAULT_BOARD_PLAN 派生）"
+  },
+  "zoneAnchors": {
+    "question": {
+      "label": {
+        "x": 5.7,
+        "y": 6.6,
+        "w": 7.1
+      },
+      "labelStartCoord": {
+        "x": 5.7,
+        "y": 6.6
+      },
+      "regionStartCoord": {
+        "x": 6,
+        "y": 13.2,
+        "w": 40.4,
+        "h": null
+      }
+    },
+    "analysis": {
+      "label": {
+        "x": 5.7,
+        "y": 34.5,
+        "w": 7.2
+      },
+      "labelStartCoord": {
+        "x": 5.7,
+        "y": 34.5
+      },
+      "regionStartCoord": {
+        "x": 6,
+        "y": 40.62,
+        "w": 44,
+        "h": 54.38
+      }
+    },
+    "solution": {
+      "label": {
+        "x": 53.7,
+        "y": 6.6,
+        "w": 7.4
+      },
+      "labelStartCoord": {
+        "x": 53.7,
+        "y": 6.6
+      },
+      "regionStartCoord": {
+        "x": 54,
+        "y": 14,
+        "w": 40,
+        "h": 44
+      }
+    },
+    "summary": {
+      "label": {
+        "x": 53.7,
+        "y": 62,
+        "w": 7.2
+      },
+      "labelStartCoord": {
+        "x": 53.7,
+        "y": 62
+      },
+      "regionStartCoord": {
+        "x": 54,
+        "y": 69.5,
+        "w": 40,
+        "h": 22
+      }
+    }
+  },
+  "topicLayout": {
+    "topicLabel": {
+      "x": 5.7,
+      "y": 6.6,
+      "w": 7.1
+    },
+    "question": {
+      "x": 6,
+      "y": 13.2,
+      "w": 40.4,
+      "fontSize": 30
+    },
+    "image": null,
+    "keepOriginal": false,
+    "blocks": null
+  },
+  "boardPlan": {
+    "canvas": {
+      "w": 1726,
+      "h": 980
+    },
+    "layoutMode": "portrait",
+    "topicBottomPct": 26.56,
+    "topicLabel": {
+      "x": 5.7,
+      "y": 6.6,
+      "w": 7.1
+    },
+    "question": {
+      "x": 6,
+      "y": 13.2,
+      "w": 40.4,
+      "fontSize": 30
+    },
+    "image": null,
+    "analysisLabel": {
+      "x": 5.7,
+      "y": 34.5,
+      "w": 7.2
+    },
+    "analysis": {
+      "x": 6,
+      "y": 40.62,
+      "w": 44,
+      "h": 54.38
+    },
+    "solutionLabel": {
+      "x": 53.7,
+      "y": 6.6,
+      "w": 7.4
+    },
+    "solution": {
+      "x": 54,
+      "y": 14,
+      "w": 40,
+      "h": 44
+    },
+    "summaryLabel": {
+      "x": 53.7,
+      "y": 62,
+      "w": 7.2
+    },
+    "summary": {
+      "x": 54,
+      "y": 69.5,
+      "w": 40,
+      "h": 22
+    },
+    "plannedAt": "2026-12-04T12:41:29.681Z",
+    "method": "verified-layout-rule",
+    "overflow": false
+  },
+  "canvasParams": {
+    "canvasSize": {
+      "width": 1726,
+      "height": 980,
+      "unit": "px",
+      "origin": "左上角(0,0), X向右Y向下"
+    },
+    "coordinateSystem": "百分比坐标 0-100",
+    "fontSource": {
+      "handwriting": {
+        "family": "LikeJianJianTi",
+        "choice": "lijian",
+        "fontStack": "\"LikeJianJianTi\", \"平方乔木体\", \"平方韶华体\", \"平方上上谦体\", \"平方三生体\", \"PingFangSaTuoTi\", KaiTi, STKaiti, \"PingFang SC\", serif",
+        "label": "手写体（分析/解答/总结板书，主字体=LikeJianJianTi CDN 490）",
+        "fontWeight": "normal",
+        "cssHref": "/fonts/board-local.css",
+        "cssHrefFallbacks": [
+          "/fonts/board-local.css"
+        ],
+        "loadSnippet": "<link href=\"/fonts/board-local.css\" onload=\"this.rel='stylesheet'\" rel=\"preload\" as=\"style\" crossorigin />",
+        "loadSnippetFallbacks": "",
+        "fallbackSnippet": "<noscript><link rel=\"stylesheet\" href=\"/fonts/board-local.css\" /></noscript>",
+        "usage": "渲染前必须先加载该 CSS（font-family: \"LikeJianJianTi\"; font-weight: normal），字体栈 fallback 顺序见 fontStack；490 不可用时按栈降级"
+      },
+      "question": {
+        "family": "微软雅黑（印刷体，本地字体）",
+        "stack": "\"Microsoft YaHei\"",
+        "label": "印刷体（题目层，微软雅黑本地字体，不加载网络字体）",
+        "fontWeight": "normal"
+      }
+    },
+    "fontSize": {
+      "question": {
+        "px": 30,
+        "family": "微软雅黑（印刷体，30px）",
+        "color": "黑色"
+      },
+      "analysis": {
+        "px": 40,
+        "family": "LikeJianJianTi（手写体，网络字体 fontSource.handwriting 主 CDN 490，font-weight: normal，约题目的1.2~1.5倍，推荐40px）",
+        "color": "红色"
+      },
+      "solution": {
+        "px": 40,
+        "family": "LikeJianJianTi（手写体，网络字体 fontSource.handwriting 主 CDN 490，font-weight: normal，约题目的1.2~1.5倍，推荐40px）",
+        "color": "黑色"
+      },
+      "summary": {
+        "px": 40,
+        "family": "LikeJianJianTi（手写体，网络字体 fontSource.handwriting 主 CDN 490，font-weight: normal，约题目的1.2~1.5倍，推荐40px）",
+        "color": "黑色"
+      }
+    },
+    "lineHeight": {
+      "policy": "题目层：自然行高（CSS line-height: normal / 字体自身度量）+2px 分数余量，不设强制行高规范；板书层（分析/解答/总结，2026-12-03 拍板）：固定比行高——普通行 = 字号×1.2、分数堆叠行 = 字号×1.6，不再叠任何像素余量；区域内行内段落自然间距、自然换行，内容不得溢出所在区框",
+      "question": "自然+2px 分数余量（无强制行高规范）",
+      "others": "固定比：普通行 1.2 / 分数行 1.6（无像素余量）",
+      "estimateRatio": 1.2,
+      "extraPx": 2,
+      "normalRatio": 1.2,
+      "stackedRatio": 1.6
+    },
+    "letterSpacing": {
+      "question": "0",
+      "others": "下游渲染参数：字距均匀无随机（2026-10-17 书写抖动全拔，B 不需要处理）"
+    },
+    "style": "老师上课草算演示，微微达芬奇手稿style（草稿推演质感，轻盈生动；板书不可溢出所在区域——区即容器，内容必须留在各区框内）",
+    "boardSpeed": "下游渲染参数：1秒约4.2个汉字，每行±12%轻微抖动；书写时长超出音频窗口时自适应加速压进音频内（音频=行时长唯一主时钟）",
+    "boardSpeedCharsPerSec": 4.2,
+    "boardSpeedJitter": 0.12,
+    "boardSpeedAdaptiveCompress": true,
+    "actionSpeed": "rough-notation underline/circle",
+    "lineHeightPolicy": "题目层：自然行高（CSS line-height: normal / 字体自身度量）+2px 分数余量，不设强制行高规范；板书层（分析/解答/总结，2026-12-03 拍板）：固定比行高——普通行 = 字号×1.2、分数堆叠行 = 字号×1.6，不再叠任何像素余量；区域内行内段落自然间距、自然换行，内容不得溢出所在区框"
+  },
+  "showGrid": true,
+  "agentPageName": "第1步 · 贴题识别",
+  "agentCapability": "multimodal",
+  "screenshotUrl": "/pic/shot-20261204-204131-561.jpg",
+  "knowledgeBasePath": "doc/knowledge-a.compact.json",
+  "essence": "解答绝对主体，标准结构",
+  "stageRatioSuggestion": {
+    "type": "b",
+    "cuCode": "CU-03",
+    "category": "方法确定",
+    "topicExamples": "长方形&正方形(面积/周长)、平行四边形/梯形(面积)、植树、鸡兔同笼(假设)、归一、税率、利润利率、比和比例",
+    "suggestedRatio": {
+      "analysis": "5-15%",
+      "solution": "55-65%",
+      "summary": "5-10%",
+      "introAndClosing": "23%"
+    },
+    "essence": "解答绝对主体，标准结构",
+    "confidence": "high"
+  },
+  "环节配比占比": {
+    "type": "b",
+    "cuCode": "CU-03",
+    "category": "方法确定",
+    "topicExamples": "长方形&正方形(面积/周长)、平行四边形/梯形(面积)、植树、鸡兔同笼(假设)、归一、税率、利润利率、比和比例",
+    "suggestedRatio": {
+      "analysis": "5-15%",
+      "solution": "55-65%",
+      "summary": "5-10%",
+      "introAndClosing": "23%"
+    },
+    "essence": "解答绝对主体，标准结构",
+    "confidence": "high"
+  }
+}

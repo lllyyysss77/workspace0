@@ -1,0 +1,58 @@
+/* ============================================================
+   板书手写字体 · 本地源（2026-10-26 用户上传字体包，替代 CDN 分片）
+   ============================================================
+   背景：除号 .-.（点-横-点堆叠）与分数横杆的画布绘制按
+   measureText 墨芯解算（actualBoundingBox 锚定）——字体未加载时
+   全部按回退印刷体度量，杆/点位置即坏（「印刷体减号+上下两点」
+   坏象根因）。CDN fontsapi.zeoseven.com 在部分网络环境不可靠，
+   用户上传字体 TTF 本地化后板书零 CDN 依赖。
+
+   字体来源（本地 TTF，与 CDN 同版本；2026-12-02 路径英文归一化，全量零 CDN）：
+   - 栗壳坚坚体 LikeJianJianTi v2.001（CDN 490）——默认板书主字体
+   - 平方韶华体 PING FANG SHAO HUA v1.00（CDN 157）——备选态
+   - 平方乔木体 PingFangQiaoMu（CDN 507）——备选态（2026-12-02 补注册，原 CSS 层孤儿）
+
+   family 注册名与 CDN CSS 实测注册名严格一致：
+   - 490 → "LikeJianJianTi"（栈内引用名同源，见 stepHandoff.HANDWRITING_FAMILY）
+   - 157 → "PING FANG SHAO HUA"（CDN 注册名）+ "平方韶华体"（栈内
+     引用名）双注册同一 TTF，两种引用名都命中，杜绝「中文名落空
+     降级到 509」的既有隐患（同 src 双注册，浏览器只取一份资源）。
+
+   路径：url() 相对本 CSS 所在目录（fonts/）。引用双场景（★ 与 html 同级是硬契约）：
+   - 线上：/row-player.html 引 /fonts/board-local.css（html 在站点根，fonts 同级）
+   - 交付 ZIP：board/deliverable-*.html 引 board/fonts/board-local.css
+     （releasePackage 把本目录收进包内 board/fonts/——若收在包根 fonts/ 而 html 在
+     board/ 子目录，相对解析成 board/fonts/ 是 404，字体全落空即除号坏象，勿再犯）
+   ============================================================ */
+
+@font-face {
+  font-family: "LikeJianJianTi";
+  src: url("lijian/LikeJianJianTi-Regular-ntgt.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "PING FANG SHAO HUA";
+  src: url("shaohua/shaohua.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "平方韶华体";
+  src: url("shaohua/shaohua.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "平方乔木体";
+  src: url("qiaomu/pingfangqiaomu.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}

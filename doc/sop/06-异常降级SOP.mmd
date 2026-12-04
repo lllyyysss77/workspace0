@@ -1,0 +1,17 @@
+flowchart LR
+    A["fetch 失败"] --> B{"响应是 HTML/网关页?"}
+    B -->|是| C["toFriendlyGatewayError 人话"]
+    B -->|否| D{"5xx/404/429?"}
+    D -->|是| E["safeJsonFetch 退避重试 1.5s/2.5s"]
+    E --> F{"仍失败?"}
+    F -->|是| G["{ok:false,error} → toast/红条"]
+    D -->|否| G
+    H["识别失败"] --> I{"有题文?"}
+    I -->|是| J["本地题型猜测 + 本地知识匹配"]
+    I -->|否| K["error，停留"]
+    L["Check 失败"] --> M["本地 ASR 200 + note"]
+    N["TTS 单行失败"] --> O["换 key（最多3枚）"]
+    O --> P{"仍失败?"}
+    P -->|是| Q["行内 ↻ 重试 / 汇总提示"]
+    R["refine 失败"] --> S["200 + refineOk:false + warning"]
+    T["播放器音频失败"] --> U["降级无声虚拟钟，不卡死"]
