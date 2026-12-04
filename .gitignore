@@ -74,3 +74,7 @@ server.log
 # 2026-10-30 降噪：勘探工具输出残渣与运行时 pid 文件（不入库）
 tool-results/
 .prod-serve.pid
+
+# ZCode Sites 发布产物（stage 与站点链接文件不入库）
+.zcode-site/
+.zcode-site.json
