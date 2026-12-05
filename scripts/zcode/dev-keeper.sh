@@ -14,7 +14,7 @@
 #   dev-keeper.sh down      停止守护循环并关闭 dev server
 set -u
 
-ROOT="/home/z/my-project"
+ROOT="/home/project"
 BIN_DIR="$ROOT/scripts/zcode"
 DEV_LOG="$BIN_DIR/dev-server.log"
 KEEPER_LOG="$BIN_DIR/dev-keeper.log"
@@ -24,7 +24,7 @@ HEALTH_URL="http://localhost:3000/api/health"
 INTERVAL=15
 STARTUP_TIMEOUT=90
 # 命中这些关键字的进程视为 dev server（注意别包含本脚本名，避免自杀）
-DEV_PATTERNS=("next dev -p 3000" "next-server")
+DEV_PATTERNS=("next dev" "next-server")
 
 log() { echo "$(date '+%F %T') $*" >> "$KEEPER_LOG"; }
 
@@ -58,7 +58,7 @@ start_dev() {
     log "start_dev: 健康检查失败，清理残留进程后拉起"
     kill_dev
     cd "$ROOT" || exit 1
-    setsid nohup bun run dev >> "$DEV_LOG" 2>&1 &
+    setsid nohup npm run dev >> "$DEV_LOG" 2>&1 &
     log "start_dev: 已执行 bun run dev，等待就绪（最多 ${STARTUP_TIMEOUT}s）"
     if wait_healthy; then
       log "start_dev: ✅ dev server 已就绪 ($HEALTH_URL)"
