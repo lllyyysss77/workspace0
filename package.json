@@ -3,13 +3,11 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "dev": "next dev --webpack -p 3000",
+    "dev": "next dev -p 3000 2>&1 | tee dev.log",
     "build": "next build",
     "postbuild": "node scripts/postbuild.mjs",
     "start": "node .next/standalone/server.js",
-    "lint": "eslint .",
-    "db:push": "echo \"[skip] 本项目无数据库依赖，跳过 prisma db push\"",
-    "db:generate": "echo \"[skip] 本项目无数据库依赖，跳过 prisma generate\""
+    "lint": "eslint ."
   },
   "dependencies": {
     "@ant-design/icons": "^6.3.4",

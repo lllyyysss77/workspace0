@@ -71,14 +71,31 @@ for (const id of ['default-fallback', 'liyongle-elementary']) {
   assert(`[${id}] 宪法级·边念边写`, text.includes('边念边写') || text.includes('口播节奏 = 板书节奏') || text.includes('口播节奏就是板书节奏'))
   assert(`[${id}] 宪法级·不演错`, text.includes('严禁故意') || text.includes('绝不故意'))
   assert(`[${id}] 宪法级·读题一字不差`, text.includes('读题原文一字不差') || text.includes('一字不差'))
+  // ★ 2026-12-05 三次裁定：板书与口播是同一套内容（直播板书，不许穿帮）——
+  //   speech 讲到的条件/算式/结论必须落板，板上写的必须被念到；输出前逐行并排自检。
+  assert(`[${id}] 宪法级·最高规则置顶`, text.includes('### 1.1 最高规则'))
+  assert(`[${id}] 宪法级·每一行板书必须在口播里边写边念`, text.includes('每一行板书必须在对应 row 的口播稿里边写边念'))
+  assert(`[${id}] §8·板书与口播一致性自检在位`, text.includes('13. **板书与口播同一套内容'))
+  // 清除「指桑骂槐」式反例/错误写法示范：只留正确路径正例
+  assert(`[${id}] 无「反例 vs 正例」示范残留`, !text.includes('反例 vs 正例'))
+  assert(`[${id}] 无「错误写法」示范残留`, !text.includes('错误写法'))
+  // ★ 2026-12-05 四次裁定：提示词内不得出现 ① 式排序（程序不支持该字形）
+  assert(`[${id}] 无 ① 式排序`, !/[①②③④⑤⑥⑦⑧⑨⑩]/.test(text))
 
   // 铁律 3.3 与 keyFormulaList（输出规则核心）
   assert(`[${id}] 铁律3.3·关键公式写进分析区（必须，不是可选项）`, text.includes('关键公式写进分析区（必须，不是可选项）'))
   assert(`[${id}] 铁律3.3·分析区固定三行骨架`, text.includes('分析区固定三行骨架'))
   assert(`[${id}] keyFormulaList·字段表读取要求`, text.includes('keyFormulaList 是参考清单'))
   assert(`[${id}] keyFormulaList·调用旧知识`, text.includes('结合 relatedKnowledge、keyFormulaList'))
+  // ★ 2026-12-05 用户二次裁定：指桑骂槐式引导整体禁止——第三人称归因（「好多小朋友容易
+  //   这么做」）与第一人称试错提案一律删除，讲解只走正确路径。断言旧话术零残留。
+  assert(`[${id}] 环2·只走正确路径口径在位`, text.includes('讲解只走正确路径'))
+  assert(`[${id}] 错误预判/防坑/指桑骂槐零残留`,
+    !text.includes('错误预判') && !text.includes('防坑') && !text.includes('好多小朋友') && !text.includes('很多小朋友'))
+  assert(`[${id}] 「易错」字样零残留`, !text.includes('易错'))
+  assert(`[${id}] 样例与板书无错误对比残留`, !text.includes('易错：') && !text.includes('不是10米'))
   assert(`[${id}] §8·每个公式都在分析区被 cue 过`, text.includes('都在分析区被 cue 过并写出来'))
-  assert(`[${id}] 分式四档·JSON 双反斜杠条款`, text.includes('frac 的反斜杠在 JSON 字符字符串里必须写两次') || text.includes('frac 的反斜杠在 JSON 字符串里必须写两次'))
+  assert(`[${id}] 分式口径·JSON 双反斜杠条款`, text.includes('frac 的反斜杠在 JSON 字符字符串里必须写两次') || text.includes('frac 的反斜杠在 JSON 字符串里必须写两次'))
 
   // §6 起笔口径（2026-12-04 用户拍板：落笔只做微调，时间轴交给程序）
   assert(`[${id}] §6·落笔时间只做微调`, text.includes('落笔时间只做微调，时间轴交给程序'))
@@ -118,6 +135,12 @@ assert('【防漂移】李永乐版数据真源插值生效（契约段含画布
   assert('[check-agent] 行数守恒（不增删合并拆行）', text.includes('不增删、合并或拆行'))
   assert('[check-agent] 铁律3 同口径·分析区条件与公式必须落板', text.includes('分析区条件与公式必须落板'))
   assert('[check-agent] keyFormulaList 指导教学检查', text.includes('keyFormulaList') && text.includes('commonMistakes 指导教学检查'))
+  // ★ 2026-12-05 二次裁定：Check 不再被引导补「防坑提醒」话术，改为清除指桑骂槐话术
+  assert('[check-agent] 无防坑补句引导', !text.includes('防坑提醒') && !text.includes('很多小朋友在这里容易漏掉'))
+  assert('[check-agent] 只走正确路径口径在位', text.includes('只走正确路径') && text.includes('归因式话术'))
+  assert('[check-agent] 最高规则置顶', text.includes('## 0. 最高规则'))
+  assert('[check-agent] 板书与口播同一套内容核对在位', text.includes('板书与口播同一套内容'))
+  assert('[check-agent] 无 ① 式排序', !/[①②③④⑤⑥⑦⑧⑨⑩]/.test(text))
   assert('[check-agent] §6 同口径·短句 0 合法不误报', text.includes('短句（≤14 字）填 0 是合法口径，不要误报'))
   assert('[check-agent] 无「列式与结果绝不同板」错误规则', !text.includes('列式与结果绝不同板') && !text.includes('拆成两行（列式一行'))
   assert('[check-agent] 连写合法口径在位（不误报不拆行）', text.includes('不判挤行、不拆行、不误报'))
@@ -137,7 +160,7 @@ assert('【防漂移】李永乐版数据真源插值生效（契约段含画布
     assert('[default-fallback] 动作样例 JSON 合法', actionOk)
     assert('[default-fallback] 完整样例 JSON 合法', Array.isArray(rows))
     if (Array.isArray(rows)) {
-      assert('[default-fallback] 完整样例 17 行（解答区一步一式连写后）', rows.length === 17, `实为 ${rows.length} 行`)
+      assert('[default-fallback] 完整样例 16 行（解答区一步一式连写后）', rows.length === 16, `实为 ${rows.length} 行`)
       assert('[default-fallback] 样例首行开场白', rows[0]?.speech === '同学你好！很高兴为你讲解这道题！')
       assert('[default-fallback] 样例末行祝福', rows[rows.length - 1]?.speech === '路虽远，行则将至，加油！')
       const over = []
@@ -169,12 +192,20 @@ assert('【防漂移】李永乐版数据真源插值生效（契约段含画布
   }
 }
 
-// 附录 A1—A6 示例零违例抽检：不演错话术、无禁用符号
+// 附录 A1—A6 示例零违例抽检：不演错话术、无禁用符号、无第一人称试错提案、无第三人称归因指桑骂槐
 {
   const appendix = SECTIONS['default-fallback']?.appendix || ''
-  const banned = [/算错了/, /说错了/, /哦不对/, /重新算一遍/]
+  const banned = [/算错了/, /说错了/, /哦不对/, /重新算一遍/, /不对不对/, /讲歪了/, /差点[写算]错/, /咱们重来/, /老师(?:故意)?(?:先)?(?:算错|写错|说错)/]
   assert('[appendix] A1—A6 无演错话术', banned.every((re) => !re.test(appendix)))
   assert('[appendix] 无禁用装饰符号 ✓✗≠√σ', !/[✓✗≠√σ]/.test(appendix))
+  // ★ 2026-12-05 用户二次裁定：指桑骂槐话术（第三人称归因「好多小朋友……那可不行」）与
+  //   第一人称试错提案一并废除——附录示例只演示正确路径话术。
+  assert('[appendix] 无第一人称试错提案',
+    !/咱(?:们)?[^。？！\n]{0,16}[乘除加减算][^。？！\n]{0,8}行不行/.test(appendix)
+      && !appendix.includes('提出错误做法再否定属错误预判防坑'))
+  assert('[appendix] 无第三人称归因指桑骂槐话术',
+    !appendix.includes('好多小朋友') && !appendix.includes('很多小朋友')
+      && !appendix.includes('那可不行') && !appendix.includes('为啥不行'))
 }
 
 // ---------- 导出 ----------

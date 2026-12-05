@@ -1,0 +1,68 @@
+flowchart TB
+    subgraph PAGES["页面层 · 用户可见"]
+        HOME["/ · 主工作台<br/>page.tsx 二态壳<br/>Step1Entry 1672 行 / AgentBDirect 2966 行"]
+        PREVIEW["/board-preview · 画布预览<br/>BoardPreviewApp 1484 行<br/>BoardContentLayer 1447 行 / RealBoardPreview 507 行"]
+        PLAYER["/deliverable/name · 交付播放页<br/>public/row-player.html 2908 行<br/>单文件离线播放器"]
+    end
+
+    subgraph COMPONENTS["组件层 · src/components/teaching"]
+        S1["Step1Entry<br/>上传/识别/落位/知识/截图"]
+        AB["AgentBDirect<br/>五字段/编辑/TTS/Check/交付"]
+        BPA["BoardPreviewApp<br/>工具栏/参数看板/录屏"]
+        BCL["BoardContentLayer<br/>题目层/拖拽/网格/越界 HUD"]
+        RBP["RealBoardPreview<br/>L1-L4 分层/动作播放"]
+        VT["VisualTimeline<br/>仅 AgentB 使用"]
+        MODS["agentb/ 7 子模块<br/>ToolsCard/ApiConfig/CheckResult<br/>Refine/Knowledge/Deliverable"]
+    end
+
+    subgraph CORE["共享核心层 · 框架无关 JS"]
+        HANDOFF["stepHandoff.js 字体/画布参数真源<br/>HANDWRITING_FONT_CHOICES"]
+        AGENTB["agent-b-v2/<br/>service/timing/contract/skills/prompt"]
+        CHECK["check-agent/<br/>service/asrPolish/skillViolations"]
+        UTILS["utils/<br/>boardLayout·canvasCoords·superFilter<br/>mathText·board-doctrine"]
+        LIB["lib/<br/>safeJsonFetch·三配置单例<br/>speechMarkdown·deliverableAssetPaths"]
+        BOARD["board-tools/<br/>handActionScheduler·roughNotationTool<br/>textTargetRegistry·boardToolCatalog"]
+    end
+
+    subgraph API["API 层 · src/app/api（12 route 文件 / 17 路由）"]
+        A1["/api/recognition/problem<br/>Agent A 题目识别"]
+        A2["/api/agent-b-v2/generate<br/>五字段生成"]
+        A3["/api/check-agent/check · apply<br/>审校两步"]
+        A4["/api/tts/*<br/>synthesize/save-local/batch/info"]
+        A5["/api/deliverable/*<br/>保存/list/export/update-*"]
+        A6["/api/handoff · /api/screenshot<br/>/api/knowledge · /api/cleanup<br/>/api/health · /api/asset"]
+    end
+
+    subgraph SERVER["服务实现层 · server/*.js（17 个）"]
+        COMPAT["compat.ts<br/>Web Request → Node req/res<br/>urlPath 剥前缀"]
+        H1["recognitionHandler<br/>LRU 缓存/知识库注入"]
+        H2["agentBV2Handler<br/>提示词/截图/重试/降级"]
+        H3["checkAgentHandler<br/>行数守恒/ASR 兜底"]
+        H4["fishAudioHandler<br/>3 key 轮询/磁盘缓存"]
+        H5["deliverableStoreHandler<br/>JSON+HTML+current 指针"]
+        H6["releasePackage.js<br/>ZIP 组装/md5/manifest"]
+        H7["renderDeliverableHtml.js<br/>row-player 模板注入"]
+    end
+
+    subgraph DATA["存储层 · 文件系统"]
+        V1["var/handoff<br/>交接档 + current 指针"]
+        V2["var/deliverable<br/>交付 JSON/HTML + current"]
+        P1["public/board-result<br/>分镜执行表 + current"]
+        P2["public/audio-cache<br/>TTS mp3（md5 命名）"]
+        P3["public/pic<br/>题目截图"]
+        P4["public/fonts<br/>手写字体 + board-local.css"]
+        D1["doc/knowledge-a.compact.json<br/>领域知识库"]
+    end
+
+    EXT["外部依赖<br/>用户配置 LLM endpoint<br/>Fish Audio TTS"]
+
+    PAGES --> COMPONENTS
+    COMPONENTS --> CORE
+    CORE --> API
+    API --> SERVER
+    SERVER --> DATA
+    SERVER --> EXT
+    A5 --> H6
+    H5 --> H7
+    H7 --> PLAYER
+    DATA --> PLAYER

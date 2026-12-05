@@ -137,6 +137,7 @@ import CheckResultModal from './agentb/CheckResultModal'
 import RefineCompareModal from './agentb/RefineCompareModal'
 import ApiConfigModal from './agentb/ApiConfigModal'
 import DeliverableModal from './agentb/DeliverableModal'
+import HandoffAssetLink from './agentb/HandoffAssetLink'
 import './AgentBDirect.css'
 
 /** Vue ref → React 等价桥：state 管渲染，ref 镜像同步可读（同一异步流程内先 set 后读，读到的永远是新值，等价 Vue ref.value） */
@@ -2214,7 +2215,9 @@ export default function AgentBDirect({ initialHandoff, onBackToStep1 }: AgentBDi
         body: JSON.stringify({ handoff: proposal }),
       }, { label: '应用修缮', timeoutMs: 30000 })
       if (!data?.ok) {
-        message.error(data?.error || '应用失败')
+        // 2026-12-05：线上实测 apply 被网关切断回 HTML 错误页时 data.error 曾是源码前 120 字符；
+        // safeJsonFetch 已真源拦截，这里再包一层语境化防御（纵深）
+        message.error(toFriendlyRefineError(data?.error) || '应用失败')
         return // 弹窗保留，可重试或改选保留原文
       }
       setLocalHandoff(data.handoff ? safeDeepClone(data.handoff) : proposal)
@@ -2511,14 +2514,17 @@ export default function AgentBDirect({ initialHandoff, onBackToStep1 }: AgentBDi
                         </Descriptions.Item>
                         <Descriptions.Item label="画布截图">
                           <div className="field-val-box">
-                            {handoff?.screenshotUrl ? (
-                              <span className="meta-path-val">
-                                {handoff.screenshotUrl}
-                              </span>
-                            ) : (
-                              <span className="param-empty-text">暂无截图</span>
-                            )}
+                            {/* ★ 2026-12-05：裸路径改可点绝对地址 + 可达性探测——用户拼域名 404 曾误判「路径错误」 */}
+                            <HandoffAssetLink url={handoff?.screenshotUrl} emptyLabel="暂无截图" />
                             <span className="qh-field-key">screenshotUrl</span>
+                          </div>
+                        </Descriptions.Item>
+                        <Descriptions.Item label="原题图">
+                          <div className="field-val-box">
+                            {/* ★ 2026-12-05 补显：原图（图片题内容第一真源）此前不在交接信息里展示，
+                                用户无法确认纯图片题的原图是否真的进了 handoff */}
+                            <HandoffAssetLink url={handoff?.sourceImageUrl} emptyLabel="无（纯文本题）" />
+                            <span className="qh-field-key">sourceImageUrl</span>
                           </div>
                         </Descriptions.Item>
                         <Descriptions.Item label="知识库地址">
@@ -2538,6 +2544,15 @@ export default function AgentBDirect({ initialHandoff, onBackToStep1 }: AgentBDi
                           </div>
                         </Descriptions.Item>
                       </Descriptions>
+                    ),
+                  },
+                  {
+                    key: 'metaNote',
+                    label: '附图说明',
+                    children: (
+                      <div className="handoff-asset-note">
+                        画布截图/原题图是<b>站内相对路径</b>（/pic/…，点击可打开绝对地址验证）。Agent B 生成时由<b>服务端直接读本地文件转 base64 附图</b>，不依赖域名访问；浏览器若打不开，通常是程序未部署在该域名的根目录（子路径反代）或文件已被清理，与 LLM 能否看图无关。
+                      </div>
                     ),
                   },
                   {

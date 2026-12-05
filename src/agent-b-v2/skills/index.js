@@ -16,7 +16,7 @@ const SKILLS = [
   {
     id: 'default-fallback',
     name: '系统标准',
-    description: '基座标准风格：src/agent-b-v2/prompt.js 单文件直出（人设 + 契约 + 21 行样例 + 毛料附录）',
+    description: '基座标准风格：src/agent-b-v2/prompt.js 单文件直出（人设 + 契约 + 16 行样例 + 毛料附录）',
     buildSystemPrompt() {
       return AGENT_B_V2_SYSTEM_PROMPT
     },

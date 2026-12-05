@@ -32,6 +32,17 @@ function valuesMatch(left, right) {
   return JSON.stringify(left) === JSON.stringify(right)
 }
 
+// ★ 2026-12-05 四次裁定：Check 的 handoff 参考字段同样不得带 ① 式圈号（程序不支持该字形）；
+//   originalRows 不洗——B 若真输出了圈号，Check 必须看见并报告/改正。
+const CIRCLED_NUMBER_CHARS = '①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳'
+function sanitizeCircled(value) {
+  if (typeof value === 'string') {
+    return value.replace(/[①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳]/g, (ch) => `${CIRCLED_NUMBER_CHARS.indexOf(ch) + 1})`)
+  }
+  if (Array.isArray(value)) return value.map(sanitizeCircled)
+  return value
+}
+
 function formatChangeValue(value) {
   if (value && typeof value === 'object' && ('startDelay' in value || 'content' in value)) {
     const delayStr = Number.isFinite(Number(value.startDelay)) ? `+${Number(value.startDelay).toFixed(1)}s` : '+0.0s'
@@ -253,8 +264,8 @@ export async function handleCheckAgentRequest(req, res) {
     const problemText = handoff?.problemText || ''
     const knowledgeAnalysis = handoff?.knowledgeAnalysis || {}
     let commonMistakes = Array.isArray(knowledgeAnalysis?.commonMistakes) ? [...knowledgeAnalysis.commonMistakes] : []
-    const teachingFocus = knowledgeAnalysis?.teachingFocus || ''
-    const keyFormulaList = Array.isArray(knowledgeAnalysis?.keyFormulaList) ? knowledgeAnalysis.keyFormulaList : []
+    const teachingFocus = sanitizeCircled(knowledgeAnalysis?.teachingFocus || '')
+    const keyFormulaList = sanitizeCircled(Array.isArray(knowledgeAnalysis?.keyFormulaList) ? knowledgeAnalysis.keyFormulaList : [])
 
     // 若易错点为空，且存在 knowledgeBasePath 本地文件，尝试检索相关易错点作为专业补充
     if (commonMistakes.length === 0 && handoff?.knowledgeBasePath) {
@@ -278,6 +289,8 @@ export async function handleCheckAgentRequest(req, res) {
       }
     }
 
+    commonMistakes = sanitizeCircled(commonMistakes)
+
     const userContent = [
       {
         type: 'text',
@@ -294,14 +307,17 @@ export async function handleCheckAgentRequest(req, res) {
       },
       {
         type: 'text',
-        text: `【本题题干与易错点清单 (commonMistakes) 把关指南】\n` +
+        // ★ 2026-12-05 二次裁定：指桑骂槐严禁——不再要求/检查「防坑提醒」话术，反而要求清除；
+        //   commonMistakes 只作数学核验参考（排查老师自己算错），不指导生成任何口播。
+        text: `【本题题干与知识点把关指南】\n` +
           `- 题目原文：${problemText || '（以原步骤第一行题目为准）'}\n` +
           `- 教学重点(teachingFocus)：${teachingFocus || '未提供'}\n` +
           `- 关键公式(keyFormulaList)：${JSON.stringify(keyFormulaList)}\n` +
-          `- 易错点清单(commonMistakes)：${commonMistakes.length > 0 ? JSON.stringify(commonMistakes) : '未提供（知识库亦无匹配，跳过针对性防坑核验，仅做通用数学正确性与口播质量检查）'}\n\n` +
+          `- 内部核对参考(commonMistakes)：${commonMistakes.length > 0 ? JSON.stringify(commonMistakes) : '未提供（知识库亦无匹配，仅做通用数学正确性与口播质量检查）'}\n\n` +
           `【修缮把关硬性要求】：\n` +
-          `1. 检查口播中是否在易错步骤顺嘴做出了启发式防坑提醒（例如「这里行不行呀？」「注意单位统一了没有」）。\n` +
-          `2. 严密排查老师自身的推导与算式是否踩了上述易错坑！若老师自己算错，在 changes 数组中作为 answer_error 报警并详细说明原因！`,
+          `1. 严密排查老师自身的推导与算式是否踩了上述易错坑！若老师自己算错，在 changes 数组中作为 answer_error 报警并详细说明原因！\n` +
+          `2. 口播与板书只走正确路径：发现提及错误做法的归因式话术，用 speech 报告并建议改成只讲正确做法。\n` +
+          `3. 板书与口播必须同一套内容：逐行并排核对 speech 与 board——本行说的条件/算式/结论要在本行板上，本行板上写的要在本行口播里念到；发现两套内容（说的不在板上、板上写了没讲）用 board/speech 报告并对齐。`,
       },
       {
         type: 'text',

@@ -9,7 +9,9 @@
  *   识别(recognitionClient.js) 都早已守卫，唯独 refine/apply 裸奔。
  *
  *   本模块把 Step1Entry 组件内已验证的 safeFetchJson 升格为共享真源：
- *   - 非 JSON 响应（2xx 或错误页）→ 友好错误文案 + HTTP 状态，绝不抛 SyntaxError
+ *   - 非 JSON 响应（2xx 或错误页）→ 友好错误文案 + HTTP 状态，绝不抛 SyntaxError；
+ *     错误页原文只进 console，绝不回流给用户（★ 2026-12-05 真源拦截：旧实现
+ *     raw.slice(0,120) 当文案，线上实测「应用修缮」被网关切断时红框弹 HTML 源码）
  *   - JSON 体损坏（连接中途断）→ 同上兜底
  *   - timeoutMs 超时 → AbortController + 可读超时文案（防无限挂死）
  *   - retries 重试（5xx/404/429/网络异常，带退避）
@@ -45,8 +47,12 @@ export async function safeJsonFetch(url, options = {}, config = {}) {
           errText = errJson?.error || errJson?.message || `HTTP ${resp.status}`
         } else {
           const raw = await resp.text().catch(() => '')
-          errText = raw.slice(0, 120) || `HTTP ${resp.status}`
-          if (raw) console.warn(`[safeJsonFetch] ${label} HTTP ${resp.status} 非 JSON 错误响应：`, raw.slice(0, 200))
+          // ★ 2026-12-05 根治「红框弹 HTML 源码」（线上实测 apply 被网关切断回 HTML 错误页）：
+          //   旧实现把 raw.slice(0, 120) 直接当 error 文案返回，各调用点漏包 toFriendlyGatewayError
+          //   就会把 <!doctype html>... 原样弹给用户。真源层面拦截：非 JSON 错误体一律转人话，
+          //   原文只进 console 便于排查；HTML / XML / 空体 / 任意文本统一兜底。
+          console.warn(`[safeJsonFetch] ${label} HTTP ${resp.status} 非 JSON 错误响应：`, raw.slice(0, 200))
+          errText = `服务返回了错误页（HTTP ${resp.status}），多为网关超时或服务重启，请稍后重试`
         }
         if (attempt < retries && (resp.status >= 500 || resp.status === 404 || resp.status === 429)) {
           const waitMs = resp.status === 429 ? 2500 : 1500

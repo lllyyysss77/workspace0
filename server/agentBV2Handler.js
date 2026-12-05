@@ -60,11 +60,48 @@ const HANDOFF_TEXT_FIELDS = [
   'stageRatioSuggestion',
   '环节配比占比',
   'screenshotUrl',
+  // ★ 2026-12-05 补入白名单：原题图（用户上传原图）此前只进播放器不进 B 提示词——
+  //   纯图片题的题目内容真源缺席，B 只能看带网格的画布快照，几何细节易糊。
+  'sourceImageUrl',
   'knowledgeBasePath',
 ]
 
 function isRecord(value) {
   return Boolean(value) && typeof value === 'object' && !Array.isArray(value)
+}
+
+// ★ 2026-12-05 二次裁定（指桑骂槐严禁）：发给 B 的 handoff 不再携带任何错误描述类数据
+//   （commonMistakes / 易错点 / 知识库紧凑记录的 m 字段）——弱模型读到错误描述仍可能照着演错，
+//   讲解只走正确路径。易错数据仅供人（UI 展示）与 Check Agent（数学核验）消费，不入 B 输入。
+const MISTAKE_DATA_KEYS = new Set(['commonMistakes', '易错点'])
+function isKnowledgeRecordLike(obj) {
+  return 'k' in obj || 'knowledgePoint' in obj
+}
+function stripMistakeData(value) {
+  if (Array.isArray(value)) return value.map(stripMistakeData)
+  if (!isRecord(value)) return value
+  const out = {}
+  for (const [key, val] of Object.entries(value)) {
+    if (MISTAKE_DATA_KEYS.has(key)) continue
+    if (key === 'm' && isKnowledgeRecordLike(value)) continue
+    out[key] = stripMistakeData(val)
+  }
+  return out
+}
+
+// ★ 2026-12-05 四次裁定：提示词与 handoff 一律不出现 ① 式圈号排序（程序不支持该字形，
+//   模型照抄会在板面渲染成缺字）。知识库 x（讲解要点举例）大量使用 ①②③，进 B 输入前统一
+//   归一为 1) 2) 3)；只替换字符串，不动数据结构。
+const CIRCLED_NUMBER_CHARS = '①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳'
+function sanitizeCircledNumbers(value) {
+  if (typeof value === 'string') {
+    return value.replace(/[①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳]/g, (ch) => `${CIRCLED_NUMBER_CHARS.indexOf(ch) + 1})`)
+  }
+  if (Array.isArray(value)) return value.map(sanitizeCircledNumbers)
+  if (!isRecord(value)) return value
+  const out = {}
+  for (const [key, val] of Object.entries(value)) out[key] = sanitizeCircledNumbers(val)
+  return out
 }
 
 // handoff 字段注释：和数据一起发给模型，模型读 JSON 时第一眼就看到每个字段干嘛的
@@ -73,18 +110,18 @@ const HANDOFF_FIELD_NOTES = {
   problemText: '题目原文，一字不改，所有分析的基础',
   problemType: '【题目类型】分类指南（计算确定/方法确定/答案不确定/建模推导/概念确定等），指导解题策略',
   boardFocus: '【板书侧重点】本题板书必须重点书写的核心步骤、关键算式与推导结论',
-  relatedKnowledge: '【参考】关联知识点清单（每项含「知识点/考点/策略方法/易错点/总结归纳」等中文字段，知识点字段是名称），按需取用，不要硬塞不要照抄；和本题无关的不用；用的时候用自己的话讲出来',
+  relatedKnowledge: '【参考】关联知识点清单（每项含「知识点/考点/策略方法/总结归纳」等中文字段，知识点字段是名称），按需取用，不要硬塞不要照抄；和本题无关的不用；用的时候用自己的话讲出来',
   knowledgeAnalysis: '【重要】A 侧深度知识点分析\n' +
     '  · teachingFocus：教学方向锚点，整道题的讲解和总结围绕这个核心展开，别因为口语化就把重点讲散了\n' +
     '  · keyFormulaList：关键公式清单，解题真正用到的公式，分析区至少写一次\n' +
     '  · formulaHints：公式提示（公式名+内容+适用场景），cue 公式时参考\n' +
-    '  · commonMistakes：易错点清单，讲解过程中顺嘴提一句做提醒（"这里行不行呀？""容易错哈！"），不是单独列出来逐条讲\n' +
     '  · coreKnowledge：知识库完整匹配记录，参考用',
   knowledgeBasePath: '【知识库基准】知识库文件路径（如 doc/knowledge-a.compact.json），作为官方知识点映射基准',
   boardPlan: '【四个标签区域】四区布局规划：题目区、分析区、解答区、总结区。（重要：板书不可以溢出画布，区域坐标仅仅为大概区域，实际遇到题目内容多，板书可以自己调节一下，整体风格像老师上课草算演示，微微达芬奇手稿的style）',
   zoneAnchors: '区域锚点【区域感知 + 动作落点】：只用于感知各区位置与 actionSpec 落点；板书文字不输出起手坐标，由渲染层按区域自然排版（可超出本区，但不得与其他板书重叠、不得溢出画布）',
   canvasParams: `【画布舞台参数】尺寸画布 ${CANVAS_SIZE.width}×${CANVAS_SIZE.height}px，题目字号 ${QUESTION_FONT_SIZE}px 微软雅黑，正文板书（分析/解答/总结）字号${BOARD_FONT_RATIO_TEXT}。以此为绝对物理基准感知舞台规格与垂直跨度`,
-  screenshotUrl: '【题目截图地址】本次画布舞台的截图地址/URL。注意：实际是否附图以【画布舞台感知】区块的附图状态说明为准——已附图请直接看图识别；未附图时请纯靠 problemText 文本理解题目，不要假装能看图（具体落点由渲染层排版）',
+  screenshotUrl: '【题目截图地址】本次画布舞台的截图地址/URL（画布整版快照：题目+四区+网格，主要做布局/排版参考）。注意：实际是否附图以【画布舞台感知】区块的附图状态说明为准——已附图请直接看图识别；未附图时请纯靠 problemText 文本理解题目，不要假装能看图（具体落点由渲染层排版）',
+  sourceImageUrl: '【原题图片地址】用户上传的原题图片（图片题才有，比画布快照更清晰的题目内容第一真源）。实际是否附图以【画布舞台感知】区块说明为准——已附图时几何图形/示意图/小字标注以本图为准',
   coordinateSpec: '坐标系说明（百分比坐标 0—100，原点左上），实际输出格式由 coordinateMode 决定',
   suggestedGrade: '【建议年级】建议学段（1~3年级注重启蒙温柔引导与短问题链；4~6年级加深逻辑探究与问题链深度）',
   suggestedLayout: '建议布局，仅参考，以 boardPlan 为准',
@@ -103,7 +140,7 @@ function normalizeAgentBPromptHandoff(payload = {}) {
     if (HANDOFF_FIELD_NOTES[key]) {
       entries.push([`_${key}_说明`, HANDOFF_FIELD_NOTES[key]])
     }
-    entries.push([key, source[key]])
+    entries.push([key, sanitizeCircledNumbers(stripMistakeData(source[key]))])
   }
   return Object.fromEntries(entries)
 }
@@ -177,24 +214,40 @@ export async function handleAgentBV2Request(req, res) {
     // 剥 ?query；未命中高声告警并打印已尝试路径——不再静默吞图。
     let screenshotDataUrl = null
     let screenshotAttached = false
+    // ★ 2026-12-05 原题图随请求附上（纯图片题内容真源）：画布快照带着网格/四区标签且原图
+    //   在快照里已被缩放过一轮，几何细节（角度、小字标注）容易糊；原图（source-*.jpg）
+    //   才是题目内容第一真源。与快照同一套多形态路径解析，读不到如实告警不静默。
+    let sourceImageDataUrl = null
+    let sourceAttached = false
+    const readLocalImageAsDataUrl = (rawUrl, label) => {
+      const bare = String(rawUrl || '').trim()
+      if (!bare) return null
+      if (bare.startsWith('data:image/')) return bare
+      const fullPath = resolveLocalScreenshotPath(bare)
+      if (!fullPath) return null
+      if (!fs.existsSync(fullPath)) {
+        console.warn(`[Agent B] ⚠️ ${label}未命中，本请求不附该图！url=${bare}，已尝试路径：${fullPath}（existsSync=false）`)
+        return null
+      }
+      const ext = path.extname(fullPath).toLowerCase().slice(1) || 'jpeg'
+      const mime = ext === 'png' ? 'image/png' : 'image/jpeg'
+      return `data:${mime};base64,${fs.readFileSync(fullPath).toString('base64')}`
+    }
+    if (promptHandoff.sourceImageUrl) {
+      try {
+        sourceImageDataUrl = readLocalImageAsDataUrl(promptHandoff.sourceImageUrl, '原题图')
+      } catch (err) {
+        console.warn('[Agent B] 原题图读取失败:', err.message)
+      }
+    }
     if (promptHandoff.screenshotUrl) {
       try {
-        const rawUrl = String(promptHandoff.screenshotUrl).trim()
-        if (rawUrl.startsWith('data:image/')) {
-          screenshotDataUrl = rawUrl
-        } else {
-          const fullPath = resolveLocalScreenshotPath(rawUrl)
-          if (fullPath) {
-            if (fs.existsSync(fullPath)) {
-              const ext = path.extname(fullPath).toLowerCase().slice(1) || 'jpeg'
-              const mime = ext === 'png' ? 'image/png' : 'image/jpeg'
-              const base64 = fs.readFileSync(fullPath).toString('base64')
-              screenshotDataUrl = `data:${mime};base64,${base64}`
-            } else {
-              console.warn(`[Agent B] ⚠️ 画布截图未命中，本次请求不附图！screenshotUrl=${rawUrl}，已尝试路径：${fullPath}（existsSync=false）。请核对截图文件是否还在 public/pic/ 下`)
-            }
-          } else {
-            console.warn(`[Agent B] ⚠️ screenshotUrl 不是本地 /pic/ 或 ../pic/ 形态（${rawUrl}），外链/异形路径不做本地附图`)
+        screenshotDataUrl = readLocalImageAsDataUrl(promptHandoff.screenshotUrl, '画布截图')
+        if (screenshotDataUrl && !String(promptHandoff.screenshotUrl).startsWith('data:')) {
+          // 外链/异形路径形态提示保留（readLocalImageAsDataUrl 对非本地形态静默返 null，此处补可见告警）
+          if (!/^(?:\.\.\/|\.\/|\/)?pic\//.test(String(promptHandoff.screenshotUrl).trim().split('?')[0])) {
+            console.warn(`[Agent B] ⚠️ screenshotUrl 不是本地 /pic/ 或 ../pic/ 形态（${promptHandoff.screenshotUrl}），外链/异形路径不做本地附图`)
+            screenshotDataUrl = null
           }
         }
       } catch (err) {
@@ -211,11 +264,18 @@ export async function handleAgentBV2Request(req, res) {
     if (promptHandoff.zoneAnchors) {
       stageSummary.push(`- 区域锚点(zoneAnchors)：各区位置感知与 actionSpec 落点参考；板书文字不输出坐标，由渲染层自然排版`)
     }
+    if (promptHandoff.sourceImageUrl) {
+      stageSummary.push(
+        sourceImageDataUrl
+          ? `- 原题图片(sourceImageUrl)：${promptHandoff.sourceImageUrl}【已随本请求附上用户上传原图！题目内容第一真源：几何图形/示意图/小字标注以本图为准】`
+          : `- 原题图片(sourceImageUrl)：${promptHandoff.sourceImageUrl}【原图未命中，本请求未附原图；请以下方画布快照（若已附）与 problemText 为准】`,
+      )
+    }
     if (promptHandoff.screenshotUrl) {
       stageSummary.push(
         screenshotDataUrl
-          ? `- 题目截图参考(screenshotUrl)：${promptHandoff.screenshotUrl}【已随本请求附上题目截图原图！若有几何图形或示意图，请直接看图识别并做视觉避让】`
-          : `- 题目截图参考(screenshotUrl)：${promptHandoff.screenshotUrl}【快照未命中，本请求未附图！请纯靠 problemText 文本理解题目与排版避让，不要假装能看图】`,
+          ? `- 题目截图参考(screenshotUrl)：${promptHandoff.screenshotUrl}【已随本请求附上画布整版快照！用于感知四区布局与排版留白；题目内容细节优先看原题图片（若已附）】`
+          : `- 题目截图参考(screenshotUrl)：${promptHandoff.screenshotUrl}【快照未命中，本请求未附快照！请纯靠 problemText 文本理解题目与排版避让，不要假装能看图】`,
       )
     }
     if (promptHandoff.knowledgeBasePath) {
@@ -245,6 +305,7 @@ export async function handleAgentBV2Request(req, res) {
     }
     stageSummary.push(`- 板书排版：只提供本教学时刻要写的内容；真实渲染层按 stage、自然换行和内容高度自由排版，允许超出所属领地但不得与其他板书重叠。`)
     stageSummary.push(`- 板书风格：像老师上课草算演示，带自然留白和轻微手写感，不套用固定坐标、行高或横向错位规则。`)
+    stageSummary.push(`- 直播板书一致性：你是在直播板书解题讲课，本行 speech 讲什么、本行 board 就写什么；本行 board 写了什么、本行 speech 就念什么——两套内容对不上就是穿帮（输出前逐行并排自检）。`)
 
     userContent.push({
       type: 'text',
@@ -258,13 +319,31 @@ export async function handleAgentBV2Request(req, res) {
     // 通道 toAnthropicContent 自动转 base64 block）；纯文本网关若拒收附图，走上方
     // !response.ok 的 4xx 报错链——可见、可换模型，不再静默。
     const isAnthropic = body.apiType === 'anthropic-messages'
+    // ★ 2026-12-05 双图有序附上：原图（题目内容第一真源）在前、画布快照（布局参考）在后，
+    //   各自带身份文本标签，避免模型把网格快照当成题目本身。
+    if (sourceImageDataUrl) {
+      userContent.push({
+        type: 'text',
+        text: '【附图1·原题图片】用户上传的原题图（题目内容第一真源）：几何图形/示意图/小字标注以本图为准。',
+      })
+      userContent.push({
+        type: 'image_url',
+        image_url: { url: sourceImageDataUrl },
+      })
+      sourceAttached = true
+      console.log(`[Agent B] 📎 已附原题图片：${promptHandoff.sourceImageUrl}（${Math.round(sourceImageDataUrl.length * 3 / 4 / 1024)}KB base64 随请求发出）`)
+    }
     if (screenshotDataUrl) {
+      userContent.push({
+        type: 'text',
+        text: '【附图2·画布整版快照】第 1 步画布截图（题目+四区+网格）：用于感知四区布局与排版留白，不是题目原图。',
+      })
       userContent.push({
         type: 'image_url',
         image_url: { url: screenshotDataUrl },
       })
       screenshotAttached = true
-      console.log(`[Agent B] 📎 已附题目截图：${promptHandoff.screenshotUrl}（${Math.round(screenshotDataUrl.length * 3 / 4 / 1024)}KB base64 随请求发出）`)
+      console.log(`[Agent B] 📎 已附画布快照：${promptHandoff.screenshotUrl}（${Math.round(screenshotDataUrl.length * 3 / 4 / 1024)}KB base64 随请求发出）`)
     }
 
     const MAX_RETRIES = 2
@@ -358,6 +437,7 @@ export async function handleAgentBV2Request(req, res) {
           projectCode,
           filename,
           imageAttached: screenshotAttached,
+          sourceImageAttached: sourceAttached,
           finishReason: lastData?.stop_reason || lastData?.choices?.[0]?.finish_reason || '',
           usage: lastData?.usage || null,
           degraded: true,
@@ -372,6 +452,7 @@ export async function handleAgentBV2Request(req, res) {
         code: parsed.code || 'AGENT_B_V2_CONTRACT_INVALID',
         error: parsed.error,
         imageAttached: screenshotAttached,
+        sourceImageAttached: sourceAttached,
         finishReason: lastData?.stop_reason || lastData?.choices?.[0]?.finish_reason || '',
         usage: lastData?.usage || null,
         diagnostic: { rawTextHead: lastText.slice(0, 500), retried: parsed.code === 'INVALID_STAGE' },
@@ -395,6 +476,7 @@ export async function handleAgentBV2Request(req, res) {
       projectCode,
       filename,
       imageAttached: screenshotAttached,
+      sourceImageAttached: sourceAttached,
       finishReason: lastData?.stop_reason || lastData?.choices?.[0]?.finish_reason || '',
       usage: lastData?.usage || null,
     })

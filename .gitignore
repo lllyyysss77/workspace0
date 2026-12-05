@@ -75,7 +75,20 @@ server.log
 tool-results/
 .prod-serve.pid
 
-# ZCode Sites 发布产物（stage 与站点链接文件不入库）
+# 2026-12-05：交付包产物与用户上传原始件不入库（2026-12-04 平台快照误将 42M 交付 zip + 36M 上传 zip 提交进库，已移除）
+/download/*.zip
+/upload/*
+/download/*.pdf
+/download/*.html
 .zcode-site/
-.zcode-site.json
-.env
+
+# 2026-12-05 仓库清理：运行期数据与构建产物不入库
+/var/handoff/
+/var/deliverable/
+/public/pic/
+/public/audio-cache/
+/public/board-result/
+/download/
+/delivery-build/
+/push-stage/
+/.zcode-site.json

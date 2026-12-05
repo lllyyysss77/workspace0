@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>讲题视频工作台 · 使用说明书 · V1.1</title>
+<style>
+  :root{
+    --ink-deep:#163b3d; --ink:#31595a; --muted:#708786;
+    --brand:#16856f; --brand-strong:#116b5b; --brand-pale:#dff4ea;
+    --danger:#d95f5f; --danger-pale:#ffe7e1;
+    --warning:#9a6a18; --warning-pale:#fff2c7;
+    --sun:#f6c95f; --sun-pale:#fff2c7;
+    --blue:#5c88b8; --blue-pale:#e8f1fa;
+    --purple:#7c6bb0; --purple-pale:#efeaf9;
+    --paper:#f8f5ed; --surface:#fffdf7; --surface-soft:#edf7f0; --surface-raised:#fffaf0;
+    --line:#d9e3df;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:"PingFang SC","Microsoft YaHei","Hiragino Sans GB","Noto Sans CJK SC",system-ui,sans-serif;
+    color:var(--ink-deep); background:#e9efe9; line-height:1.75; font-size:15px;
+    -webkit-font-smoothing:antialiased;
+  }
+  .page{ width:210mm; min-height:297mm; margin:0 auto 14px; background:var(--paper);
+    box-shadow:0 6px 30px rgba(22,59,61,.18); padding:22mm 20mm; position:relative; }
+  /* ===== 封面 ===== */
+  .cover{ background:linear-gradient(150deg,var(--ink-deep) 0%,var(--brand-strong) 55%,var(--brand) 100%);
+    color:#fff; display:flex; flex-direction:column; justify-content:center; }
+  .cover .kicker{ letter-spacing:.5em; font-size:12px; opacity:.85; margin-bottom:18px; }
+  .cover h1{ font-size:42px; line-height:1.25; margin:0 0 6px; font-weight:800; letter-spacing:2px; }
+  .cover h2{ font-size:22px; font-weight:500; margin:0 0 26px; opacity:.92; letter-spacing:1px; }
+  .cover .sub{ font-size:14px; opacity:.8; border-left:3px solid var(--sun); padding-left:12px; margin-bottom:40px; max-width:520px;}
+  .cover .meta{ display:grid; grid-template-columns:auto 1fr; gap:8px 18px; font-size:14px; opacity:.95; }
+  .cover .meta b{ color:var(--sun); font-weight:600; }
+  .cover .vchip{ display:inline-block; background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.3);
+    border-radius:999px; padding:4px 16px; font-size:13px; margin-top:34px; align-self:flex-start; }
+  .cover .stamp{ position:absolute; right:18mm; bottom:18mm; width:96px; height:96px; border:2px solid var(--sun);
+    border-radius:50%; display:flex; align-items:center; justify-content:center; text-align:center; font-size:12px;
+    color:var(--sun); transform:rotate(-12deg); opacity:.9; padding:8px;}
+  /* ===== 目录 ===== */
+  .toc h3{ font-size:13px; letter-spacing:.4em; color:var(--brand-strong); margin:0 0 4px; }
+  .toc .lead{ color:var(--muted); font-size:13px; margin:0 0 22px; }
+  .toc .chap{ font-weight:700; color:var(--ink-deep); margin:22px 0 8px; font-size:16px; }
+  .toc ol{ list-style:none; padding:0; margin:0; }
+  .toc li{ display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px dashed var(--line); font-size:14px; }
+  .toc li span.idx{ color:var(--brand); font-weight:700; margin-right:10px; }
+  .toc li .pg{ color:var(--muted); font-variant-numeric:tabular-nums; }
+  /* ===== 章节头 ===== */
+  .chhead{ display:flex; align-items:baseline; gap:14px; border-bottom:3px solid var(--brand); padding-bottom:10px; margin:8px 0 6px; }
+  .chhead .tag{ font-size:12px; letter-spacing:.3em; color:var(--brand-strong); font-weight:700; }
+  .chhead h2{ font-size:24px; margin:0; color:var(--ink-deep); letter-spacing:1px; }
+  .chhead .cnt{ margin-left:auto; font-size:12px; color:var(--muted); }
+  /* ===== 模块卡 ===== */
+  .mod{ margin:26px 0; }
+  .mod h3.title{ font-size:19px; margin:0 0 2px; color:var(--ink-deep); }
+  .mod .route{ display:inline-block; background:var(--brand-pale); color:var(--brand-strong); font-family:ui-monospace,Menlo,Consolas,monospace;
+    font-size:13px; padding:2px 10px; border-radius:6px; margin-bottom:12px; }
+  .mod .where{ font-size:13px; color:var(--muted); margin-bottom:12px; }
+  .mod .where b{ color:var(--ink); }
+  .field{ margin:14px 0; }
+  .field .lab{ display:inline-block; font-size:12px; font-weight:700; letter-spacing:.15em; color:#fff;
+    background:var(--brand); padding:2px 12px; border-radius:4px; margin-bottom:8px; }
+  .field p{ margin:0; }
+  .steps{ margin:8px 0 0; padding-left:0; list-style:none; counter-reset:s; }
+  .steps li{ counter-increment:s; position:relative; padding:6px 0 6px 34px; border-bottom:1px solid var(--line); }
+  .steps li:before{ content:counter(s); position:absolute; left:0; top:6px; width:22px; height:22px; border-radius:50%;
+    background:var(--brand); color:#fff; font-size:12px; display:flex; align-items:center; justify-content:center; font-weight:700; }
+  .tip{ background:var(--sun-pale); border-left:4px solid var(--sun); padding:10px 14px; border-radius:0 8px 8px 0;
+    font-size:13.5px; color:#6b4e12; margin:12px 0; }
+  .danger-tip{ background:var(--danger-pale); border-left:4px solid var(--danger); color:#8a2f2f; }
+  .info-tip{ background:var(--blue-pale); border-left:4px solid var(--blue); color:#2f4f70; }
+  .purple-tip{ background:var(--purple-pale); border-left:4px solid var(--purple); color:#4b3f73; }
+  /* ===== 图 ===== */
+  .fig{ margin:16px 0; border:1px solid var(--line); border-radius:10px; overflow:hidden; background:var(--surface);
+    box-shadow:0 2px 10px rgba(22,59,61,.06); }
+  .fig img{ display:block; width:100%; height:auto; border-bottom:1px solid var(--line); }
+  .fig .cap{ background:var(--brand-pale); color:var(--brand-strong); font-size:12.5px; padding:8px 12px; }
+  .fig .cap b{ color:var(--ink-deep); }
+  .marks{ margin:0; padding:8px 12px 10px; list-style:none; background:var(--surface); border-top:1px dashed var(--line); }
+  .marks li{ position:relative; padding:3px 0 3px 20px; font-size:12.5px; color:var(--ink); }
+  .marks li:before{ content:"▸"; position:absolute; left:4px; color:var(--brand); font-weight:700; }
+  .marks li b{ color:var(--brand-strong); }
+  /* ===== 步骤条 ===== */
+  .flow{ display:flex; gap:0; margin:14px 0; border:1px solid var(--line); border-radius:8px; overflow:hidden; background:var(--surface); }
+  .flow .u{ flex:1; padding:9px 6px; text-align:center; border-right:1px dashed var(--line); font-size:12px; }
+  .flow .u:last-child{ border-right:none; }
+  .flow .u .n{ display:block; font-size:10px; letter-spacing:.1em; color:var(--muted); }
+  .flow .u .t{ display:block; font-weight:700; color:var(--ink-deep); font-size:13px; margin-top:2px; }
+  .flow .u.done{ background:var(--brand-pale); }
+  .flow .u.done .t{ color:var(--brand-strong); }
+  .flow .u.now{ background:var(--sun-pale); }
+  /* ===== 表格 ===== */
+  table{ width:100%; border-collapse:collapse; margin:12px 0; font-size:13.5px; }
+  th,td{ border:1px solid var(--line); padding:9px 11px; text-align:left; vertical-align:top; }
+  th{ background:var(--brand); color:#fff; font-weight:600; letter-spacing:.05em; }
+  tbody tr:nth-child(even){ background:var(--surface-soft); }
+  /* ===== 封底 ===== */
+  .back{ background:linear-gradient(150deg,var(--brand) 0%,var(--brand-strong) 60%,var(--ink-deep) 100%); color:#fff;
+    display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; }
+  .back h1{ font-size:30px; margin:0 0 10px; letter-spacing:2px; }
+  .back .v{ background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.3); border-radius:999px; padding:5px 18px; font-size:13px; margin:10px 0; }
+  .back .sign{ font-size:13px; opacity:.9; margin-top:18px; }
+  .back .note{ font-size:11.5px; opacity:.8; margin-top:14px; max-width:520px; line-height:1.7; }
+  .back .note code{ background:rgba(255,255,255,.16); border-color:rgba(255,255,255,.32); color:var(--sun); }
+  .pill{ display:inline-block; background:var(--brand-pale); color:var(--brand-strong); border-radius:999px; padding:2px 10px; font-size:12px; margin:2px 4px 2px 0; }
+  code{ background:var(--surface-raised); border:1px solid var(--line); border-radius:4px; padding:1px 5px; font-size:12.5px;
+    font-family:ui-monospace,Menlo,Consolas,monospace; }
+  @media print{ body{background:#fff;} .page{box-shadow:none; margin:0;} }
+</style>
+</head>
+<body>
+
+<!-- ============ 封面 ============ -->
+<section class="page cover">
+  <div class="kicker">INTERNAL WORKBENCH · 私有部署工作台</div>
+  <h1>讲题视频工作台</h1>
+  <h2>使用说明书 · V1.1</h2>
+  <div class="sub">小学数学讲解视频生成工作台 —— 录入一道题，自动生成「手写板书 + 语音讲解」的讲解视频。白底黑字、红笔标重点、紫笔批注，逐笔手绘与时序口播对齐。</div>
+  <div class="meta">
+    <b>文档版本</b><span>V1.1（含六步实战流程与真实界面图）</span>
+    <b>适用系统</b><span>Web 工作台（电脑端）</span>
+    <b>编制单位</b><span>夏夏 × 星尘（阿星）技术搭档</span>
+    <b>编制日期</b><span>2026 年 11 月</span>
+  </div>
+  <div class="vchip">● 当前分支 main · 私有仓库 zo4xia/2111</div>
+  <div class="stamp">讲题<br/>工作台<br/>V1.1</div>
+</section>
+
+<!-- ============ 目录 ============ -->
+<section class="page toc">
+  <h3>目　录</h3>
+  <p class="lead">CONTENTS · 共 5 章 · 实战流程章配 5 张真实界面图</p>
+
+  <div class="chap">第一章　系统概述</div>
+  <ol>
+    <li><span class="idx">1</span><span>系统简介与启动方式</span><span class="pg">P.3</span></li>
+    <li><span class="idx">2</span><span>核心能力速查</span><span class="pg">P.3</span></li>
+  </ol>
+
+  <div class="chap">第二章　实战流程：六步产出一道讲解视频</div>
+  <ol>
+    <li><span class="idx">3</span><span>第 1 步 · 生产车间：贴题与排版</span><span class="pg">P.4</span></li>
+    <li><span class="idx">4</span><span>第 2 步 · Agent B：输入交付台</span><span class="pg">P.5</span></li>
+    <li><span class="idx">5</span><span>知识点对比（可选优化）</span><span class="pg">P.6</span></li>
+    <li><span class="idx">6</span><span>编排微课：引擎分析中</span><span class="pg">P.7</span></li>
+    <li><span class="idx">7</span><span>五字段执行表：校验·编辑·语音·演播</span><span class="pg">P.8</span></li>
+  </ol>
+
+  <div class="chap">第三章　核心业务</div>
+  <ol>
+    <li><span class="idx">8</span><span>画布预览（板书讲解）　/board-preview</span><span class="pg">P.9</span></li>
+    <li><span class="idx">9</span><span>交付物　/deliverable</span><span class="pg">P.10</span></li>
+    <li><span class="idx">10</span><span>任务交接　/handoff</span><span class="pg">P.10</span></li>
+  </ol>
+
+  <div class="chap">第四章　智能体与能力模块</div>
+  <ol>
+    <li><span class="idx">11</span><span>AI 智能体　agent-b-v2</span><span class="pg">P.11</span></li>
+    <li><span class="idx">12</span><span>题目识别　recognition</span><span class="pg">P.11</span></li>
+    <li><span class="idx">13</span><span>语音合成　tts</span><span class="pg">P.12</span></li>
+    <li><span class="idx">14</span><span>知识库　knowledge</span><span class="pg">P.12</span></li>
+    <li><span class="idx">15</span><span>素材与资产　asset</span><span class="pg">P.12</span></li>
+  </ol>
+
+  <div class="chap">第五章　常见问题</div>
+  <ol>
+    <li><span class="idx">16</span><span>常见问题与注意事项</span><span class="pg">P.13</span></li>
+    <li><span class="idx">17</span><span>三条纪律</span><span class="pg">P.13</span></li>
+  </ol>
+</section>
+
+<!-- ============ CH01 ============ -->
+<section class="page">
+  <div class="chhead"><span class="tag">CHAPTER 01 · 系统概述</span><h2>系统概述</h2><span class="cnt">面向小学数学辅导的讲解视频生成工作台</span></div>
+
+  <div class="mod">
+    <h3 class="title">系统简介与启动方式</h3>
+    <span class="route">本地启动 · 打开即用</span>
+    <div class="where">菜单位置：本机浏览器访问工作台地址，无需菜单、无需注册登录</div>
+    <div class="field"><span class="lab">干什么用的</span><p>系统把一道题自动生成「手写板书动画 + 语音讲解」的讲解视频，用于小学数学习题辅导。整体流程为：录入题目 → AI 生成板书方案与口播文稿 → 逐笔手绘板书 + 时序语音 → 预览 → 交付。视觉遵循白底黑字、红笔标重点、紫笔批注；左推导、右简易几何图，∵∴ 分步解题，末尾 # 收尾。</p></div>
+    <div class="field"><span class="lab">启动步骤</span>
+      <ul class="steps">
+        <li>安装依赖：在项目根目录执行 <code>bun install</code>（或 <code>npm install</code>）。</li>
+        <li>启动开发服务：<code>bun run dev</code>，默认访问 <code>http://localhost:3000</code>。</li>
+        <li>生产构建：<code>bun run build</code> 后 <code>bun run start</code> 提供生产态服务。</li>
+        <li>健康检查：访问 <code>GET /api/health</code>，返回 <code>{"ok":true,"status":"healthy"}</code> 即正常。</li>
+        <li>本地开发如需用 127.0.0.1 访问，已配置 <code>allowedDevOrigins</code> 避免样式丢失（见 P.13 FAQ）。</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="mod">
+    <h3 class="title">核心能力速查</h3>
+    <span class="route">能力 → 模块 → 说明</span>
+    <table>
+      <thead><tr><th>能力</th><th>对应模块</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td>题目录入与图片识别</td><td>第 1 步 生产车间 + recognition</td><td>输入文本或上传题目图片，自动识别为题目内容</td></tr>
+        <tr><td>手写板书生成</td><td>agent-b-v2 + board-preview</td><td>逐笔手绘动画；红笔标重点、紫笔批注</td></tr>
+        <tr><td>语音讲解合成</td><td>tts</td><td>口播文稿合成为语音，与板书逐笔时序对齐</td></tr>
+        <tr><td>讲解视频预览</td><td>board-preview</td><td>四大区布局（题目/分析/解答/总结）+ 底部统计</td></tr>
+        <tr><td>交付物导出</td><td>deliverable</td><td>生成可分享的讲解视频 / 页面</td></tr>
+        <tr><td>知识沉淀</td><td>knowledge</td><td>沉淀题型、解法与板书风格模板，供智能体复用</td></tr>
+      </tbody>
+    </table>
+    <div class="tip">提示：题目区与板书区字号分离——题目区固定微软雅黑 30px；分析 / 解答 / 总结区为手写体 40px；上标（如平方的 1/3）基于手写体字号，落于右上角。三者不可混用。</div>
+    <div class="tip info-tip">提示：本章之后的所有图示，均取自线上生产环境的真实界面截图（含操作标注），可直接对照操作。</div>
+  </div>
+</section>
+
+<!-- ============ CH02 · 实战流程 ============ -->
+<section class="page">
+  <div class="chhead"><span class="tag">CHAPTER 02 · 实战流程</span><h2>六步产出一道讲解视频</h2><span class="cnt">全流程真实界面图解</span></div>
+
+  <div class="mod">
+    <h3 class="title">全流程总览</h3>
+    <span class="route">STEP 1 → STEP 6</span>
+    <div class="where">菜单位置：工作台首页即第 1 步；点「确定进入生成表」后进入第 2 步，两步在同一应用内连续完成</div>
+    <div class="field"><span class="lab">干什么用的</span><p>本章是本说明书的主干。以下每一步都配真实界面截图并标出操作位置，按顺序走完即可产出一条可用的讲解视频。</p></div>
+    <div class="flow">
+      <div class="u done"><span class="n">STEP 1</span><span class="t">生产车间</span></div>
+      <div class="u done"><span class="n">STEP 2</span><span class="t">输入交付台</span></div>
+      <div class="u"><span class="n">STEP 3</span><span class="t">知识点对比</span></div>
+      <div class="u"><span class="n">STEP 4</span><span class="t">编排微课</span></div>
+      <div class="u"><span class="n">STEP 5</span><span class="t">五字段执行表</span></div>
+      <div class="u"><span class="n">STEP 6</span><span class="t">演播录制</span></div>
+    </div>
+    <div class="tip purple-tip">说明：标注为「可选」的步骤按需使用——抽知识小便签、知识点对比都可以跳过，不影响主流程产出的完整性。</div>
+  </div>
+
+  <div class="mod">
+    <h3 class="title">第 1 步 · 生产车间：贴题与排版</h3>
+    <span class="route">第 1 步 · 生产车间</span>
+    <div class="where">菜单位置：应用首屏（根路由 <b>/</b>），顶部徽标显示「第 1 步 · 生产车间」</div>
+    <div class="field"><span class="lab">干什么用的</span><p>这一步完成三件事：把题目贴到真画布上、规划画布四区版式、抽取知识小便签。完成后交稿给第 2 步。</p></div>
+    <div class="field"><span class="lab">操作步骤</span>
+      <ul class="steps">
+        <li><b>贴题</b>：左栏「Agent A 识别参数」中直接输入题目文本，或点「上传题目图片」由识别模块转写后贴上画布。</li>
+        <li><b>选参数</b>：选择题目类型、板书侧重、参考年级（决定语言与难度口径）。</li>
+        <li><b>规划版式（第二步）</b>：点预览区下方深绿按钮「提炼四板姿 + 网格」，系统一次规划分析 / 解答 / 总结四区并打开网格比例尺。</li>
+        <li><b>抽知识小便签（第三步，可选）</b>：点右下角金色按钮「抽取知识小便签」，为本题生成 3~6 张解题秘籍小纸条。</li>
+        <li><b>进下一步（第四步）</b>：点右下角深绿按钮「确定进入生成表」，把参数交给第 2 步。</li>
+      </ul>
+    </div>
+    <div class="fig">
+      <img src="figures/fig-01-workshop.jpg" alt="第 1 步 生产车间界面" />
+      <div class="cap"><b>图 2-1</b>　第 1 步 · 生产车间 —— 贴题、规划四板姿与网格、抽取知识小便签</div>
+      <ul class="marks">
+        <li><b>右上角齿轮</b>：配置 API 设置的地方（Agent B 接口与模型参数）。</li>
+        <li><b>第二步</b>：点「提炼四板姿 + 网格」——一次规划四区并打开网格。</li>
+        <li><b>第三步（可选）</b>：点「抽取知识小便签」——生成解题小纸条。</li>
+        <li><b>第四步</b>：点「确定进入生成表」——进入下一页。</li>
+      </ul>
+    </div>
+    <div class="tip">提示：底栏「画布规格」随时可查——画布 1726×980，题目区微软雅黑 30px，板书区手写体 40px；四区起点与宽高由系统按题块高度弹性落位，无需手工调坐标。</div>
+  </div>
+</section>
+
+<section class="page">
+  <div class="chhead"><span class="tag">CHAPTER 02 · 实战流程</span><h2>六步产出一道讲解视频（续）</h2><span class="cnt">第 2 步 · 输入交付台</span></div>
+
+  <div class="mod">
+    <h3 class="title">第 2 步 · Agent B：输入交付台</h3>
+    <span class="route">第 2 步 · Agent B</span>
+    <div class="where">菜单位置：点完「确定进入生成表」自动跳转；顶部徽标显示「第 2 步 · Agent B」</div>
+    <div class="field"><span class="lab">干什么用的</span><p>这一页是「交稿状态」看板 + 「输入交付台」核对区。顶部六段状态条实时反映交稿进度；中间区块显示系统已解析出的题目参数，确认无误后再生成五字段执行表。</p></div>
+    <div class="field"><span class="lab">顶部状态六段</span>
+      <div class="flow">
+        <div class="u done"><span class="n">1</span><span class="t">识别题目</span></div>
+        <div class="u done"><span class="n">2</span><span class="t">判断题型</span></div>
+        <div class="u done"><span class="n">3</span><span class="t">画布排版</span></div>
+        <div class="u done"><span class="n">4</span><span class="t">知识关联</span></div>
+        <div class="u done"><span class="n">5</span><span class="t">组装输入</span></div>
+        <div class="u now"><span class="n">6</span><span class="t">待生成</span></div>
+      </div>
+    </div>
+    <div class="field"><span class="lab">操作步骤</span>
+      <ul class="steps">
+        <li>核对「输入交付台」三个页签：<b>配比与参数</b>（题型分类、题目类型、板书侧重、画布与四区参数）、<b>交稿信息</b>、<b>题目分析与知识点</b>。</li>
+        <li>重点核对<b>环节和占比</b>：分析 4–12%、解答 50–78%、总结 5–26%、开放题 0% ——比例失衡会导致板书结构走样。</li>
+        <li>可选：点右上「优化题目分析」进入知识点对比（见下页）。</li>
+        <li>可选：点右上「清理垃圾」回收空间。<b>建议做完一期清理一期</b>，避免空间浪费。</li>
+        <li>全部确认后，点下方深绿按钮<b>「开始生成五字段执行表」</b>。</li>
+      </ul>
+    </div>
+    <div class="fig">
+      <img src="figures/fig-03-handoff-desk.jpg" alt="第 2 步 输入交付台界面" />
+      <div class="cap"><b>图 2-2</b>　第 2 步 · Agent B —— 交稿状态六段 + 输入交付台核对区</div>
+      <ul class="marks">
+        <li><b>右上「清理垃圾」</b>：垃圾清理、过期清理；做完一期清理一期，避免浪费空间。</li>
+        <li><b>右上「优化题目分析」</b>：进入知识点对比（下一步，可选）。</li>
+        <li><b>下方深绿按钮</b>：第六步「开始生成五字段执行表」。</li>
+      </ul>
+    </div>
+    <div class="tip info-tip">提示：状态条第 6 段在生成完成后显示「已生成 N 行」，并标注当前为第几步、点击生成即可开始。</div>
+  </div>
+</section>
+
+<section class="page">
+  <div class="chhead"><span class="tag">CHAPTER 02 · 实战流程</span><h2>六步产出一道讲解视频（续）</h2><span class="cnt">第 3 步 · 知识点对比（可选）</span></div>
+
+  <div class="mod">
+    <h3 class="title">第 3 步 · 知识点对比（可选优化）</h3>
+    <span class="route">优化题目分析 → 知识点对比弹窗</span>
+    <div class="where">菜单位置：第 2 步输入交付台右上「优化题目分析」→ 弹出「知识点点练对比」窗口</div>
+    <div class="field"><span class="lab">干什么用的</span><p>左右对照展示：左侧是 Agent A 自动匹配出来的结果，右侧是教研 Agent 提炼优化后的版本。逐字段比对后决定是否采用优化稿。差异字段带「已优化」绿色标记。</p></div>
+    <div class="field"><span class="lab">可比对的字段</span>
+      <table>
+        <thead><tr><th>字段</th><th>含义</th></tr></thead>
+        <tbody>
+          <tr><td>关联知识点</td><td>本题命中的核心知识点清单</td></tr>
+          <tr><td>教学重点</td><td>这节课要重点讲透的内容</td></tr>
+          <tr><td>关键公式</td><td>解题可直接套用的公式与关系式</td></tr>
+          <tr><td>公式提示</td><td>公式的适用条件与提醒</td></tr>
+          <tr><td>公式表述</td><td>面向学生的口语化公式说法</td></tr>
+          <tr><td>常见易错</td><td>学生最可能踩的坑与纠正方式</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="field"><span class="lab">操作步骤</span>
+      <ul class="steps">
+        <li>在第 2 步点「优化题目分析」，等待右侧优化稿返回。</li>
+        <li>逐行左右对照，重点看教学重点、关键公式、常见易错三条。</li>
+        <li>确认采用 → 点右下<b>「应用优化」</b>，知识点与公式同步落盘并刷新活档。</li>
+        <li>想保留原稿 → 点<b>「保留原文」</b>或直接关闭弹窗。</li>
+      </ul>
+    </div>
+    <div class="fig">
+      <img src="figures/fig-02-knowledge-compare.jpg" alt="知识点对比弹窗" />
+      <div class="cap"><b>图 2-3</b>　知识点点练对比 —— 左侧 Agent A 自动匹配，右侧教研 Agent 优化</div>
+      <ul class="marks">
+        <li><b>「优化题目分析」</b>：打开本弹窗的入口按钮。</li>
+        <li><b>右栏绿色「已优化」标记</b>：表示该字段与左侧原稿不同。</li>
+        <li><b>右下角两个按钮</b>：保留原文 / 应用优化。</li>
+      </ul>
+    </div>
+    <div class="tip purple-tip">说明：这一步是可选项。跳过不会阻塞生成；只有当教师认为自动匹配的知识点或公式不够贴合班情时，才需要花时间逐条比对。</div>
+  </div>
+</section>
+
+<section class="page">
+  <div class="chhead"><span class="tag">CHAPTER 02 · 实战流程</span><h2>六步产出一道讲解视频（续）</h2><span class="cnt">第 4 步 · 编排微课</span></div>
+
+  <div class="mod">
+    <h3 class="title">第 4 步 · 编排微课：引擎分析中</h3>
+    <span class="route">生成五字段执行表时的编排弹窗</span>
+    <div class="where">菜单位置：点「开始生成五字段执行表」后自动弹出</div>
+    <div class="field"><span class="lab">干什么用的</span><p>生成过程可视化。引擎分五个阶段推进，实时显示当前阶段与用时，让你确知系统没有卡住、在按什么路径推演。</p></div>
+    <div class="field"><span class="lab">五个阶段</span>
+      <ul class="steps">
+        <li><b>研读题目</b>条件与知识约束。</li>
+        <li><b>解构</b>数量关系与思维引导路径。</li>
+        <li><b>推导</b>启发式分步学习理解脚本。</li>
+        <li><b>规划</b>黑板四区与单字动作互不干扰。</li>
+        <li><b>串联</b>五字段标题与交付模型。</li>
+      </ul>
+    </div>
+    <div class="fig">
+      <img src="figures/fig-04-orchestrating.jpg" alt="AI 教学引擎正在分析与编排微课弹窗" />
+      <div class="cap"><b>图 2-4</b>　AI 教学引擎正在分析与编排微课 —— 五阶段进度与用时</div>
+      <ul class="marks">
+        <li><b>「步骤 2 / 5」</b>：当前处于第二阶段（解构数量关系与思维引导路径）。</li>
+        <li><b>已用时</b>：实时计时。</li>
+        <li><b>底部提示</b>：动作间隔 1–2 秒，作为口播中的停顿节奏，不与板书重叠。</li>
+      </ul>
+    </div>
+    <div class="tip">提示：整个编排通常在数十秒内完成。若长时间停在某一步不前进，多为大模型接口排队或超时，可稍后重试，或用「更多操作 → 重新生成五字段」重跑。</div>
+    <div class="danger-tip">重要：编排期间请勿切换页面或关闭浏览器——生成中的状态保存在服务端，指针会被打断。</div>
+  </div>
+</section>
+
+<section class="page">
+  <div class="chhead"><span class="tag">CHAPTER 02 · 实战流程</span><h2>六步产出一道讲解视频（续）</h2><span class="cnt">第 5–6 步 · 五字段执行表与演播</span></div>
+
+  <div class="mod">
+    <h3 class="title">第 5 步 · 五字段执行表：校验 → 编辑 → 语音</h3>
+    <span class="route">五字段执行表</span>
+    <div class="where">菜单位置：第 2 步页面下半区「五字段执行表」</div>
+    <div class="field"><span class="lab">干什么用的</span><p>这是整条流水线的核心产物表。每行一道讲解环节，含五个字段：<b>环节 / 口播稿 / 板书 / 动作 / 操作</b>。生成后可逐行编辑、逐行试听、整表校验、整表合成语音。</p></div>
+    <div class="field"><span class="lab">工具条（从左到右）</span>
+      <table>
+        <thead><tr><th>控件</th><th>作用</th></tr></thead>
+        <tbody>
+          <tr><td>音色 A（默认）</td><td>选择 TTS 音色；另有音色 B。音色随交付物走，便于追溯。</td></tr>
+          <tr><td>约定 / 系统标准</td><td>切换讲课风格与内容规范档位。</td></tr>
+          <tr><td>钥匙图标</td><td>Agent B API 配置。</td></tr>
+          <tr><td>Check Agent 内容检查</td><td>校验生成内容是否合规（严禁故意讲错、假装口误、自问自答式推翻）。</td></tr>
+          <tr><td>口播文稿 MD</td><td>下载当前口播稿 Markdown，便于线下审阅与修改。</td></tr>
+          <tr><td>一键语音</td><td>批量合成全部缺失行音频（并发 3，对齐 3 枚 Fish Key 轮询）。</td></tr>
+          <tr><td>更多操作</td><td>重新生成五字段 / 数学口播优化。</td></tr>
+          <tr><td>交付与导出</td><td>生成交付单页 / 导出画布分镜表 MD / 导出完整规格 JSON。</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="field"><span class="lab">操作步骤</span>
+      <ul class="steps">
+        <li><b>生成后可点击「内容校验」</b>：点 Check Agent 内容检查，逐行体检生成结果。</li>
+        <li><b>校验后仍不满意，可自行编辑</b>：口播稿与板书两列都可直接点开改写；改动口播稿后旧音频会标记失效，需重新合成。</li>
+        <li><b>全部内容确认没问题了，再选音色，然后「一键语音」</b>：顺序不能反——先定稿再选音色，避免同一份稿子被合成两遍。</li>
+        <li>行内「动作」列可试听单行音频；板书列右侧的 <b>+4.5s / +3s</b> 是该行语音的起始时序标记，用于与画面对齐。</li>
+        <li>点「查看时间轴」可展开视觉时间轴，按音频时长与板书起手时机分段核对。</li>
+      </ul>
+    </div>
+    <div class="fig">
+      <img src="figures/fig-05-five-field-table.jpg" alt="五字段执行表界面" />
+      <div class="cap"><b>图 2-5</b>　五字段执行表 —— 逐行可编辑，工具条串起校验→编辑→音色→语音→演播</div>
+      <ul class="marks">
+        <li><b>内容校验</b>：生成后点「Check Agent 内容检查」。</li>
+        <li><b>自己编辑</b>：校验后不满意，生成内容可直接在表里改。</li>
+        <li><b>选音色 → 一键语音</b>：全部内容确认没问题了再选音色，然后一键语音。</li>
+        <li><b>最后一步</b>：点「演播录制」产出讲解视频。</li>
+      </ul>
+    </div>
+    <div class="tip danger-tip">顺序铁律：内容定稿 → 选音色 → 一键语音 → 演播录制。口播稿在语音生成后再改，旧音频会被跳过，必须重新合成该行，否则音画错位。</div>
+  </div>
+</section>
+
+<!-- ============ CH03 ============ -->
+<section class="page">
+  <div class="chhead"><span class="tag">CHAPTER 03 · 核心业务</span><h2>核心业务</h2><span class="cnt">预览、交付与交接</span></div>
+
+  <div class="mod">
+    <h3 class="title">画布预览（板书讲解）</h3>
+    <span class="route">/board-preview</span>
+    <div class="where">菜单位置：侧栏「画布预览」或直接访问 <b>/board-preview</b></div>
+    <div class="field"><span class="lab">干什么用的</span><p>实时预览生成的手写板书讲解视频：左侧推导、右侧简易几何图，∵∴ 分步解题；白底黑字、红笔标重点、紫笔批注，末尾 # 收尾。底部统计区显示进度与计时。</p></div>
+    <div class="field"><span class="lab">操作步骤</span>
+      <ul class="steps">
+        <li>进入预览页，查看四大区：题目 / 分析 / 解答 / 总结。</li>
+        <li>播放板书逐笔手绘动画与对齐的语音讲解。</li>
+        <li>查看底部统计区（进度、计时等）。</li>
+        <li>切换题目或刷新：若接口暂无数据，自动回退本地草稿避免白板。</li>
+      </ul>
+    </div>
+    <div class="tip">提示：加载与失败均给出状态提示。若出现「超大分式 / 字号异常」，通常是上标参数未归一，已在字号规范中修复（见 P.3 / P.13）。</div>
+  </div>
+
+  <div class="mod">
+    <h3 class="title">交付物</h3>
+    <span class="route">/deliverable</span>
+    <div class="where">菜单位置：侧栏「交付物」或访问 <b>/deliverable</b>（含 <b>/deliverable/[[...name]]</b>）</div>
+    <div class="field"><span class="lab">干什么用的</span><p>把成片讲解视频 / 页面打包为可分享的交付物，便于导出与分发。</p></div>
+    <div class="field"><span class="lab">操作步骤</span>
+      <ul class="steps">
+        <li>在五字段执行表点「交付与导出 → 生成交付单页」，或进入 <b>/deliverable</b> 选择题目或批次。</li>
+        <li>系统产出讲解页面 / 视频分片。</li>
+        <li>下载或复制交付物链接进行分发。</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="mod">
+    <h3 class="title">任务交接</h3>
+    <span class="route">/handoff</span>
+    <div class="where">菜单位置：侧栏「任务交接」或访问 <b>/handoff</b>（含 <b>/handoff/[name]</b>）</div>
+    <div class="field"><span class="lab">干什么用的</span><p>记录生成任务的中间态与交接信息：题目 → 板书方案 → 口播文稿 → 视频分片，按阶段追踪当前指针与档案。</p></div>
+    <div class="field"><span class="lab">操作步骤</span>
+      <ul class="steps">
+        <li>进入 <b>/handoff</b> 查看当前任务指针与历史档案。</li>
+        <li>按阶段（拍照考卷 → 知识点分析 → 解题图解 → 口播文稿 + 板书动作）追踪进度。</li>
+        <li>异常时回看交接档案定位断点。</li>
+      </ul>
+    </div>
+    <div class="tip">提示：交接档案是生成链路的唯一可信来源，每个文件必读；刷新不丢失，由持久化保证。</div>
+  </div>
+</section>
+
+<!-- ============ CH04 ============ -->
+<section class="page">
+  <div class="chhead"><span class="tag">CHAPTER 04 · 智能体与能力模块</span><h2>智能体与能力模块</h2><span class="cnt">驱动生成的底层能力</span></div>
+
+  <div class="mod">
+    <h3 class="title">AI 智能体</h3>
+    <span class="route">agent-b-v2</span>
+    <div class="where">菜单位置：由「开始生成五字段执行表」触发，后端 <b>/api/agent-b-v2</b></div>
+    <div class="field"><span class="lab">干什么用的</span><p>核心生成引擎。基于题目产出板书方案、口播文稿与解题步骤图解；按知识点拆解，保证解法与板书动作一致。</p></div>
+    <div class="field"><span class="lab">操作步骤</span>
+      <ul class="steps">
+        <li>第 2 步点生成后自动调用智能体。</li>
+        <li>智能体按知识点拆解并生成板书计划 + 讲解脚本（对应编排五阶段）。</li>
+        <li>输出经 CheckAgent 自检（严禁故意讲错 / 假装口误 / 自问自答式推翻）后进入板书与语音环节。</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="mod">
+    <h3 class="title">题目识别</h3>
+    <span class="route">recognition</span>
+    <div class="where">菜单位置：第 1 步「上传题目图片」调用，后端 <b>/api/recognition</b></div>
+    <div class="field"><span class="lab">干什么用的</span><p>上传题目图片（如拍照考卷），由视觉模型识别为题目文本，回填到第 1 步题目区。</p></div>
+    <div class="field"><span class="lab">操作步骤</span>
+      <ul class="steps">
+        <li>在第 1 步点「上传题目图片」。</li>
+        <li>选择或拖入考卷 / 题目截图。</li>
+        <li>等待识别结果回填，确认后继续规划版式。</li>
+      </ul>
+    </div>
+    <div class="tip">提示：支持拍照考卷识别；图片越清晰、框选越准，识别越好。识别失败可手动补录文本。</div>
+  </div>
+
+  <div class="mod">
+    <h3 class="title">语音合成</h3>
+    <span class="route">tts</span>
+    <div class="where">菜单位置：五字段执行表「一键语音」调用，后端 <b>/api/tts</b>（FishAudio 等）</div>
+    <div class="field"><span class="lab">干什么用的</span><p>将口播文稿合成为语音，并与板书逐笔动画做时序对齐（非整段淡入），保证「写哪句、念哪句」。</p></div>
+    <div class="field"><span class="lab">操作步骤</span>
+      <ul class="steps">
+        <li>智能体产出口播文稿后，TTS 逐句合成音频。</li>
+        <li>音频时间戳与板书笔画时序对齐绑定。</li>
+        <li>预览页播放时同步驱动板书动画与语音。</li>
+      </ul>
+    </div>
+    <div class="tip">提示：语音模型密钥为内置默认预设（私库部署设计）。本地无外网时自动降级为本地 ASR / 静默，不影响板书生成。</div>
+  </div>
+
+  <div class="mod">
+    <h3 class="title">知识库</h3>
+    <span class="route">knowledge</span>
+    <div class="where">菜单位置：后端 <b>/api/knowledge</b>；界面入口为第 1 步「抽取知识小便签」与第 2 步「优化题目分析」</div>
+    <div class="field"><span class="lab">干什么用的</span><p>沉淀题型、解法与板书风格模板，供智能体检索复用，提升一致性与复用率。</p></div>
+  </div>
+
+  <div class="mod">
+    <h3 class="title">素材与资产</h3>
+    <span class="route">asset</span>
+    <div class="where">菜单位置：后端 <b>/api/asset</b></div>
+    <div class="field"><span class="lab">干什么用的</span><p>管理生成过程中产生的素材：题目图片、板书快照、音频等资产，支撑预览与交付复用。</p></div>
+  </div>
+</section>
+
+<!-- ============ CH05 ============ -->
+<section class="page">
+  <div class="chhead"><span class="tag">CHAPTER 05 · 常见问题</span><h2>常见问题与注意事项</h2><span class="cnt">FAQ</span></div>
+
+  <div class="mod">
+    <h3 class="title">常见问题</h3>
+    <span class="route">FAQ</span>
+    <table>
+      <thead><tr><th>问题现象</th><th>处理办法</th></tr></thead>
+      <tbody>
+        <tr><td>启动后控件没边框 / 样式丢失</td><td>开发态用 127.0.0.1 访问需在 next.config 配置 <code>allowedDevOrigins</code>（已修复）；生产构建无此问题。</td></tr>
+        <tr><td>板书字号不对 / 出现超大分式</td><td>题目区固定微软雅黑 30px；其余手写体 40px；上标为其 1/3 落右上角。异常多为上标参数未归一，已修复。</td></tr>
+        <tr><td>生成后点了内容校验，改了口播稿，语音还是旧的</td><td>口播改动后旧音频会被跳过，需要重新合成该行（或重跑「一键语音」），否则音画错位。</td></tr>
+        <tr><td>编排微课长时间停在某一步</td><td>多为大模型接口排队或超时；稍后重试，或用「更多操作 → 重新生成五字段」重跑。</td></tr>
+        <tr><td>磁盘空间涨得快</td><td>在第 2 步点「清理垃圾」做垃圾清理与过期清理；建议做完一期清理一期。</td></tr>
+        <tr><td>语音不发声</td><td>检查 tts 服务与内置密钥；本地无外网时自动降级，板书仍可用。</td></tr>
+        <tr><td>题目图片识别失败</td><td>确认图片清晰、框选准确；可手动补录题目文本后继续。</td></tr>
+        <tr><td>刷新预览白板</td><td>接口暂无数据时自动回退本地草稿；确保已生成交付物再刷新。</td></tr>
+        <tr><td>找不到某菜单 / 页面</td><td>本工作台为单角色本地工作台，所有功能均可见；若页面 404，检查路由是否为 /board-preview、/deliverable、/handoff。</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="mod">
+    <h3 class="title">三条纪律</h3>
+    <span class="route">CONVENTIONS</span>
+    <div class="tip">1　<b>板书视觉铁律</b>：白底黑字、红笔标重点、紫笔批注，左推导右几何图，∵∴ 分步，末尾 # 收尾。</div>
+    <div class="tip">2　<b>字号分离</b>：题目区与板书区字号规范独立，不可混用或随意缩放（见 P.3）。</div>
+    <div class="tip">3　<b>生产顺序铁律</b>：内容定稿 → 选音色 → 一键语音 → 演播录制；不要跳步，也不要在语音生成后再改口播。</div>
+    <div class="tip danger-tip">4　<b>密钥不公开</b>：内置默认预设密钥为私库部署设计，切勿将仓库设为公开，避免密钥泄露。</div>
+  </div>
+</section>
+
+<!-- ============ 封底 ============ -->
+<section class="page back">
+  <h1>讲题视频工作台</h1>
+  <div class="v">使用说明书 · V1.1（2026-11）</div>
+  <div class="sign">编制　小阿星 ✦（代表夏夏）</div>
+  <div class="note">第二章全部图示取自线上生产环境真实界面截图并保留原始操作标注；路由与按钮文案依据 <code>src/app</code>、<code>src/components/teaching</code> 逐字核对。视觉配色取自项目令牌：品牌青绿 #16856f、墨色 #163b3d、纸感 #f8f5ed、朱红 #d95f5f、暖黄 #f6c95f、蓝 #5c88b8。</div>
+  <div style="margin-top:18px;">
+    <span class="pill">白底黑字</span><span class="pill">红笔标重点</span><span class="pill">紫笔批注</span><span class="pill">逐笔手绘</span><span class="pill">时序口播</span><span class="pill">六步流程</span>
+  </div>
+</section>
+
+</body>
+</html>

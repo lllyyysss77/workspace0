@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# 构建 ZCode Sites 发布 stage（只含运行所需，剔除整仓拷贝的杂物）
+set -euo pipefail
+ROOT="/home/z/my-project"
+SRC="$ROOT/.next/standalone"
+STAGE="$ROOT/.zcode-site/stage"
+
+rm -rf "$STAGE"
+mkdir -p "$STAGE"
+
+# 1) standalone 运行时核心
+cp "$SRC/server.js"            "$STAGE/server.js"
+cp "$SRC/package.json"         "$STAGE/package.json"
+cp -a "$SRC/.next"             "$STAGE/.next"
+cp -a "$SRC/node_modules"      "$STAGE/node_modules"
+cp -a "$SRC/src"               "$STAGE/src"
+cp -a "$SRC/server"            "$STAGE/server"
+
+# 2) cwd 相对读取的运行期资源
+cp -a "$SRC/public"            "$STAGE/public"     # fonts/row-player/pic/audio-cache/board-result
+cp -a "$ROOT/var"              "$STAGE/var"        # handoff + deliverable 种子数据
+cp -a "$ROOT/doc"              "$STAGE/doc"        # 知识库 knowledge-a.compact.json（运行期读取）
+
+# 3) 清理 stage 内不该上云的内容（若 public/var/doc 里有垃圾）
+rm -rf "$STAGE/doc/figures" 2>/dev/null || true
+
+# 4) sharp 只留 linux-x64（glibc）变体，删 musl 变体瘦身（云端 Debian/glibc）
+rm -rf "$STAGE/node_modules/@img/sharp-linuxmusl-x64" \
+       "$STAGE/node_modules/@img/sharp-libvips-linuxmusl-x64" 2>/dev/null || true
+
+# 5) start.sh（canonical 版本存 scripts/zcode-start.sh）
+cp "$ROOT/scripts/zcode-start.sh" "$STAGE/start.sh"
+chmod +x "$STAGE/start.sh"
+
+echo "=== stage 构建完成 ==="
+du -sh "$STAGE"
+echo "文件数: $(find "$STAGE" -type f | wc -l)"
+echo "顶层:"
+ls "$STAGE"

@@ -781,13 +781,6 @@ export default function BoardPreviewApp() {
     }
   }
 
-  // 供开发者或测试快速录屏（放权原则）
-  function forceStartRecording() {
-    setPrecheckModalOpen(false)
-    message.warning('已跳过前置检查，启动测试录屏（视频可能缺少题文或语音）')
-    startScreenRecording()
-  }
-
   async function toggleScreenRecording() {
     if (isRecordingRef.current) {
       stopScreenRecording()
@@ -1460,15 +1453,6 @@ export default function BoardPreviewApp() {
         </div>
 
         <DialogFooter className="flex-col sm:flex-row sm:justify-between gap-2">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={forceStartRecording}
-            title="系统放权，不强制卡死。供开发者临时调试无音频画布录制"
-            className="text-sm"
-          >
-            仍要测试录屏 (可能缺少音轨/题文)
-          </Button>
           <div className="flex gap-2">
             <Button variant="outline" size="sm" onClick={refreshPrecheckStatus}>
               <ReloadOutlined /> 刷新就绪状态

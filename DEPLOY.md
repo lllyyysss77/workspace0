@@ -87,10 +87,8 @@ deliverable-{项目编码}/
 **开发模式**（沙箱/本机）：
 ```bash
 bun install
-bun run dev          # http://localhost:3000，日志直接打到当前终端（不再落 dev.log）
+bun run dev          # http://localhost:3000，dev.log 实时日志
 ```
-
-> Windows 同样适用：`dev` 脚本是纯 `next dev -p 3000`，不含 `tee` 等只在 Unix 存在的管道命令；启动失败（如端口占用）会明确报 `EADDRINUSE` 并返回退出码 1。需要留日志就在调用侧重定向（`bun run dev > dev.out.log 2>&1`，Windows 上用 `Tee-Object` 或 PowerShell 重定向）。
 
 **生产模式**（standalone，推荐交付形态）：
 ```bash

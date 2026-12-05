@@ -909,6 +909,65 @@ function rellipse(ctx,cx,cy,rx,ry,seed){
   ctx.stroke();
 }
 
+/* ★ 2026-12-05 动作画圈/下划线对齐 rough-notation（用户拍板，参照 roughnotation.com
+   「Draw a circle around the element」红色演示动作）。离线单文件零依赖，算法移植自
+   rough-notation 0.5.1 + roughjs 4.6（node_modules/rough-notation/lib 同源语义）：
+   - 旧画圈病根：rellipse 半径×进度 p = 中心扩散成圈 + 点抖动按「幅度/半径」比例放大
+     （起笔帧半径极小 → 抖动畸变剧烈，不像人手画）——整段退役。
+   - 新画圈：固定尺寸椭圆，从顶部附近起笔（顶部±0.75rad）顺时针沿笔迹描一整圈，
+     末尾过冲回勾收笔；第二遍以更大抖动（±2.25px vs ±1.5px）重描一圈。
+     两遍按弧长比分时长、各 ease-out、顺序播放（先描完主圈再回描）——与
+     rough-annotation 的逐 path stroke-dash 顺序动画逐语义对齐。
+   - seed 全程驱动（mulberry32）→ 逐帧确定性、拖进度条/seek 幂等。 */
+function rnEaseOut(x){ x=Math.min(1,Math.max(0,x)); return 1-Math.pow(1-x,3); }  // 对齐 CSS ease-out 手感
+function roughEllipsePath(cx,cy,rx,ry,seed,ampMul){
+  // roughjs ellipseWithParams 同构：步进 9 起、半径 ±7.5%（curveFitting .95）、
+  // 点抖动 ±1.5×ampMul px（roughness 1.5）、起笔角=顶部±0.75rad、过冲角=步进×[0.15,2.25]；
+  // 末尾三点半径收进（1→0.98→0.9）形成「回勾进圈」的收笔手感。
+  const rand=mulberry32((seed>>>0)||1);
+  const wob=()=>(rand()*2-1)*1.5*ampMul;
+  const rxF=rx+(rand()*2-1)*rx*0.075, ryF=ry+(rand()*2-1)*ry*0.075;
+  const steps=Math.max(9,Math.ceil(9/Math.sqrt(200)*Math.sqrt(2*Math.PI*Math.sqrt((rx*rx+ry*ry)/2))));
+  const inc=2*Math.PI/steps;
+  const f=(rand()*2-1)*0.75-Math.PI/2;
+  const ov=inc*(0.15+rand()*2.1);
+  const pts=[[cx+wob()+0.9*rxF*Math.cos(f-inc),cy+wob()+0.9*ryF*Math.sin(f-inc)]];
+  for(let a=f;a<2*Math.PI+f-0.01;a+=inc)pts.push([cx+wob()+rxF*Math.cos(a),cy+wob()+ryF*Math.sin(a)]);
+  pts.push([cx+wob()+rxF*Math.cos(f+2*Math.PI+0.5*ov),cy+wob()+ryF*Math.sin(f+2*Math.PI+0.5*ov)]);
+  pts.push([cx+wob()+0.98*rxF*Math.cos(f+ov),cy+wob()+0.98*ryF*Math.sin(f+ov)]);
+  pts.push([cx+wob()+0.9*rxF*Math.cos(f+0.5*ov),cy+wob()+0.9*ryF*Math.sin(f+0.5*ov)]);
+  // catmull-rom→bezier 压平采样（curveTightness 0；与 roughjs curve() 同口径：路径自 pts[1] 起、止于倒数第二点）
+  const flat=[];
+  for(let e=1;e+2<pts.length;e++){
+    const p0=pts[e-1],p1=pts[e],p2=pts[e+1],p3=pts[e+2];
+    const c1x=p1[0]+(p2[0]-p0[0])/6, c1y=p1[1]+(p2[1]-p0[1])/6;
+    const c2x=p2[0]+(p1[0]-p3[0])/6, c2y=p2[1]+(p1[1]-p3[1])/6;
+    for(let s=1;s<=6;s++){
+      const t=s/6,u=1-t;
+      flat.push([u*u*u*p1[0]+3*u*u*t*c1x+3*u*t*t*c2x+t*t*t*p2[0],
+                 u*u*u*p1[1]+3*u*u*t*c1y+3*u*t*t*c2y+t*t*t*p2[1]]);
+    }
+  }
+  return flat;
+}
+function roughPathLen(pts){ let L=0; for(let i=1;i<pts.length;i++)L+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]); return L; }
+function drawPathPrefix(ctx,pts,frac){
+  // 按弧长前缀揭示笔迹（frac∈(0,1]）：等价 rough-annotation 的 stroke-dashoffset 动画
+  if(frac<=0||!pts||pts.length<2)return;
+  ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);
+  if(frac>=1){for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i][0],pts[i][1]);ctx.stroke();return;}
+  let total=0;const cum=[0];
+  for(let i=1;i<pts.length;i++){total+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);cum.push(total);}
+  const target=total*Math.min(1,frac);
+  for(let i=1;i<pts.length;i++){
+    if(cum[i]<=target){ctx.lineTo(pts[i][0],pts[i][1]);continue;}
+    const seg=cum[i]-cum[i-1]||1, r=(target-cum[i-1])/seg;
+    ctx.lineTo(pts[i-1][0]+(pts[i][0]-pts[i-1][0])*r,pts[i-1][1]+(pts[i][1]-pts[i-1][1])*r);
+    break;
+  }
+  ctx.stroke();
+}
+
 /* ============ 5. 排版：记每个字的坐标，供 action 定位 exactText ============ */
 // 规格真相源：手写区字体 = PingFangHand（handwrite-compare 同款本地 ttf，字风格唯一真相源）
 //   qiaomu = 乔木(507)主链 507→157→511→510→509→490→楷体（默认）
@@ -1857,24 +1916,34 @@ function drawAction(task,p,Q,W,H){
   const segs=rg.segments||[{x1:rg.x1,y1:rg.y1,x2:rg.x2,y2:rg.y2}];
   ctx.strokeStyle='#dc2626'; ctx.lineWidth=2.2; ctx.globalAlpha=0.9;
   if(act==='underline'){
-    // ★ Task 63 贴字底 + 跨行分段：旧 yy=基线+fs*0.27+12（30px 题目→基线+20）而下一行字顶≈基线+13
-    //   ——线侵入下一行字区；统一改基线+fs*0.15+1（30→约 6px、40→约 7px，与 App 侧 rough-notation
-    //   padding:5 视觉同档）。分段逐段依次生长（上行画完接下行，同一动作时长按段宽分配）。
+    // ★ Task 63 贴字底 + 跨行分段：yy=基线+fs*0.15+1（30→约 6px、40→约 7px，与 App 侧
+    //   rough-notation padding:5 视觉同档），原样保留。
+    // ★ 2026-12-05 对齐 rough-notation 下划线语义：每段两遍——先左→右、再右→左同 y 回描
+    //   （roughjs line 单笔 + iterations:2 交替方向），逐笔顺序播放、每笔 ease-out；
+    //   旧「第二笔下移 1.5px、q>0.5 半程并发」退役（与 App 侧真 rough-notation 预览分叉）。
+    //   端点固定 + clip 前缀揭示：已画前缀逐帧稳定，终帧保持稳定（防逐帧抖动）。
     const off=Math.round(fs*0.15)+1;
-    const total=segs.reduce((s,g)=>s+(g.x2-g.x1)+16,0);   // 段视觉宽含两端各 8px 挑出
-    let budget=p*total;
+    const seq=[];
     for(const g of segs){
-      const gw=(g.x2-g.x1)+16; if(budget<=0)break;
-      const q=Math.min(1,budget/gw), xx1=g.x1-8, xx2=g.x1-8+gw*q, xxE=g.x1-8+gw;
-      const yy=g.y1+off;
-         // 旧版 rline 端点随 q 生长会导致逐帧抖动；当前前缀逐帧稳定。
-         // 当前已画前缀逐帧不变，终帧保持稳定。
+      const xx1=g.x1-8, xxE=g.x1-8+(g.x2-g.x1)+16, yy=g.y1+off;   // 段视觉宽含两端各 8px 挑出
+      seq.push({a:xx1,b:xxE,y:yy,sd:seed});
+      seq.push({a:xxE,b:xx1,y:yy,sd:seed+11});                    // 第二遍反向回描
+    }
+    const total=seq.reduce((s,st)=>s+Math.abs(st.b-st.a),0)||1;
+    let consumed=0;
+    for(const st of seq){
+      const w=Math.abs(st.b-st.a);
+      const w0=consumed/total, w1=(consumed+w)/total;
+      consumed+=w;
+      const q=rnEaseOut((p-w0)/Math.max(1e-6,w1-w0));
+      if(q<=0)break;
       ctx.save();
-      if(q<1){ ctx.beginPath(); ctx.rect(xx1-2,yy-6,(xx2-xx1)+4,12); ctx.clip(); }   
-      rline(ctx,xx1,yy,xxE,yy,seed,1.6);
-      if(q>0.5)rline(ctx,xx1,yy+1.5,xxE,yy+1.5,seed+11,1.6);   // 第二遍，微微错位
+      if(q<1){
+        const ex=st.a+(st.b-st.a)*q;                     // 笔迹前缀终点（方向无关）
+        ctx.beginPath();ctx.rect(Math.min(st.a,ex)-2,st.y-6,Math.abs(ex-st.a)+4,12);ctx.clip();
+      }
+      rline(ctx,st.a,st.y,st.b,st.y,st.sd,1.6);
       ctx.restore();
-      budget-=gw;
     }
   }else if(act==='circle'){
     // 画圈只吃单行 bbox：跨折行文本画圈必歪（椭圆罩两行），宁可明示不画，不可画错。
@@ -1882,8 +1951,20 @@ function drawAction(task,p,Q,W,H){
     // 字高按命中字池实际字号（板书 40 / 题目 30）：顶≈baseline-fs，底≈baseline+fs*0.27；padding 8
     const bx1=rg.x1-8, bx2=rg.x2+8, by1=rg.y1-fs-8, by2=rg.y1+Math.round(fs*0.27)+8;
     const cx=(bx1+bx2)/2, cy=(by1+by2)/2;
-    rellipse(ctx,cx,cy,((bx2-bx1)/2)*p+2,((by2-by1)/2)*p+2,seed);
-    if(p>0.6)rellipse(ctx,cx,cy,((bx2-bx1)/2)*p+2,((by2-by1)/2)*p+2,seed+23);
+    let rx=Math.max(6,(bx2-bx1)/2), ry=Math.max(6,(by2-by1)/2);
+    // ★ 2026-12-05 rough-notation 画圈（重写）：固定尺寸椭圆沿笔迹描两遍——主圈（抖动±1.5px、
+    //   顶部起笔、过冲回勾收尾）→ 回描圈（抖动±2.25px）；两遍按弧长比分时长、各 ease-out、
+    //   顺序播放。笔迹按 (seed,bbox) 惰性缓存进任务对象：逐帧零漂移、seek 幂等。
+    //   旧「半径随进度 p 从中心扩散 + 第二遍 p>0.6 并发扩散」整段退役（用户实锤不像人手画）。
+    if(!task._rnCircle){
+      const p1=roughEllipsePath(cx,cy,rx,ry,seed,1);
+      const p2=roughEllipsePath(cx,cy,rx,ry,(seed^0x5f3a7)>>>0,1.5);
+      const l1=roughPathLen(p1), l2=roughPathLen(p2);
+      task._rnCircle={p1:p1,p2:p2,w1:l1/Math.max(1e-6,l1+l2)};
+    }
+    const rn=task._rnCircle;
+    drawPathPrefix(ctx,rn.p1,rnEaseOut(p/rn.w1));
+    drawPathPrefix(ctx,rn.p2,rnEaseOut((p-rn.w1)/Math.max(1e-6,1-rn.w1)));
   }
   ctx.globalAlpha=1;
 }

@@ -42,7 +42,6 @@ import { renderProblemHtml } from '@/utils/mathText'
 import { normalizeCanvasText } from '@/utils/canvasText.js'
 import { buildStep1Handoff, hasUsableAgentAKnowledge, QUESTION_FONT_SIZE } from '@/services/stepHandoff'
 import { saveLiveBoardPreview } from '@/board-preview/liveBoardPreview.js'
-import { copyText } from '@/lib/clipboard.js'
 import { selectAgentARelatedKnowledge } from '@/services/agentAKnowledge.js'
 import {
   userApiConfig,
@@ -73,7 +72,6 @@ import { detectContentLandscape } from '@/utils/imageContentRegion.js'
 // 同源接入），本组件保留同名薄委托——行为契约不变，调用点零改动
 import { safeJsonFetch } from '@/lib/safeJsonFetch.js'
 import { getReactiveVersion, subscribeReactive } from '@/lib/vueShim.js'
-import { COPY_FEEDBACK_MS } from './agentb/agentBShared'
 import './Step1Entry.css'
 
 // 生产车间第1步：真画布上贴题，不是假预览壳
@@ -135,11 +133,6 @@ function suggestFromText(text: string) {
 
 async function detectLandscape(dataUrl: string) {
   const info = await detectContentLandscape(dataUrl)
-  console.log(
-    `[贴图规则] 内容区域判定 method=${info.method} aspect=${info.aspect}` +
-      (info.region ? ` region=${info.region.w}x${info.region.h}` : '') +
-      ` 整图=${info.imageWidth}x${info.imageHeight} → ${info.landscape ? '横向贴入' : '左侧贴图·左右开'}`,
-  )
   return info.landscape
 }
 
@@ -156,47 +149,6 @@ const boardFocusOptions = [
   { value: 'relation_understanding', label: '关系理解（可画图）', forTypes: ['word'] },
   { value: 'mixed', label: '综合分析', forTypes: ['geometry', 'calculation', 'word', 'other'] },
 ]
-
-/** 测试题库：仅用于快捷复制题目（用户自己粘贴到题目框），不参与任何业务逻辑 */
-const TEST_PROBLEM_GROUPS = [
-  {
-    group: '应用题',
-    items: [
-      '一缸水，用去1/2和5桶，还剩30%，这缸水有多少桶？',
-      '一根钢管长10米，第一次截去它的7/10，第二次又截去余下的1/3，还剩多少米？',
-      '修筑一条公路，完成了全长的2/3后，离中点16.5千米，这条公路全长多少千米？',
-      '师徒两人合做一批零件，徒弟做了总数的2/7，比师傅少做21个，这批零件有多少个？',
-      '仓库里有一批化肥，第一次取出总数的2/5，第二次取出总数的1/3少12袋，这时仓库里还剩24袋，两次共取出多少袋？',
-      '甲乙两地相距1152千米，一列客车和一列货车同时从两地对开，货车每小时行72千米，比客车快2/7，两车经过多少小时相遇？',
-      '一件上衣比一条裤子贵160元，其中裤子的价格是上衣的3/5，一条裤子多少元？',
-    ],
-  },
-  {
-    group: '百分数的应用题',
-    items: [
-      '某化肥厂今年产值比去年增加了20%，比去年增加了500万元，今年产值是多少万元？',
-      '果品公司储存一批苹果，售出这批苹果的30%后，又运来160箱，这时比原来储存的苹果多1/10，这时有苹果多少箱？',
-      '一件商品，原价比现价少20%，现价是1028元，原价是多少元？',
-      '教育储蓄所得的利息不用纳税。爸爸为笑笑存了三年期的教育储蓄基金，年利率为5.40%，到期后共领到了本金和利息22646元。爸爸为笑笑存的教育储蓄基金的本金是多少？',
-      '服装店同时卖出了两件衣服，每件衣服各得120元，但其中一件赚20%，另一件赔了20%，问服装店卖出的两件衣服是赚钱了还是亏本了？',
-      '爸爸今年43岁，女儿今年11岁，几年前女儿年龄是爸爸的20%？',
-      '比5分之2吨少20%是（ ）吨，（ ）吨的30%是60吨。',
-      '一本200页的书，读了20%，还剩下（ ）页没读。甲数的40%与乙数的50%相等，甲数是120，乙数是（ ）。',
-      '某工厂四月份下半月用水5400吨，比上半月节约20%，上半月用水多少吨？',
-      '张平有500元钱，打算存入银行两年可以有两种储蓄办法，一种是存两年期的，年利率是2.43%；一种是先存一年期的，年利率是2.25%，第一年到期时再把本金和税后利息取出来合在一起，再存入一年。选择哪种办法得到的税后利息多一些？',
-    ],
-  },
-  {
-    group: '圆的应用题',
-    items: [
-      '画一个周长12.56厘米的圆，并用字母标出圆心和一条半径，再求出这个圆的面积。',
-      '学校有一块圆形草坪，它的直径是30米，这块草坪的面积是多少平方米？如果沿着草坪的周围每隔1.57米摆一盆菊花，要准备多少盆菊花？',
-      '一个圆和一个扇形的半径相等，圆面积是30平方厘米，扇形的圆心角是36度。求扇形的面积。',
-      '前轮在720米的距离里比后轮多转40周，如果后轮的周长是2米，求前轮的周长。',
-    ],
-  },
-]
-
 
 const HYDRATION_SAFE_API_VIEW = Object.freeze({ endpoint: '', apiKey: '', model: '' })
 
@@ -251,22 +203,6 @@ export default function Step1Entry({ onEnterBoardDraft }: Step1EntryProps) {
   })
 
   const [agentDrawerOpen, setAgentDrawerOpen] = useState(false)
-  const [testBankOpen, setTestBankOpen] = useState(false)
-  const [copiedProblemKey, setCopiedProblemKey] = useState('')
-
-  // 点击题目 → 复制到剪贴板（用户自己粘贴到题目框，不自动回填）
-
-  //   （copy 事件注入为主路径，成功判据 = 事件真的触发；异步 clipboard API 仅兜底）。
-  const handleCopyTestProblem = async (text: string, key: string) => {
-    const ok = await copyText(text)
-    if (ok) {
-      setCopiedProblemKey(key)
-      message.success('已复制')
-      setTimeout(() => setCopiedProblemKey(''), COPY_FEEDBACK_MS)
-    } else {
-      message.warning('复制失败，请手动选中题目文本复制')
-    }
-  }
 
   function loadAgentConfig() {
     try {
@@ -792,8 +728,7 @@ export default function Step1Entry({ onEnterBoardDraft }: Step1EntryProps) {
       }, 1)
       if (result.ok) {
         setScreenshotUrl(result.urlPath)
-        console.log('截图已存档：', result.urlPath)
-        message.success('画布截图已保存至本地')
+              message.success('画布截图已保存至本地')
       } else {
         console.warn('截图存档提示：', result.error)
         message.warning('截图存档提示：' + (result.error || '无法写入'))
@@ -970,48 +905,7 @@ export default function Step1Entry({ onEnterBoardDraft }: Step1EntryProps) {
               title="创建一道题"
               className="main-card qh-surface-card"
               variant="borderless"
-              extra={<Button type="primary" size="small" onClick={() => setTestBankOpen(true)}>测试应用题集</Button>}
             >
-              {/* 测试题库弹窗：只负责复制题目，不自动填框 */}
-              <Dialog open={testBankOpen} onOpenChange={(o) => { if (!o) setTestBankOpen(false) }}>
-                <DialogContent className="max-w-[760px]">
-                  <DialogHeader>
-                    <DialogTitle>测试应用题集（点击题目即可复制）</DialogTitle>
-                  </DialogHeader>
-                <div className="max-h-[62vh] overflow-y-auto">
-                  {TEST_PROBLEM_GROUPS.map((group) => (
-                    <div key={group.group} className="mb-3">
-                      <div className="font-semibold my-1">{group.group}</div>
-                      {group.items.map((text, i) => (
-                        <Button
-                          key={i}
-                          type="text"
-                          block
-                          onClick={() => handleCopyTestProblem(text, `${group.group}-${i}`)}
-                          style={{
-                            textAlign: 'left',
-                            justifyContent: 'flex-start',
-                            whiteSpace: 'normal',
-                            height: 'auto',
-                            padding: '6px 8px',
-                            lineHeight: 1.7,
-                            fontSize: 13,
-                          }}
-                        >
-                          <span style={{ display: 'flex', width: '100%', textAlign: 'left', gap: 6 }}>
-                            <span style={{ color: '#999' }}>{i + 1}.</span>
-                            <span style={{ flex: 1, minWidth: 0, wordBreak: 'break-word' }}>{text}</span>
-                            {copiedProblemKey === `${group.group}-${i}` && (
-                              <span style={{ color: '#52c41a', whiteSpace: 'nowrap' }}>已复制</span>
-                            )}
-                          </span>
-                        </Button>
-                      ))}
-                    </div>
-                  ))}
-                </div>
-                </DialogContent>
-              </Dialog>
               <div className="agent-a-params">
                 <div className="param-head">
                   <div>
@@ -1595,7 +1489,7 @@ export default function Step1Entry({ onEnterBoardDraft }: Step1EntryProps) {
             <div className="agentb-model-recommend">
               推荐 gemini-3.8-flash、claude fable、deepseek pro、glm 5.4 系列
               <span className="agentb-model-recommend-note">
-                （开箱即用的免费的模型效果仅为程序测试）
+                （预设模型开箱即用，可按需替换）
               </span>
             </div>
             <Typography.Text type="secondary" style={{ fontSize: 11, display: 'block', marginTop: 4 }}>
