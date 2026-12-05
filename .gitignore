@@ -78,3 +78,4 @@ tool-results/
 # ZCode Sites 发布产物（stage 与站点链接文件不入库）
 .zcode-site/
 .zcode-site.json
+.env
