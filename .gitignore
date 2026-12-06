@@ -89,3 +89,4 @@ tool-results/
 /delivery-build/
 /push-stage/
 /.zcode-site.json
+.env
