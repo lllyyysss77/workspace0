@@ -1,0 +1,12 @@
+[build]
+command = "npx next build"
+publish = ".next"
+
+[[redirects]]
+from = "/row-player"
+to = "/.netlify/functions/___netlify-server-handler"
+status = 200
+force = true
+
+[[plugins]]
+package = "@netlify/plugin-nextjs"
