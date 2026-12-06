@@ -48,16 +48,13 @@ import {
   DownloadOutlined,
   FullscreenOutlined,
   FullscreenExitOutlined,
-  FileDoneOutlined,
   CompassOutlined,
   TableOutlined,
   CodeOutlined,
-  RollbackOutlined,
   InfoCircleOutlined,
   ClockCircleOutlined,
   FileTextOutlined,
   FundProjectionScreenOutlined,
-  PictureOutlined,
   ShareAltOutlined,
   CloseCircleOutlined,
   SoundOutlined,
@@ -171,7 +168,6 @@ export default function BoardPreviewApp() {
   // → 挂载 effect 内读取（SSR 安全，防 hydration mismatch），fetchDeliverableData 内按需现读。
   // 模式：'deliverable' (带参数信息单页) 或 'fullscreen' (纯画布沉浸) 或 'canvas' (纯画布背景嵌入模式)
   const [viewMode, setViewMode, viewModeRef] = useSyncedRef<string>('deliverable')
-  const [loading, setLoading] = useState(false)
 
   // 核心产物数据状态
   const [projectCode, setProjectCode, projectCodeRef] = useSyncedRef<string>('')
@@ -204,7 +200,7 @@ export default function BoardPreviewApp() {
   })
   const [rows, setRows, rowsRef] = useSyncedRef<any[]>([])
 
-  //   normalizeActionSpecItem 解包 {...item.action} 只认 action 内字段，旧的 entry 级注入
+  // 动作序号注入 action 内（normalizeActionSpecItem 解包 {...item.action} 只认 action 内字段，旧的 entry 级注入
   //   （rowIndex*1000+actionIndex）解包即丢=死代码。现在注进 action 内：跨行用 rowIndex*1000
   //   块 + 行内尊重已填 order（缺省 actionIndex+1 保正整数），预览单手队列才真正有序；
   //   entry.action 非对象（capabilityGap/裸格式）跳过注入。
@@ -353,7 +349,6 @@ export default function BoardPreviewApp() {
 
   // 从服务端或本地读取数据（带持久化保证，刷新不丢失）
   async function fetchDeliverableData() {
-    setLoading(true)
     const params = new URLSearchParams(window.location.search)
     const queryId = params.get('id') || params.get('file')
     const apiUrl = queryId ? `/api/deliverable?id=${encodeURIComponent(queryId)}` : '/api/deliverable'
@@ -370,7 +365,6 @@ export default function BoardPreviewApp() {
         const hasContent = !!(payload.problemText || payload.boardPlan || (payload.rows && payload.rows.length))
         if (data.ok && hasContent) {
           applyDeliverablePayload(payload, data.projectCode, data.createdAt)
-          setLoading(false)
           return
         }
       }
@@ -394,14 +388,13 @@ export default function BoardPreviewApp() {
       setSourceImageUrl(urlSourceImage)
     }
 
-    setLoading(false)
   }
 
 
-  //   AgentBDirect v2.1 同源口径：选择值唯一键 uiSettings.handwritingFontChoice（数据随档走），
+  // ★ 板书字体切换（与 AgentBDirect v2.1 同源口径）：选择值唯一键 uiSettings.handwritingFontChoice（数据随档走），
   //   字体域整体按 buildCanvasParams(choice) 重建（fontSource 与 fontSize 三区文案一并双态，
   //   半边覆写会让描述标签仍写旧字体），切换即写回交付档（POST /api/deliverable/update-font，
-  //   镜像 update-sync 落盘口径）；写档失败不回滚本地预览。
+  //   服务端按 projectCode 找档、兜底当前档后浅合并落盘）；写档失败不回滚本地预览。
   const boardFontOptions = HANDWRITING_FONT_CHOICES.map((o: any) => ({ value: o.id, label: o.label }))
   // 下拉显值 = 用户本页选择 > 档内选择 > 默认（派生式：新档载入自动跟随，无 effect 同步态）
   const [fontOverride, setFontOverride] = useState<string | null>(null)
@@ -457,21 +450,7 @@ export default function BoardPreviewApp() {
     }
   }
 
-  function handleWindowMessage(event: MessageEvent) {
-    const data = event.data
-    if (!data || typeof data !== 'object') return
-    if (data.type === 'SET_DELIVERABLE' || data.type === 'set-deliverable') {
-      applyDeliverablePayload(data.payload || data.deliverable)
-    } else if (data.type === 'TOGGLE_GRID') {
-      setShowGrid(Boolean(data.value))
-    } else if (data.type === 'TOGGLE_LABELS') {
-      setShowLabels(Boolean(data.value))
-    } else if (data.type === 'TOGGLE_ZONES') {
-      setShowZones(Boolean(data.value))
-    }
-  }
-
-  // onMounted：URL 参数初始值回放 + 拉取交付数据 + 跨窗同步监听 + 就绪广播
+  // onMounted：URL 参数初始值回放 + 拉取交付数据 + 跨窗同步监听（storage 事件）
   useEffect(() => {
     const params = new URLSearchParams(window.location.search)
     const initialMode = params.get('mode')
@@ -491,17 +470,12 @@ export default function BoardPreviewApp() {
     pingFloatToolbar()
     window.addEventListener('storage', onStorage)
     window.addEventListener('keydown', onKeyDown)
-    window.addEventListener('message', handleWindowMessage)
-    try {
-      window.parent?.postMessage({ type: 'BOARD_PREVIEW_CANVAS_READY' }, '*')
-    } catch {}
 
     // onBeforeUnmount
     return () => {
       clearTimeout(toolbarTimerRef.current as ReturnType<typeof setTimeout>)
       window.removeEventListener('storage', onStorage)
       window.removeEventListener('keydown', onKeyDown)
-      window.removeEventListener('message', handleWindowMessage)
     }
   }, [])
 
@@ -518,7 +492,7 @@ export default function BoardPreviewApp() {
   const stageOptions = ['all', ...Array.from(new Set(rows.map((r: any) => r.stage).filter(Boolean)))]
 
   // ★ v2.1：分区描述的手写字体名随交付档选择派生（meta.canvasParams.fontSource.handwriting），
-  //   旧档/未传兑底默认乔木——文案与实际渲染字体（RealBoardPreview 同源）不再各说各话
+  //   旧档/未传兜底默认乔木——文案与实际渲染字体（RealBoardPreview 同源）不再各说各话
   const handFontFamily = (() => {
     const fam = meta?.canvasParams?.fontSource?.handwriting?.family
     return (typeof fam === 'string' && fam) ? fam : HANDWRITING_FAMILY
@@ -568,9 +542,8 @@ export default function BoardPreviewApp() {
   }
 
 
-  //   会把整个对象渲染成 JSON）。解包优先级：包裹 → action.action（underline/circle）||
-  // action.tool is optional; unwrap package or use flat action/tool.
-  //   等）→ 'action' 兜底。
+  // 动作标签文案：act.action 为对象时直接取会渲染成整段 JSON，故先解包（action.tool 可选：解包裹，或直接用扁平的 action/tool）。
+  //   解包优先级：包裹 → action.action（underline/circle 等，如 capabilityGap）→ 'action' 兜底。
   function formatActionPillLabel(act: any) {
     if (act?.action && typeof act.action === 'object') {
       return act.action.action || act.action.tool || 'action'
@@ -613,8 +586,7 @@ export default function BoardPreviewApp() {
         actionSpec: row.actionSpec,
       })),
     }
-
-    //   topicSpec.screenshotUrl 题目图）——data/sequence/topicSpec 均为本次 computed 新建的
+    // 导出前归一资源相对路径（rows 音频 + topicSpec.screenshotUrl 题目图）——data/sequence/topicSpec 均为本次 computed 新建的
     //   对象图，原地归一无副作用；file:// 消费不再拿到站点根绝对路径（/audio-cache/ → ../audio-cache/）
     normalizeDeliverableAssetPaths(data)
     return JSON.stringify(data, null, 2)
@@ -662,16 +634,11 @@ export default function BoardPreviewApp() {
       generatedAt: createdAtRef.current,
       handoffCanvasParams: metaRef.current?.canvasParams,
       handoffBoardPlan: boardPlanRef.current,
-
-      //   乔木 507，韶华档从预览页导出错说字体；与 AgentBDirect exportSpeech/exportStoryboard
+      // 字体选择取档内 fontSource.handwriting.choice（否则乔木 507、韶华档从预览页导出会说错字体）；与 AgentBDirect exportSpeech/exportStoryboard
       //   同口径（服务端归一时 fontSource.handwriting.choice 与 uiSettings.handwritingFontChoice 同值）
       handwritingFontChoice: metaRef.current?.canvasParams?.fontSource?.handwriting?.choice ?? null,
     })
     message.success('已导出五字段要素表 MD')
-  }
-
-  function printPage() {
-    window.print()
   }
 
   // 客户端原生录屏（纯浏览器交互授权，录制画布/动作/音频，0 后台服务器消耗）

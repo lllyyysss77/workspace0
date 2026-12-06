@@ -16,7 +16,7 @@ import time
 import urllib.request
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
-ROOT = '/home/z/my-project'
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # 脚本位于 <项目根>/scripts/
 STAGE = os.path.join(ROOT, '.zcode-site/stage')
 APP_PORT = 3100
 ECHO_PORT = 3998

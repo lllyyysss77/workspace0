@@ -4,7 +4,7 @@
 > 维护铁律：**改路由/改存储/改业务流，必须同步改本文档**——不同步等于没改。
 > 快速拉脉络：`rg "\[TAG:" src/ server/` 可一键抽出全部业务线埋点。
 > 最近校验：2026-12-01（文档回写至实态；哨兵体系已于 2026-12-02 删除）。
-> **2026-12-04 校准**：本文部分端点已过期——`GET /api/tts` 实际 404（handler 只匹配 `''`/`'/info'`）；`/api/handoff/list`、`/api/deliverable/list`、`/api/deliverable/update-sync`、`/api/deliverable/update-layout`、`/api/tts/batch`、`GET /api/screenshot`、`/handoff/<name>` 均无 src 消费者；构建路由 17 条（12 个 route 文件）。以 `doc/页面分析-20261204.md` §5 为准。
+> **2026-12-05 复验（R2 施工后）**：死端点已清除——`GET /api/screenshot`（只留 POST）、`POST /api/tts/batch`、`GET /api/handoff/list`、`GET /api/deliverable/list`、`POST /api/deliverable/update-sync`、`/update-layout`、文件路由 `/handoff/<name>`；`GET /api/tts` 根路径已修复 200，`GET /api/tts` 与 `/api/tts/info` 保留为部署自检项（见 `DEPLOY.md` §七）。全仓 route 文件 13 个（12 条 /api + `/deliverable` 1 条档服务路由）；改动明细见 `doc/变更树.md` R2。
 
 ---
 
@@ -22,10 +22,10 @@ graph TB
     subgraph 路由层["Next.js 16 App Router（src/app/）"]
         R1["/api/* 路由壳 12 条<br/>[TAG:ROUTE] 埋点"]
         BR["compat.ts 桥<br/>[TAG:BRIDGE]<br/>Web Request → Node req/res"]
-        R2["静态服务 3 条<br/>/handoff/* /deliverable/* /board-preview"]
+        R2["静态服务 2 条<br/>/deliverable/* /board-preview"]
     end
 
-    subgraph 业务层["server/*.js 业务 handler（20 个，standalone 全 trace）"]
+    subgraph 业务层["server/*.js 业务 handler（16 个，standalone 全 trace）"]
         H1[recognitionHandler 识别]
         H2[agentBV2Handler 分镜生成]
         H3[checkAgentHandler 审校]
@@ -36,7 +36,7 @@ graph TB
         H8[cleanupHandler 清理]
     end
 
-    subgraph 真源["数据真源 = 文件系统（无数据库，Prisma 已拆除 KI-004）"]
+    subgraph 真源["数据真源 = 文件系统（无数据库，Prisma 已拆除）"]
         D1["var/handoff/<br/>交接档 + current.json 指针"]
         D2["var/deliverable/<br/>交付 JSON/HTML + current 指针"]
         D3["public/board-result/<br/>分镜执行表"]
@@ -113,7 +113,7 @@ sequenceDiagram
     loop 每缺音频的行(并发3)
         FE->>API: POST /api/tts/synthesize
         API->>SRV: fishAudioHandler(key轮询)
-        SRV->>TTS: POST /v1/tts(⚠无超时 KI-039)
+        SRV->>TTS: POST /v1/tts(⚠无超时)
         SRV->>FS: 写 public/audio-cache/<md5>.mp3
     end
     U->>FE: 点「生成交付单页」
@@ -154,28 +154,27 @@ flowchart LR
     P1 -.相对路径引用.- P5
 ```
 
-**指针约定**：`current.json` 存 `{projectCode, filename, createdAt}`，各读取端解析指针后回读实体档；指针失效时各 store 自愈重建（GET 带幂等写，见 KI 已知项）。
+**指针约定**：`current.json` 存 `{projectCode, filename, createdAt}`，各读取端解析指针后回读实体档；指针失效时各 store 自愈重建（GET 带幂等写）。
 
-## 3. API 通路映射表（12+2 条，全链实测 2026-10-30）
+## 3. API 通路映射表（12+1 条，2026-12-05 复验）
 
 | 路由 | 方法/action | handler | 读写 | 外呼 | 状态 |
 |---|---|---|---|---|---|
 | `/api/health` | GET | 内联 | 无 | 无 | ✓ |
 | `/api/recognition/problem` | POST | recognitionHandler | 读 doc/ 知识库 | 用户 LLM(110s) | ✓ |
-| `/api/screenshot` | POST | screenshotStoreHandler | 写 public/pic | 无 | ⚠GET 死分支 |
+| `/api/screenshot` | POST | screenshotStoreHandler | 写 public/pic | 无 | ✓（仅 POST） |
 | `/api/agent-b-v2/generate` | POST | agentBV2Handler | 写 board-result | 用户 LLM(90s/300s) | ✓ |
 | `/api/check-agent/check` | POST | checkAgentHandler | 读 board-result+handoff | 用户 LLM(25s) | ✓ |
 | `/api/check-agent/apply` | POST | checkAgentHandler | 覆写 board-result | 无 | ✓ |
-| `/api/tts/[[...action]]` | GET info; POST synthesize/save-local/batch | fishAudioHandler | 写 audio-cache | api.fish.audio ⚠无超时 | ⚠GET /api/tts 404 |
+| `/api/tts/[[...action]]` | GET / 或 /info（部署自检）; POST synthesize/save-local | fishAudioHandler | 写 audio-cache | api.fish.audio ⚠无超时 | ✓ |
 | `/api/knowledge/[action]` | POST refine/apply | knowledgeRefineHandler | 读写 var/handoff | 用户 LLM(60s) | ✓ |
 | `/api/handoff/[[...action]]` | GET; POST | handoffStoreHandler | 读写 var/handoff | 无 | ✓ |
-| `/api/deliverable/[[...action]]` | GET //list/export; POST /update-* | deliverableStoreHandler | 读写 var/deliverable | 无 | ✓ ⚠list/batch 死端点 |
+| `/api/deliverable/[[...action]]` | GET 当前/export(ZIP); POST 保存/update-font | deliverableStoreHandler | 读写 var/deliverable | 无 | ✓ |
 | `/api/asset/[...path]` | GET/HEAD | 内联 | 读 public/ 4 目录 | 无 | ✓ 双层防穿越 |
-| `/api/cleanup` | POST | cleanupHandler | 删 6 目录过期物 | 无 | ⚠破坏性 KI-039 |
-| `/handoff/:name` | GET | 内联+store | 读 var/handoff | 无 | ✓ **KI-034 已修** |
-| `/deliverable/:name` | GET | 内联+store | 读 var/deliverable+fonts | 无 | ✓ **KI-034 已修** |
+| `/api/cleanup` | POST | cleanupHandler | 删 6 目录过期物 | 无 | ⚠破坏性 |
+| `/deliverable/:name` | GET | 内联+store | 读 var/deliverable+fonts | 无 | ✓ 路径穿越已修 |
 
-> 前端可疑点（12 处 fetch 无超时、静默吞错、双真源等）明细见 `KNOWN_ISSUES.md` KI-036/KI-038/KI-039。
+> 已知风险（原 `KNOWN_ISSUES.md` 已不在仓，明细以 `doc/问题清单.md` 为准）：TTS 外呼无超时、部分前端 fetch 无超时/静默吞错、内置明文 key（by design 的演示兜底，不可删）。
 
 ## 4. 验证口径（哨兵体系 18 项已于 2026-12-02 删除，无自动回归）
 

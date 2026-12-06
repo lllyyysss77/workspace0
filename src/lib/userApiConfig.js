@@ -28,7 +28,7 @@ const EVENT_NAME = 'qinghuabu:user-api-config-change'
  * 未设时回退内置默认。
  * ★ 2026-11-30 空值穿透：读档/存档只走用户真实输入——没填写的栏位保持空串
  * （表单空着、localStorage 不落预设值）；env/内置预设统一在 getUserApiSnapshot
- * 取值（发起调用）时才兑底回填。即「用户空着 = 走兑底预设」。
+ * 取值（发起调用）时才兜底回填。即「用户空着 = 走兜底预设」。
  */
 const PRESET_ENDPOINT = process.env.NEXT_PUBLIC_AGENT_A_API_ENDPOINT || process.env.NEXT_PUBLIC_AI_API_ENDPOINT
 const PRESET_API_KEY = process.env.NEXT_PUBLIC_AGENT_A_API_KEY || process.env.NEXT_PUBLIC_AI_API_KEY
@@ -78,7 +78,7 @@ function readStorage() {
       model: typeof parsed.model === 'string' ? parsed.model : '',
     }
     // ★ 预设换代迁移：与当前预设完全一致的快照（用户从未真自定义）
-    // → 清掉空着走兑底；真正改过任何一栏则原样保留
+    // → 清掉空着走兜底；真正改过任何一栏则原样保留
     if (isCurrentPresetSnapshot(candidate)) {
       localStorage.removeItem(STORAGE_KEY)
       return null
@@ -96,7 +96,7 @@ function sanitize(value = {}) {
   const endpoint = String(value?.endpoint ?? stored.endpoint ?? '').trim()
   const apiKey = String(value?.apiKey ?? stored.apiKey ?? '').trim()
   const model = String(value?.model ?? stored.model ?? '').trim()
-  // 历史脏数据防护：非空但非法的 endpoint 视为未配置（清空走兑底），绝不把坏 URL 发给上游
+  // 历史脏数据防护：非空但非法的 endpoint 视为未配置（清空走兜底），绝不把坏 URL 发给上游
   if (endpoint && !isChatCompletionsEndpoint(endpoint)) {
     return { endpoint: '', apiKey, model }
   }

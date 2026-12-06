@@ -41,18 +41,15 @@ export const QUESTION_FONT_FAMILY_TEXT = '微软雅黑（印刷体，本地字�
 
 export const BOARD_FONT_SIZE = 40
 export const BOARD_FONT_RATIO_TEXT = '约题目的1.2~1.5倍，推荐40px'
-// ★ 字体宪法 v2.4（2026-10-25 夏夏令复位）：主手写体 = 栗壳坚坚体 LikeJianJianTi (CDN 490，CSS 族名
-
-//   「2 选 1」扩为「3 选 1」：lijian（默认）/ qiaomu / shaohua；未知值一律兑底默认 lijian。
+// ★ 手写字体三选一（字体宪法 v2.4）：lijian（默认）/ qiaomu / shaohua；未知值一律兜底默认 lijian。
+//   主手写体 = 栗壳坚坚体 LikeJianJianTi；三个注册名见下方 HANDWRITING_FAMILY* 常量。
 export const HANDWRITING_FAMILY = 'LikeJianJianTi'
 export const HANDWRITING_FAMILY_ALT = '平方韶华体'
 export const HANDWRITING_FAMILY_QIAOMU = '平方乔木体'
 
-
-//   除号 .-. / 分数横杆画布绘制按 measureText 墨芯锚定，CDN 不可达时按回退印刷体度量即坏象。
+// ★ 板书字体走本地字体包（fonts/board-local.css）：除号 .-. / 分数横杆画布绘制按 measureText 墨芯锚定，CDN 不可达时按回退印刷体度量即坏象。
 //   本地 css 同时注册三枚字体（栗坚 + 韶华双注册名 + 乔木），cssHrefs 元数据与真实加载源同步名实一致。
 export const BOARD_FONT_LOCAL_CSS = '/fonts/board-local.css'
-export const HANDWRITING_CSS_HREF = BOARD_FONT_LOCAL_CSS
 // ★ v2.1→v2.4 字体切换器（UI 下拉 3 选 1）：选择值全链路唯一键 = uiSettings.handwritingFontChoice
 //   注册表/解析器/字体源构造器是选择态唯一派生口，消费端禁止手写备选栈字面量
 export const HANDWRITING_FONT_CHOICES = [
@@ -117,9 +114,9 @@ const HANDWRITING_CSS_LIST_QIAOMU = [
 const HANDWRITING_CSS_LIST_SHAOHUA = [
   BOARD_FONT_LOCAL_CSS,
 ]
-// 选择值解析器（唯一派生口）：未知值一律兑底默认 lijian（旧档/手改 JSON 防污染）
+// 选择值解析器（唯一派生口）：未知值一律兜底默认 lijian（旧档/手改 JSON 防污染）
 //   ★ 注意：旧档显式存 'qiaomu'/'shaohua' 是当时用户态数据，继续按字面兑现（数据随档走）；
-//   旧默认时代的「未选择」档不带此键 → 落到兑底默认 = 新默认栗坚。
+//   旧默认时代的「未选择」档不带此键 → 落到兜底默认 = 新默认栗坚。
 export function resolveHandwritingFont(choice) {
   if (choice === 'shaohua') {
     return {

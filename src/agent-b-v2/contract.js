@@ -1,13 +1,6 @@
 
 import { validateBoardToolAction } from '../board-tools/boardToolCatalog.js'
 import { parseLLMJson } from '../lib/parseLLMJson.js'
-// 四列契约（stage/speech/board/actionSpec）；消费者：文档对照与运行时归一，不直接引用
-export const AGENT_B_V2_COLUMNS = Object.freeze([
-  'stage',
-  'speech',
-  'board',
-  'actionSpec',
-])
 
 export const AGENT_B_V2_STAGES = Object.freeze(['题目', '分析', '解答', '总结'])
 
@@ -43,7 +36,8 @@ function normalizeStage(stage, index) {
 // ★ 2026-12-01 起笔口径：startDelay 按口播节奏算（念到哪写到哪，见 prompt §6），此处只做合法化/兜底
 //   （非负数、两位小数），越行/超出本行窗口由 timing.js 与 row-player 统一钳制——时间互斥归程序。
 
-//   {7}{10}）。这里统一把 U+000C 复原成 \frac，再剥掉控制字符——渲染层永远拿到干净 DSL。
+// ★ \f 转义损伤：JSON 字符串里 \f 是换页符转义，模型把 \frac{7}{10} 少写一层反斜杠时，解码后会变成 U+000C + rac{7}{10}。
+//   这里统一把 U+000C 复原成 \frac，再剥掉其余控制字符——渲染层永远拿到干净 DSL。
 const CTRL_RE = /[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g
 function repairBoardText(text) {
   return text

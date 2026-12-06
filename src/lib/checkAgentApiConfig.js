@@ -6,17 +6,17 @@ const STORAGE_KEY = 'qinghuabu.checkAgentApiConfig.v4'
 // AI_CHECK_MODEL，未设时回退 AI_API_MODEL，再回退内置默认；
 // 优先级：UI 填写（localStorage）> env 预设 > 内置默认；未设时行为与历史版本一致
 
-// localStorage 不落预设值），预设统一在 getCheckAgentApiSnapshot 取值（发起调用）时才兑底。
+// localStorage 不落预设值），预设统一在 getCheckAgentApiSnapshot 取值（发起调用）时才兜底。
 // ★ 2026-12-02 env 归一化：三层链 = CHECK 专属变量 > 共享 AI_API 变量 > 内置兜底（保命，勿删）；
 // model 兼容历史专用变量 NEXT_PUBLIC_AI_CHECK_MODEL（排在 CHECK 专属与共享之后）。
 // 优先级：UI 填写（localStorage）> env 预设 > 内置默认；未设时行为与历史版本一致
 
-// localStorage 不落预设值），预设统一在 getCheckAgentApiSnapshot 取值（发起调用）时才兑底。
+// localStorage 不落预设值），预设统一在 getCheckAgentApiSnapshot 取值（发起调用）时才兜底。
 const PRESET_ENDPOINT = process.env.NEXT_PUBLIC_CHECK_API_ENDPOINT || process.env.NEXT_PUBLIC_AI_API_ENDPOINT
 const PRESET_API_KEY = process.env.NEXT_PUBLIC_CHECK_API_KEY || process.env.NEXT_PUBLIC_AI_API_KEY
 const PRESET_MODEL = process.env.NEXT_PUBLIC_CHECK_API_MODEL || process.env.NEXT_PUBLIC_AI_CHECK_MODEL || process.env.NEXT_PUBLIC_AI_API_MODEL
 
-// 内置字面量兑底三件套（env 未注入时的真源默认）；服务端 http.js / handler 默认模型同此引用，
+// 内置字面量兜底三件套（env 未注入时的真源默认）；服务端 http.js / handler 默认模型同此引用，
 
 export const FALLBACK_CHECK_AGENT_PRESET = Object.freeze({
   endpoint: 'https://apihub.agnes-ai.com/v1/chat/completions',
@@ -44,7 +44,7 @@ function isCurrentPresetSnapshot(stored) {
 }
 
 function readStorage() {
-  // 服务端/无 localStorage 环境（http.js、handler 直接 import 本模块取默认常量）不读档，返回空快照走兑底
+  // 服务端/无 localStorage 环境（http.js、handler 直接 import 本模块取默认常量）不读档，返回空快照走兜底
   if (typeof localStorage === 'undefined') return { endpoint: '', apiKey: '', model: '' }
   try {
     const value = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}')
@@ -54,12 +54,12 @@ function readStorage() {
     const model = String(value.model ?? '').trim()
     const candidate = { endpoint, apiKey, model }
     // ★ 预设换代迁移：与当前预设完全一致的快照（用户从未真自定义）
-    // → 清掉空着走兑底；真正改过任何一栏则原样保留
+    // → 清掉空着走兜底；真正改过任何一栏则原样保留
     if (isCurrentPresetSnapshot(candidate)) {
       localStorage.removeItem(STORAGE_KEY)
       return { endpoint: '', apiKey: '', model: '' }
     }
-    // 历史脏数据防护：非空但非法的 endpoint 视为未配置（清空走兑底），不把坏 URL 发上游
+    // 历史脏数据防护：非空但非法的 endpoint 视为未配置（清空走兜底），不把坏 URL 发上游
     if (endpoint && !isChatCompletionsEndpoint(endpoint)) {
       return { endpoint: '', apiKey, model }
     }

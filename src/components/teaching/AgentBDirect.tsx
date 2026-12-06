@@ -59,7 +59,6 @@ import {
   agentBApiConfig,
   getAgentBApiSnapshot,
   saveAgentBApiConfig,
-  isAgentBApiReady,
   parseApiKeys as parseAgentBApiKeys,
 } from '@/lib/agentBApiConfig.js'
 
@@ -79,7 +78,7 @@ import { showGlobalLoading, hideGlobalLoading } from '@/services/globalLoading.j
 //   派生口 = resolveHandwritingFont + buildCanvasParams(fontChoice)（交付态整体构造），
 //   注册表 = HANDWRITING_FONT_CHOICES
 
-//   真源 stepHandoff 字体宪法 v2.4；旧默认时代的 'qiaomu' 记忆一次性迁移到新默认
+// 手写字体口径真源 = stepHandoff（字体宪法 v2.4）；旧默认时代的 'qiaomu' 记忆一次性迁移到新默认（迁移见 agentb/agentBShared readStoredFontChoice）
 import {
   QUESTION_FONT_SIZE,
   BOARD_FONT_SIZE,
@@ -96,7 +95,7 @@ import {
 //   原手押的抖动快照值（两组误冻结的历史值系）全部改 import 派生，哨兵锁死不再漂移
 import { DEFAULT_BOARD_PLAN } from '@/utils/boardLayout.js'
 
-//   （boardAnchorCore.js 唯一 ESM 真源），近似 pool.includes 镜像退役，哨兵 B13 锁死不漂移
+// 板书锚点查找统一从 boardAnchorCore 导入（唯一 ESM 真源），近似 pool.includes 的镜像实现已退役
 import {
   findRange,
   buildBoardAnchorFlow,
@@ -118,7 +117,6 @@ import { renderBoardTextHtml } from '@/utils/superFilter.js'
 import { getReactiveVersion, subscribeReactive } from '@/lib/vueShim.js'
 import {
   safeDeepClone,
-  GENERATING_STEPS,
   genProjectCodeTs,
   readStoredFontChoice,
   ACTION_TYPE_OPTIONS,
@@ -166,9 +164,8 @@ const VOICE_REFERENCE_STORAGE_KEY = 'agent-b-voice-reference-id'
 /** TTS 模型（4 处合成口共用，禁止字面量复制） */
 const VOICE_MODEL = 's2.1-pro-free'
 
-
-//   nginx 502 HTML，safeJsonFetch 只能取前 120 字符原文（共享真源不动），调用点用本助手
-//   把 HTML 开头的报错换成人话。各调用点传自己的业务语境文案（gatewayText）。
+// 网关报错人话化（第二道，各调用点传自己的业务语境文案 gatewayText）：safeJsonFetch 已在源头把非 JSON
+//   错误体转成人话；这里再兜住仍像网关故障的报错原文——以 HTML 开头，或含 <html / Bad Gateway / 502 字样。
 function toFriendlyGatewayError(msg: unknown, gatewayText: string, fallbackText = '请求失败') {
   const text = String(msg || '').trim()
   if (!text) return fallbackText
@@ -188,23 +185,7 @@ export default function AgentBDirect({ initialHandoff, onBackToStep1 }: AgentBDi
   // computed handoff = localHandoff（渲染期直读；逻辑内 handoff.value → localHandoffRef.current）
   const handoff = localHandoff || {}
 
-  // 智能教研优雅思考步骤（分散等待时长，直观感知深度创作进程）——GENERATING_STEPS 见 agentb/agentBShared
-  const [generatingStepIndex, setGeneratingStepIndex, generatingStepIndexRef] = useSyncedRef<number>(0)
-  const generatingTimerRef = useRef<any>(null)
   const [handoffDetailsExpanded, setHandoffDetailsExpanded] = useState(true)
-
-  function startGeneratingTimer() {
-    setGeneratingStepIndex(0)
-    clearInterval(generatingTimerRef.current)
-    generatingTimerRef.current = setInterval(() => {
-      setGeneratingStepIndex((generatingStepIndexRef.current + 1) % GENERATING_STEPS.length)
-    }, 2800)
-  }
-
-  function stopGeneratingTimer() {
-    clearInterval(generatingTimerRef.current)
-    generatingTimerRef.current = null
-  }
 
   // onMounted：handoff 缺关键参数时从服务端拉兜底
   useEffect(() => {
@@ -223,10 +204,9 @@ export default function AgentBDirect({ initialHandoff, onBackToStep1 }: AgentBDi
     })()
   }, [])
 
-  // onUnmounted：清定时器与音频实例
+  // onUnmounted：停止当前试听音频
   useEffect(() => {
     return () => {
-      stopGeneratingTimer()
       stopCurrentAudio()
     }
   }, [])
@@ -295,9 +275,8 @@ export default function AgentBDirect({ initialHandoff, onBackToStep1 }: AgentBDi
     setCleanupLoading(true)
     try {
 
-      //   网关回 502 HTML 时不再吐 "Unexpected token '<', \"<!DOCTYPE\"..." 密码学报错
-
-      //   破坏性操作不带 retries（默认 0）：失败即请求未确认送达 = 本次未删任何文件，可整重来。
+      // 清理是破坏性操作：不带 retries（默认 0）——失败即请求未确认送达 = 本次未删任何文件，可整重来；
+      //   网关回错误页时经 toFriendlyGatewayError 换成人话，不再吐 "Unexpected token '<'" 解析报错。
       const data = await safeJsonFetch('/api/cleanup', { method: 'POST' }, { label: '清理' })
       if (!data.ok) {
         throw new Error(toFriendlyGatewayError(
@@ -332,8 +311,6 @@ export default function AgentBDirect({ initialHandoff, onBackToStep1 }: AgentBDi
     }
     setApiConfigOpen(false)
   }
-
-  // customSystemPrompt 恒空串），整链（ref→弹窗→useBCache 键位→service 传参→server 分支）全砍
   // computed currentSkillName（渲染期直算）
   const currentSkill = skillList.find((s: any) => s.id === selectedSkillId)
   const currentSkillName = currentSkill?.name || selectedSkillId
@@ -350,7 +327,6 @@ export default function AgentBDirect({ initialHandoff, onBackToStep1 }: AgentBDi
   })
 
   // ★ v2.1 板书字体下拉切换器：选择随 uiSettings.handwritingFontChoice 写入交付物（数据随档走）；跨会话 localStorage 记忆
-
   //   （源 SFC setup 同步调用；React 侧 localStorage 初始化推迟到挂载 effect，SSR 安全，见 Task 4-a 同款决策）
   const [boardFontChoice, setBoardFontChoice, boardFontChoiceRef] = useSyncedRef<string>(HANDWRITING_FONT_CHOICE_DEFAULT)
   useEffect(() => {
@@ -388,7 +364,7 @@ export default function AgentBDirect({ initialHandoff, onBackToStep1 }: AgentBDi
   }
 
   // 列空间合理分配与自由折叠模式（支持按需折叠每列，超大留白，杜绝劣质滑动条）
-  const [layoutPreset, setLayoutPreset] = useSyncedRef<string>('standard') // 'standard' | 'speech_focus' | 'board_focus' | 'custom'
+  const [layoutPreset, setLayoutPreset] = useSyncedRef<string>('standard') // 实际取值 'standard' | 'custom'（折叠任一列即置 'custom'）
   const [collapsedCols, setCollapsedCols, collapsedColsRef] = useSyncedRef<any>({
     speech: false,
     board: false,
@@ -1358,7 +1334,7 @@ export default function AgentBDirect({ initialHandoff, onBackToStep1 }: AgentBDi
   }
 
 
-  //    轮询（服务端 currentKeyIndex 逐请求轮换：3 路并发各占一枚，不抓着一枚 key 往死里用，
+  // 一键语音：前端 3 路 worker 轮询（服务端 currentKeyIndex 逐请求轮换：3 路并发各占一枚，不抓着一枚 key 往死里用，
   //    免费接口并发限流友好）；波次推进 = 一行完成立即补位下一行（非整批等待）。
   //    每行独立回填 setRowAudioUrl + recordAudioMetadata（与行内小喇叭同款链路，绿勾/时长/时序全联动）。
   async function handleBatchGenerateAudio() {
@@ -1394,8 +1370,7 @@ export default function AgentBDirect({ initialHandoff, onBackToStep1 }: AgentBDi
         const target = targets[cursor++]
         try {
           if (findAudioRowIndex(target.rowUid, target.speech) < 0) continue
-
-          //   失败原文进 console 便于排查，不再静默吞掉）
+          // 单行失败只记入失败清单、不中断整批（失败原文进 console 便于排查，不再静默吞掉）
           const data = await safeJsonFetch('/api/tts/synthesize', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -1640,14 +1615,13 @@ export default function AgentBDirect({ initialHandoff, onBackToStep1 }: AgentBDi
         setState('ready')
         message.info(`已使用缓存结果（${cached.rows.length}行），Shift+点击可强制刷新`)
 
-        //   之后用户自己点「一键语音」。缓存恢复点禁止自动调 handleBatchGenerateAudio——未改稿音频=废音频烧配额。
+        // 缓存恢复点禁止自动调 handleBatchGenerateAudio——未改稿音频=废音频烧配额；语音留待之后用户自己点「一键语音」。
         return
       }
     }
     invalidateCheck()
     setState('generating')
     setErrorText('')
-    startGeneratingTimer()
     try {
       // B 生成只请求剧本；不加载板书字体或发起字体网络请求。
       const result = await generateAgentBV2Rows({
@@ -1662,7 +1636,7 @@ export default function AgentBDirect({ initialHandoff, onBackToStep1 }: AgentBDi
       bCacheSet(result.rows, result.model)
       message.success(`已生成 ${rowsRef.current.length} 行五字段执行表`)
 
-      //   生成完成点禁止自动调 handleBatchGenerateAudio（越权自动 TTS = 废音频烧配额）。
+      // 生成完成点禁止自动调 handleBatchGenerateAudio（越权自动 TTS = 废音频烧配额）。
       // 歧义弹窗：检测到弃用字段时提示用户（v2.0 startCoord / triggerAt / durationMs 等）
       if (Array.isArray(result.deprecationWarnings) && result.deprecationWarnings.length) {
         result.deprecationWarnings.forEach((w: string) => message.warning(w, 5))
@@ -1673,12 +1647,10 @@ export default function AgentBDirect({ initialHandoff, onBackToStep1 }: AgentBDi
       // ponytail: 静默软提示 — 不直接弹 message.error，改为 console.warn + 可展开的 errorText 条
       // 用户看到的是红色状态条(errorText ref 已绑定到模板上的 a-alert)，不是突兀的弹出框
       console.warn('[Agent B 生成失败]', errorTextRef.current)
-    } finally {
-      stopGeneratingTimer()
     }
   }
 
-  async function checkRows(mode = 'standard') {
+  async function checkRows() {
     if (!rowsRef.current.length || checkStateRef.current === 'checking') return
     checkRunIdRef.current += 1
     const runId = checkRunIdRef.current
@@ -1686,10 +1658,7 @@ export default function AgentBDirect({ initialHandoff, onBackToStep1 }: AgentBDi
     setErrorText('')
     setCheckChanges([])
     try {
-      const result = await checkAgentRows({
-        rows: rowsWithoutInternalIds(rowsRef.current),
-        mode,
-      })
+      const result = await checkAgentRows({ rows: rowsWithoutInternalIds(rowsRef.current) })
       if (runId !== checkRunIdRef.current) return
       setPendingCheckRows(result.rows)
       setCheckChanges(result.changes)
@@ -1887,7 +1856,7 @@ export default function AgentBDirect({ initialHandoff, onBackToStep1 }: AgentBDi
       screenshotUrl: localHandoffRef.current?.screenshotUrl || '',
       topicLayout: localHandoffRef.current?.topicLayout || null,
 
-      // 全被 ...hcp 覆盖 = 死值陷阱，canvasWidth/Height 异名键全仓零消费）
+      // 画布宽高不要在这里手写：写了也会全被 ...hcp 覆盖（死值陷阱；canvasWidth/Height 异名键全仓零消费），
       // 真源唯一 = stepHandoff.buildCanvasParams（hcp 的 fallback 本身就是它）
       canvasParams: {
         source: 'handoff (Agent A 根据题目实时判断，为唯一真相源)',
@@ -1952,7 +1921,7 @@ export default function AgentBDirect({ initialHandoff, onBackToStep1 }: AgentBDi
         relatedKnowledge: relatedKnowledgeRef() || [],
         teachingFocus: knowledgeAnalysisRef()?.teachingFocus || '',
         keyFormulaList: keyFormulaListRef() || [],
-        // ★ Task 60：zoneAnchors 兑底改真源重派生（extractZoneAnchors(DEFAULT_BOARD_PLAN)），
+        // ★ Task 60：zoneAnchors 兜底改真源重派生（extractZoneAnchors(DEFAULT_BOARD_PLAN)），
         //   原手押四键抖动快照值删除——同一函数与 buildStep1Handoff 同一构造口径
         zoneAnchors: localHandoffRef.current?.zoneAnchors || extractZoneAnchors(DEFAULT_BOARD_PLAN),
         stageRatios: {
@@ -1989,9 +1958,7 @@ export default function AgentBDirect({ initialHandoff, onBackToStep1 }: AgentBDi
   }
 
 
-  // 全仓从未存在（6 处引用全 404 的幽灵契约链），下游规范入口收敛到导出 JSON 本体 + README
-
-  // 固化生成最终交付产物单页：写入 public/deliverable/ 永久文件，刷新不丢失
+  // 固化生成最终交付产物单页：写入 var/deliverable/ 永久文件，刷新不丢失
   async function generateDeliverablePage() {
     if (!rowsRef.current.length) {
       message.warning('当前无生成内容，请先生成五字段后再固化产物单页')
@@ -2002,8 +1969,7 @@ export default function AgentBDirect({ initialHandoff, onBackToStep1 }: AgentBDi
       // 严格从当前运行时状态树序列化最新数据
       const payload = serializeCurrentDeliverableState()
 
-
-      //   "Unexpected token"）
+      // 写档失败（HTTP 错误 / 非 JSON 错误页）由 safeJsonFetch 统一转成人话，不再吐裸 "Unexpected token" 解析错误
       const data = await safeJsonFetch('/api/deliverable', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -2051,9 +2017,9 @@ export default function AgentBDirect({ initialHandoff, onBackToStep1 }: AgentBDi
     }
   }
 
-
-  //   工程 JSON + manifest 验收清单 + README，解包双击即可离线播放）。
-  //   与弹窗现有两入口同源：优先本次生成结果 projectCode，兑底 handoff 档编码；
+  // 「下载标准交付包 (ZIP)」：GET /api/deliverable/export 导出标准交付包（内含播放页 HTML、音频、题目图、本地字体、
+  //   工程 JSON + manifest 验收清单 + README，解包双击即可离线播放）；projectCode 与弹窗现有两入口同源：
+  //   优先本次生成结果，兜底 handoff 档编码；
   //   缺省两者时走 /export 当前档口径（服务端 404 语义会引导先生成交付单页）。
   function downloadReleasePackage() {
     const code = deliverableResultRef.current?.projectCode || localHandoffRef.current?.projectCode || ''
@@ -2073,7 +2039,7 @@ export default function AgentBDirect({ initialHandoff, onBackToStep1 }: AgentBDi
   // 开着、期间又改了板书/重录了音频，点「立即打开」看到的就是旧内容（「导出的是旧
   // 东西」实感来源）。归一后：每次打开 = 最新状态重新落盘再开（同 projectCode 覆写
   // 同一归档，openHanddrawPlayer 同款 POST 语义）；重新固化失败不阻断（回退上次归
-  // 档 URL / row-player 实时序列化兑底）。
+  // 档 URL / row-player 实时序列化兜底）。
   async function openDeliverablePage() {
     if (rowsRef.current.length) {
       try {
@@ -2113,7 +2079,7 @@ export default function AgentBDirect({ initialHandoff, onBackToStep1 }: AgentBDi
     }
 
 
-    //    避免 row-player 优先 fetch 服务端 current 时播到上一题；归档失败不阻断（走 localStorage 兑底）
+    // 先写档再打开播放页：row-player 优先 fetch 服务端 current，不写档会播到上一题；归档失败不阻断（走 localStorage 兜底）
     try {
       await fetch('/api/deliverable', {
         method: 'POST',
@@ -2121,7 +2087,7 @@ export default function AgentBDirect({ initialHandoff, onBackToStep1 }: AgentBDi
         body: JSON.stringify(payload)
       })
     } catch (e) {
-      console.warn('[openHanddrawPlayer] 后端归档失败，将走 localStorage 兑底', e)
+      console.warn('[openHanddrawPlayer] 后端归档失败，将走 localStorage 兜底', e)
     }
 
     // 3. 打开 row-player.html 页面，传入 ?deliverable=/api/deliverable
@@ -2157,11 +2123,8 @@ export default function AgentBDirect({ initialHandoff, onBackToStep1 }: AgentBDi
     message.success(`已成功从当前状态树导出并下载配套 JSON：deliverable-${code}.json`)
   }
 
-  // 知识点修缮：手动触发，调 POST /api/knowledge/refine，成功后弹结果弹窗，用户点应用才更新
-
-  //   前 120 字符原文（safeJsonFetch 是全 App 共享真源不动它），在这里把 HTML 开头的报错换成人话。
-
-  //   本函数只保留 refine 专属文案，行为零变化
+  // 知识点修缮：手动触发，调 POST /api/knowledge/refine，成功后弹结果弹窗，用户点应用才更新。
+  // refine 专属报错文案：网关切断等故障统一换成「已保留原内容，可稍后重试」的人话（判定规则见 toFriendlyGatewayError）。
   function toFriendlyRefineError(msg: unknown) {
     return toFriendlyGatewayError(
       msg,
@@ -2173,8 +2136,7 @@ export default function AgentBDirect({ initialHandoff, onBackToStep1 }: AgentBDi
     if (refineLoadingRef.current) return
     setRefineLoading(true)
     try {
-
-      // 都给可读报错，不再吐裸 "Unexpected token" 解析错误）；客户端 100s 超时覆盖
+      // 请求失败统一经 toFriendlyRefineError 给可读报错，不再吐裸 "Unexpected token" 解析错误；客户端 100s 超时覆盖
       // 服务端单次上游 60s 预算（服务端已改超时不重试，总时长 ≤ 61s）
       const result = await safeJsonFetch('/api/knowledge/refine', {
         method: 'POST',
@@ -2765,7 +2727,7 @@ export default function AgentBDirect({ initialHandoff, onBackToStep1 }: AgentBDi
                 <Button
                   disabled={!rows.length || state === 'generating'}
                   loading={checkState === 'checking'}
-                  onClick={() => checkRows('standard')}
+                  onClick={() => checkRows()}
                   icon={<CheckCircleOutlined />}
                 >
                   Check Agent 内容检查

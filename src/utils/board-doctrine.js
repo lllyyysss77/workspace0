@@ -53,7 +53,6 @@ export const SYM = Object.freeze({
   DOT_BASE_Y: 0.011,      // 句点 '.' 墨芯中心在自身基线下方 ×凑点字号（fontTools 轮廓常数）
   DOT_STEP: 0.28,         // · token 步进 ×板书字号（measureLine/boardCharPool/rowImage 三处同口径）
   // —— 平方/立方上标（² ³ → 上标字号「2」「3」画右上角，不取 ² ³ 字形）——
-
   //     DOM 端 superFilter.js：font-size:24px / top:-14px / margin-left:4px
   //     画布端 row-player：0.6 × size（40×0.6=24），SUP_BASE_Y 0.35（上移 14px @40px）
   SUP_SCALE: 0.6,          // 上标字号 ×板书字号（40px 板书 → 24px 上标「2」「3」）

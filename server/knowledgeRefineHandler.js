@@ -44,7 +44,9 @@ export function mergeKnowledgeFields(original, refined) {
 }
 
 
-// 旧 saveOriginalBackup/hasOriginalBackup/loadOriginalBackup（含死分支 revert 的唯一读方）全部失去存在理由
+// 本模块只保留 refine / apply 两个分支（revert 已删：零 UI 消费方，且曾错误掉进 refine 分支调上游覆写存档）；
+// 旧 saveOriginalBackup/hasOriginalBackup/loadOriginalBackup（含死分支 revert 的唯一读方）随之全部移除，
+// 「保留原文」语义由「确认前不落盘」直接保证，无需事后回滚。
 export async function handleKnowledgeRefineRequest(req, res) {
   if (isOptions(req, res)) return true
   const url = new URL(req.url, 'http://localhost')
@@ -52,11 +54,6 @@ export async function handleKnowledgeRefineRequest(req, res) {
   // 中间件注册在 /api/knowledge/，req.url 前缀已去掉
   if (path !== '/refine' && path !== '/apply') return false
   if (req.method !== 'POST') return false
-
-
-  // POST /api/knowledge/revert 实际会错误掉进 refine 分支调上游覆写存档），且零 UI 消费方，
-  // "保留原文"语义改由"确认前不落盘"直接保证，无需事后回滚
-
 
   if (path === '/apply') {
     try {
@@ -105,8 +102,7 @@ export async function handleKnowledgeRefineRequest(req, res) {
     const userContent = [
       {
         type: 'text',
-
-        // 白名单），故只让模型出知识字段对象——解码量 4929→约1500，47s→约15s，网关内安全返回。
+        // 提示词只列知识字段白名单（relatedKnowledge / knowledgeAnalysis），故只让模型出知识字段对象——解码量 4929→约1500，47s→约15s，网关内安全返回。
         // 兼容性：模型若仍回吐完整 handoff（旧习惯），unwrap+merge 照常工作，向后双兼容。
         text: `【输入 handoff】\n${JSON.stringify(handoff, null, 2)}\n\n请修缮其中的知识点相关字段。只输出知识点相关字段的 JSON 对象（relatedKnowledge 与 knowledgeAnalysis 的 teachingFocus/keyFormulaList/formulaHints/commonMistakes），其他字段一律不要输出（系统会自动保留原值）。`,
       },

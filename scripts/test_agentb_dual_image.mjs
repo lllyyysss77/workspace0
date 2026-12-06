@@ -21,7 +21,7 @@ const echo = http.createServer((req, res) => {
 await new Promise((r) => echo.listen(3999, '127.0.0.1', r))
 
 // 造一张原图档（复用现有快照）
-copyFileSync('/home/z/my-project/public/pic/shot-20261204-051819-059.jpg', '/home/z/my-project/public/pic/source-smoke-20261205.jpg')
+copyFileSync(new URL('../public/pic/shot-20261204-051819-059.jpg', import.meta.url), new URL('../public/pic/source-smoke-20261205.jpg', import.meta.url))  // 路径由脚本位置推导
 
 const handoff = {
   handoffVersion: 1,

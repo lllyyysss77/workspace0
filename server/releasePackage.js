@@ -172,12 +172,10 @@ export function buildReleasePackageFiles({ deliverable, projectCode, htmlContent
     }
   }
 
-
-  //      模板相对引用 href="fonts/board-local.css" 在线上（/row-player.html → /fonts/）与
-  //      ZIP（board/xxx.html → board/fonts/）双场景同构命中，零模板手术。
-
-  //      字体全落空 → 除号减号变电脑硬刷体。只收 css+ttf；LICENSE/宣传图不入包。
-  //      缺字体时如实披露（板书将按字体栈降级）。
+  // 本地板书字体随包：不随包则字体全落空 → 除号减号变电脑硬刷体。只收 css 与字体文件；LICENSE/宣传图不入包；
+  //   缺字体时如实披露（板书将按字体栈降级）。
+  //   模板相对引用 href="fonts/board-local.css" 在线上（/row-player.html → /fonts/）与
+  //   ZIP（board/xxx.html → board/fonts/）双场景同构命中，零模板手术。
   const FONTS_DIR = resolve(PUBLIC_DIR, 'fonts')
   let fontFiles = 0
   if (existsSync(FONTS_DIR)) {

@@ -8,7 +8,7 @@
 """
 import os, re, sys
 
-ROOT = "/home/z/my-project"
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # 脚本位于 <项目根>/scripts/
 ALIAS = {"@/": "src/", "@server/": "server/"}
 NODE_BUILTINS = {
     "fs", "path", "url", "crypto", "http", "https", "os", "util", "events",

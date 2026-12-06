@@ -15,10 +15,6 @@ export function readLayoutRevision() {
   }
 }
 
-export function clearLayoutRevision() {
-  localStorage.removeItem(LAYOUT_REVISION_KEY)
-}
-
 export function loadLiveBoardPreview() {
   try {
     return JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null')

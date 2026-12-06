@@ -196,7 +196,7 @@ export async function handleAgentBV2Request(req, res) {
     }
     const handoff = body.handoff || {}
 
-    // 前端自定义提示词弹窗无 UI 入口恒不传；风格收敛到 skills/index.js 注册表）
+    // 讲课风格：收敛到 skills/index.js 注册表（按 skillId 取）；自定义提示词因前端弹窗无 UI 入口而恒不传。
     const skillId = body.skillId || DEFAULT_SKILL_ID
     const skill = getSkillById(skillId)
     const systemMessage = skill ? skill.buildSystemPrompt() : AGENT_B_SYSTEM_MESSAGE

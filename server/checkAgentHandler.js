@@ -114,7 +114,7 @@ export function buildStageRatioGuidance(ratioData) {
 
 // ---------- 解析 Check Agent 返回 ----------
 
-// 行数/配比 Agent B 自己决定，收尾金句绝不可删）
+// Check Agent 允许改动的字段白名单（行数/配比 Agent B 自己决定，收尾金句绝不可删）
 const ALLOWED_FIELDS = new Set(['speech', 'board', 'board_timing', 'actionSpec', 'action_timing', 'answer_error', 'common_mistake', 'structure', 'skillViolation'])
 
 // export 供测试直测（test-check-ratio.mjs / 行数守恒用例）
@@ -211,9 +211,6 @@ export function parseCheckResponse(text, originalRows) {
     }
   }
 
-
-  // 此分支永远不可达，删掉防"删行合法"语义残留复活）
-
   return { ok: true, value: { rows, changes } }
 }
 
@@ -241,8 +238,8 @@ export async function handleCheckAgentRequest(req, res) {
       })
     }
 
-    // 如果客户端明确请求快速本地 ASR 优化，或者没有配置 API credentials，直接使用本地引擎
-    if (body.mode === 'asr_fast' || !body.apiKey || !body.endpoint || !body.model) {
+    // 没有配置 API credentials（Key / 接口 / 模型不全）时直接使用本地引擎，不出网
+    if (!body.apiKey || !body.endpoint || !body.model) {
       return sendJson(req, res, 200, buildLocalFallbackPayload(polishRowsASR(originalRows), { model: 'local-asr-engine' }))
     }
 
@@ -255,7 +252,7 @@ export async function handleCheckAgentRequest(req, res) {
     }
 
 
-    // 快照仅作活档缺失时的兑底；coordinateMode 幽灵子键砍除（canvasParams 从无此键，
+    // 快照仅作活档缺失时的兜底；coordinateMode 幽灵子键砍除（canvasParams 从无此键，
     // 恒走 'percentage' fallback，真身在前端 UI ref，Check 请求体不携带）
     const liveHandoff = readCurrentHandoff()?.handoff || null
     const handoff = liveHandoff || readCurrentResult()?.result?.handoff

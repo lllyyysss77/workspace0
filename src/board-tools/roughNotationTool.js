@@ -138,8 +138,7 @@ export function prepareRoughNotationAction(action, resolveTarget) {
   const targetElement = resolveTarget(result.value.target)
   if (!targetElement) throw new Error('找不到标记目标')
   requireElement(targetElement)
-
-  //   仅本函数消费，execute() 里不进 annotate 配置；targetId 串式目标无 exactText
+  // 标注时长按 exactText 字数估算：exactText 只供本函数消费，execute() 里不进 annotate 配置；targetId 串式目标无 exactText
   //   → 0 字档 1000ms（与 timing.js 同口径）
   if (typeof result.value.target === 'object' && result.value.target.exactText) {
     result.value.options.exactText = result.value.target.exactText

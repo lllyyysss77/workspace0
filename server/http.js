@@ -72,7 +72,7 @@ export function maskApiKey(key) {
   return `${str.slice(0, 4)}...${str.slice(-4)}`
 }
 
-// 内置字面量兑底真源 = checkAgentApiConfig.js 的 FALLBACK_CHECK_AGENT_PRESET；env 链各自保留
+// 内置字面量兜底真源 = checkAgentApiConfig.js 的 FALLBACK_CHECK_AGENT_PRESET；env 链各自保留
 const DEFAULT_PRESET_ENDPOINT = process.env.NEXT_PUBLIC_AI_API_ENDPOINT || process.env.AI_API_ENDPOINT || FALLBACK_CHECK_AGENT_PRESET.endpoint
 const DEFAULT_PRESET_API_KEY = process.env.NEXT_PUBLIC_AI_API_KEY || process.env.AI_API_KEY || FALLBACK_CHECK_AGENT_PRESET.apiKey
 const DEFAULT_PRESET_MODEL = process.env.NEXT_PUBLIC_AI_API_MODEL || process.env.AI_API_MODEL || FALLBACK_CHECK_AGENT_PRESET.model

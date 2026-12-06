@@ -8,14 +8,13 @@
 //
 // - 行级 mp3 / audioUrl：`/audio-cache/x.mp3` → `../audio-cache/x.mp3`。
 //   服务端绝对路径在 file:// 双击下会解析到磁盘根 → 404 → onerror 静默降级 = 全程静音；
-//   改相对上级后，交付页（public/deliverable/）在 http 与 file:// 两种协议下都命中 public/audio-cache/。
+//   改相对上级后，线上交付页（/deliverable/x.html）命中站点 audio-cache/，ZIP 包内（board/x.html）命中包内同级 audio-cache/。
 // - mp3 契约字段（下游 row-player pick(['mp3',...]) 优先命中）：真 URL 才写、未生成写空串；
 //   中文占位串（'音频暂未生成'）不进 mp3（isAudioSrc 会拒收但污染字段语义）。
 // - 题目图 screenshotUrl（Task 40-B）：`/pic/shot-x.jpg` → `../pic/shot-x.jpg`（同 #017 口径）。
 //   旧版只归一 rows 的音频、漏了顶层题目图 → 导出 HTML file:// 双击时题目图 404 静默丢；
 //   题目图落点认三处：顶层 / topicSpec（流水线形状）/ problemInfo（deliverable 形状）。
-
-//   预览页流水线 JSON 形状），sequence 行同样归一 mp3/audioUrl——四出口口径不因形状分叉。
+// - 预览页流水线 JSON 形状同样支持：sequence 行照常归一 mp3/audioUrl——各出口口径不因形状分叉。
 // 幂等：重复调用无副作用。
 // 史档：该逻辑曾随 36a960c（squash 合并 dependabot PR #7 基于旧 main 快照）被整体回滚
 

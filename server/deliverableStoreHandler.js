@@ -55,7 +55,7 @@ function deliverableHtmlFilename(projectCode) {
   return `deliverable-${projectCode}.html`
 }
 
-// ★ KI-034（2026-10-30）：导出基准目录，供 /deliverable 路由层做前缀二次防线（单一真源，防 cwd 口径漂移）
+// ★ 导出基准目录（2026-10-30 起）：供 /deliverable 文件路由做前缀二次防线（单一真源，防 cwd 口径漂移）
 export const DELIVERABLE_BASE_DIR = DELIVERABLE_DIR
 
 export function fullPath(filename) {
@@ -180,7 +180,7 @@ export function writeDeliverableFile(data) {
 
   // 为每个 row 注入严格的单手互斥时序计划与动作分档时长（画圈 1s、下划线按字数 1~1.5~2s，真源 timing.js）
 
-  //   存库导出端不再裸收手改/第三方 JSON 的白名单外动作（拒收即丢弃并 warn，与 Check 链同口径）
+  // 动作白名单：存库导出端不再裸收手改/第三方 JSON 的白名单外动作（拒收即丢弃并 warn，与 Check 链同口径）
   // ★ 字体宪法 v2（2026-10-15）：不再补回 board.startCoord——布局唯一权威 = 播放器渲染层
   //   编译期度量排版（自然行高 + stageFlow 顺序续排），与 B 契约「板书不输出起手坐标」对齐；
   //   旧版服务端估算器（layoutBoardRows 1.2 比数注入）与渲染层度量双权威打架，已拔除。
@@ -214,13 +214,12 @@ export function writeDeliverableFile(data) {
   // ★ Task 60：默认四区改真源派生（原手押的抖动快照值全部退役）
   const hbp = data.boardPlan || data.zoneAnchors || DEFAULT_BOARD_PLAN
 
-  // （曾为“被 ...defaultHcp 覆盖的死值”，px:35+尖尖体是陷阱；真源唯一 = stepHandoff.buildCanvasParams）
-
-  // （下游 RealBoardPreview/BoardContentLayer/AgentBDirect 全读 canvasSize.width/height），
+  // 画布宽高不在这里手写（曾为“被 ...defaultHcp 覆盖的死值”，px:35+尖尖体是陷阱；真源唯一 = stepHandoff.buildCanvasParams）；
+  // 下游读的是 canvasSize.width/height（RealBoardPreview/BoardContentLayer/AgentBDirect 全读此键），
   // 此前“下游消费的异名键”注释与事实不符，属注释谎言
   const rawCanvasParams = data.canvasParams || {}
   // ★ v2.1：字体选择双重入口归一——uiSettings.handwritingFontChoice（数据键，随档走）优先；
-  //   旧档/手改 JSON 的 canvasParams.fontSource.handwriting.choice 只作兑底。
+  //   旧档/手改 JSON 的 canvasParams.fontSource.handwriting.choice 只作兜底。
   //   归一后 fontSource.handwriting 由真源构造器重授：选什么字体只有一个控制点（stepHandoff）。
   const rawFontChoice = (data.uiSettings && data.uiSettings.handwritingFontChoice)
     || (rawCanvasParams.fontSource && rawCanvasParams.fontSource.handwriting && rawCanvasParams.fontSource.handwriting.choice)
@@ -391,7 +390,7 @@ export function listDeliverableFiles() {
 }
 
 // ★ companion 自愈活触发点：改为 API 首请求一次性闸——进程内只跑一遍，过期 companion
-//   （模板换代前的旧固化件）当场重渲染，/deliverable/ 预览路径与 list 元数据永远新鲜。
+//   （模板换代前的旧固化件）当场重渲染，/deliverable/ 预览路径读到的永远是新固化件。
 let COMPANION_SYNCED = false
 function healCompanionsOnce() {
   if (COMPANION_SYNCED) return
@@ -433,20 +432,7 @@ export async function handleDeliverableRequest(req, res) {
     })
   }
 
-
-  // 幽灵契约链删除；文档本体（DELIVERABLE_API_SPEC.md）全仓从未存在，端点恒返回空 markdown
-
-  // GET /api/deliverable/list — 列出历史产物文件
-  if (req.method === 'GET' && path === '/list') {
-    return sendJson(req, res, 200, {
-      ok: true,
-      files: listDeliverableFiles(),
-      current: readCurrentDeliverable()?.filename || null,
-    })
-  }
-
-
-  //   ?projectCode=xxx 指定档；缺省 = 当前档。包结构复用 #017 相对路径契约
+  // GET /api/deliverable/export — 导出标准交付包（ZIP）：?projectCode=xxx 指定档；缺省 = 当前档。包结构走相对路径契约
   //   （board/ 子目录 + 同级 audio-cache/pic），播放器/渲染端零改动，双击即可离线播放。
   //   验收口径 = manifest.json（files[].md5）。
   if (req.method === 'GET' && path === '/export') {
@@ -492,98 +478,10 @@ export async function handleDeliverableRequest(req, res) {
     }
   }
 
-  // POST /api/deliverable/update-sync — 更新时序同步与音频参数
-  if (req.method === 'POST' && path === '/update-sync') {
-    try {
-      const body = await readJsonBody(req)
-      const projectCode = body.projectCode || body.deliverable?.projectCode
-      const rows = body.rows || body.deliverable?.rows
-      if (!projectCode || !Array.isArray(rows)) {
-        return sendJson(req, res, 400, { ok: false, error: '缺少 projectCode 或 rows' })
-      }
-      let currentData = readDeliverableByCode(projectCode)
-      if (!currentData) {
-        const cur = readCurrentDeliverable()
-        if (cur?.projectCode === projectCode) {
-          currentData = cur.deliverable
-        }
-      }
-      if (!currentData) {
-        return sendJson(req, res, 404, { ok: false, error: '未找到对应产物: ' + projectCode })
-      }
-      const updated = {
-        ...currentData,
-        rows,
-        updatedAt: new Date().toISOString(),
-      }
-      const { filename, htmlFilename, url, deliverable: saved } = writeDeliverableFile(updated)
-      return sendJson(req, res, 200, {
-        ok: true,
-        projectCode,
-        filename,
-        htmlFilename,
-        url: url || `/deliverable/${htmlFilename}`,
-        deliverable: saved,
-      })
-    } catch (error) {
-      return sendJson(req, res, 500, { ok: false, error: error?.message || String(error) })
-    }
-  }
-
-  // POST /api/deliverable/update-layout — 保存微调后的坐标与自由拖拽布局
-  if (req.method === 'POST' && path === '/update-layout') {
-    try {
-      const body = await readJsonBody(req)
-      let projectCode = body.projectCode
-      let currentData = null
-      if (projectCode) {
-        currentData = readDeliverableByCode(projectCode)
-      }
-      if (!currentData) {
-        const cur = readCurrentDeliverable()
-        currentData = cur?.deliverable
-        projectCode = cur?.projectCode || projectCode || genProjectCode()
-      }
-      if (!currentData) {
-        return sendJson(req, res, 404, { ok: false, error: '未找到当前产物，无法更新布局' })
-      }
-
-      const updated = {
-        ...currentData,
-        updatedAt: new Date().toISOString(),
-      }
-      if (body.topicLayout) {
-        updated.topicLayout = { ...(updated.topicLayout || {}), ...body.topicLayout }
-      }
-      if (body.boardPlan) {
-        updated.boardPlan = { ...(updated.boardPlan || {}), ...body.boardPlan }
-      }
-      if (Array.isArray(body.rows)) {
-        updated.rows = body.rows
-      }
-      if (body.blocks) {
-        if (!updated.topicLayout) updated.topicLayout = {}
-        updated.topicLayout.blocks = body.blocks
-      }
-
-      const { filename, htmlFilename, url, deliverable: saved } = writeDeliverableFile(updated)
-      return sendJson(req, res, 200, {
-        ok: true,
-        projectCode,
-        filename,
-        htmlFilename,
-        url: url || `/deliverable/${htmlFilename}`,
-        deliverable: saved,
-      })
-    } catch (error) {
-      return sendJson(req, res, 500, { ok: false, error: error?.message || String(error) })
-    }
-  }
-
-
+  // POST /api/deliverable/update-font — 更新交付档的板书字体域（画布预览页切换字体时调用）。
   //   body: { projectCode?, canvasParams(客户端 buildCanvasParams(choice) 字体域重建结果),
   //           uiSettings(至少含 handwritingFontChoice / handwritingFont) }
-  //   口径镜像 update-sync：按 projectCode 找档 → 兜底当前档 → 浅合并 canvasParams / uiSettings → 落盘新文件。
+  //   口径：按 projectCode 找档 → 兜底当前档 → 浅合并 canvasParams / uiSettings → 落盘新文件。
   //   字体域重建在客户端做（buildCanvasParams 真源在 src/services/stepHandoff.js），服务端只合并落盘。
   if (req.method === 'POST' && path === '/update-font') {
     try {

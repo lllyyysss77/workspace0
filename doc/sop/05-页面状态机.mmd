@@ -1,18 +1,36 @@
+%% 页面状态机 · 2026-12-05 对齐实际代码（节点名 = 真实 state 取值，括注所属变量）
+%% Step1 侧真源：Step1Entry.tsx（useSyncedRef 镜像 state）
+%%   recognizeStatus: 'idle' | 'loading' | 'done' | 'error'
+%%   layoutStatus:   'idle' | 'ready' | 'regenerating'（落位并行态）
+%%   knowledgeStatus: 'idle' | 'loading' | 'success' | 'error'
+%%   step1Confirmed: boolean，true = 终态锁定（disable 全部输入，出现「撤销确认」）
+%%   confirming: boolean，确认按钮 loading（POST handoff 进行中）
+%% AgentB 侧真源：AgentBDirect.tsx
+%%   state: 'idle' | 'generating' | 'ready' | 'error'（errorText 红条）
+%%   checkState: 'idle' | 'checking' | 'ready' | 'error'（CheckResultModal 由 pendingCheckRows 驱动）
+%%   batchAudioState: { running, done, total }（一键语音进度，不阻塞编辑）
 stateDiagram-v2
-    [*] --> Step1Idle
-    Step1Idle --> Step1Recognizing: 点识别
-    Step1Recognizing --> Step1Done: 成功
-    Step1Recognizing --> Step1Error: 失败
-    Step1Error --> Step1Idle: 重试/改输入
-    Step1Done --> Step1Done: 调整画布/知识/截图
-    Step1Done --> AgentBIdle: POST handoff + GET handoff 成功
-    AgentBIdle --> AgentBGenerating: 点生成
-    AgentBGenerating --> AgentBReady: 成功
-    AgentBGenerating --> AgentBError: 失败
-    AgentBError --> AgentBIdle: 重试
-    AgentBReady --> AgentBReady: 编辑/排序/动作
-    AgentBReady --> AgentBReady: TTS（并发3）
-    AgentBReady --> AgentBReady: Check/应用/ASR 兜底
-    AgentBReady --> AgentBReady: refine/apply
-    AgentBReady --> AgentBReady: 生成交付单页/ZIP
-    AgentBReady --> Step1Idle: 返回第1步（组件重挂载）
+    [*] --> S1_idle
+    S1_idle --> S1_loading: 点「识别并贴上画布」
+    S1_loading --> S1_done: 成功（或本地兜底接管）
+    S1_loading --> S1_error: 失败且无题文
+    S1_error --> S1_idle: 重试/改输入
+    S1_done --> S1_done: 拖拽落位/抽知识便签/截图（不回退）
+    S1_done --> S1_confirmed: 确认按钮 confirming → POST handoff 成功
+    S1_confirmed --> AgentB: GET /api/handoff 成功（page.tsx enterAgentB）
+    S1_confirmed --> S1_done: 撤销确认（step1Confirmed=false 解锁）
+
+    state AgentB {
+        [*] --> B_idle
+        B_idle --> B_generating: 点「生成」（Shift 绕过 bCache）
+        B_generating --> B_ready: 成功 → setRows + bCacheSet
+        B_generating --> B_error: 失败 → 红条 errorText
+        B_error --> B_idle: 重试
+        B_ready --> B_ready: 编辑/排序/动作（updateRow 族，时间轴重算）
+        B_ready --> B_ready: 一键语音 worker×3（batchAudioState 进度）
+        B_ready --> B_ready: Check→Modal→apply（失败降级本地 ASR）
+        B_ready --> B_ready: refine→RefineCompare→apply
+        B_ready --> B_ready: 生成交付单页/更新/ZIP 导出
+    }
+
+    AgentB --> S1_idle: 返回第1步（组件重挂载，state 全重置）

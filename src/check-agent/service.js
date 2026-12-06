@@ -40,7 +40,7 @@ function buildLocalFallback(local) {
 }
 
 // 调用 Check Agent，返回建议结果（不自动应用，带本地 ASR 防超时兜底）
-export async function checkAgentRows({ rows, mode } = {}) {
+export async function checkAgentRows({ rows } = {}) {
   const userSnap = getCheckAgentApiSnapshot()
   const isApiConfigured = Boolean(
     userSnap.apiKey &&
@@ -49,8 +49,8 @@ export async function checkAgentRows({ rows, mode } = {}) {
     /^https?:\/\/.+\/chat\/completions\/?$/i.test(userSnap.endpoint)
   )
 
-  // 如果用户选择纯快速 ASR 模式，或者未配置大模型 API，直接在前端秒级完成
-  if (mode === 'asr_fast' || !isApiConfigured) {
+  // 未配置大模型 API（Key / 接口 / 模型不全）时不出网，直接在前端用本地规则秒级完成
+  if (!isApiConfigured) {
     return buildLocalFallback(polishLocally(rows))
   }
 
@@ -58,7 +58,6 @@ export async function checkAgentRows({ rows, mode } = {}) {
     endpoint: userSnap.endpoint,
     model: userSnap.model,
     apiKey: userSnap.apiKey,
-    mode: mode || 'standard',
   }
   if (Array.isArray(rows) && rows.length) {
     body.currentRows = rows
@@ -116,6 +115,3 @@ export async function applyCheckResult(rows) {
   if (!response.ok || !data.ok) throw new Error(data.error || `应用失败 ${response.status}`)
   return data
 }
-
-
-// 已整链移除（零 UI 入口的死功能），客户端函数随之失去对端

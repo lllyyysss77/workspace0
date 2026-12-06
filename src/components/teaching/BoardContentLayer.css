@@ -19,7 +19,7 @@
 .topic-text {
   /* ★ 字体宪法 v2.2（2026-10-16）：行高 = 自然 + 2px 分数余量（分数上下结构越出行盒需呼吸空间）；
      度量值由 getBlockStyle 内联 lineHeight 注入（naturalLineHeight.js，与画布同源度量），
-     度量不可用回落这里的 normal 兑底；字体族/颜色由 getBlockStyle 内联真源派生
+     度量不可用回落这里的 normal 兜底；字体族/颜色由 getBlockStyle 内联真源派生
      （stepHandoff.QUESTION_FONT_FAMILY / BOARD_TEXT_COLOR） */
   z-index: 4; line-height: normal; white-space: pre-wrap; word-break: break-word;
   font-weight: 500;

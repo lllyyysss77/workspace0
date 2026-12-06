@@ -27,8 +27,7 @@ const FORBIDDEN_LITERAL = [
   { re: /[\t\u0008\u000B\u000C]/, from: 'field-char-escape-filter §二②', msg: '控制字符 \\t \\b \\v \\f 绝不字面落板' },
   // ★ 2026-12-05 四次裁定：圈号排序字形程序不支持，板书/口播一律改「第一，第二」或「1) 2) 3)」
   { re: /[①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳]/, from: '板书字形', msg: '圈号排序字形程序不支持，改成「第一，第二，第三」或「1) 2) 3)」' },
-
-  //   实测 `7 _ 15` / `1836 _______ 4` 穿透归一化直达板书（归一化层 ⑦ 已治；本条为原始形态
+  // 下划线串原始形态审计哨兵：实测 `7 _ 15` / `1836 _______ 4` 曾穿透归一化直达板书（归一化层 ⑦ 已治；本条为原始形态
   //   审计哨兵，审计点前移后立即活咬，冒烟测试锁规则本身）
   { re: /_+/, from: 'board-speech-rules §2.2 + v4 横杆定档', msg: '横杆一律 - / —— 真字符凑，下划线 _ 严禁落板' },
   // ★ v9.1 finescan：数字夹击双减号凑杆（v4' 深夜定档废案「不是--」）；
@@ -152,7 +151,7 @@ export function checkSkillViolations(row, rowIdx = 0) {
     }
 
     // ★ Task 43 动作 1.0：triggerKeyword entry 级逐字校验（口播触发词必须逐字存在于本行 speech）
-    // 程序兑底与 Check Agent prompt §8 同口径：miss → 违规报告（编译层自行退串行，不丢动作）
+    // 程序兜底与 Check Agent prompt §8 同口径：miss → 违规报告（编译层自行退串行，不丢动作）
     const kw = spec?.triggerKeyword
     if (typeof kw === 'string' && kw.trim()) {
       const speech = String(row?.speech || '')

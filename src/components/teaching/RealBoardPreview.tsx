@@ -28,7 +28,6 @@ import { createBoardToolRuntime } from '@/board-tools/boardToolCatalog.js'
 // （原 SFC 此 import 位于脚本中部，TSX 统一提升至顶部，注释随行保留）
 import { normalizeBoard } from '@/agent-b-v2/contract.js'
 // ponytail: 板书文字渲染前过 superFilter 12 步清洗 + DOM 堆叠渲染真源
-
 //   ²³→1/3 字号右上角上标；堆叠行按 2 行高度排（防换行重影）。
 import { normalizeBoardLine, renderBoardSegmentHtml, hasStackGlyph } from '@/utils/superFilter.js'
 import './RealBoardPreview.css'
@@ -99,7 +98,7 @@ export default function RealBoardPreview({
     return px > 0 ? px : BOARD_FONT_SIZE
   })()
   // ★ v2.1 板书字体切换：fontStack 从 canvasParams.fontSource.handwriting 派生（上游按用户选择
-  //   用真源构造器 handwritingFontSourceFor 填入）；旧档/未传则兑底默认栈。单一控制点不变。
+  //   用真源构造器 handwritingFontSourceFor 填入）；旧档/未传则兜底默认栈。单一控制点不变。
   const handwritingFontStack = (() => {
     const stack = canvasParams?.fontSource?.handwriting?.fontStack
     return (typeof stack === 'string' && stack.includes('"')) ? stack : HANDWRITING_FONT_STACK
@@ -111,10 +110,9 @@ export default function RealBoardPreview({
   const BOARD_LH_NORMAL_CSS = String(BOARD_LH_RATIO_NORMAL)
   const BOARD_LH_STACKED_CSS = String(BOARD_LH_RATIO_STACKED)
 
-
-
-
-  //   - 内容溢出时降到 35px（只有 40 / 35 两档，与 row-player TUNING.FONT_MAX/FONT_MIN 同口径，不再 1px 步进）
+  // 板书字号两档自适应（不再逐像素缩放）：
+  //   - 默认 boardFontSize（40px）；内容溢出时降到 35px（只有 40 / 35 两档，与 row-player TUNING.FONT_MAX/FONT_MIN 同口径，
+  //     不再 1px 步进）
   //   - 35px 还溢出 → 标记 overflowed，显示 warn 角标提示用户拖大区框
   //   - 三个区独立计算各自的有效字号
   const MIN_FONT_SIZE = 35
@@ -225,15 +223,13 @@ export default function RealBoardPreview({
     })
   }
 
-
-  //   完整排期在 row-player.html compile（真源 timing.js 同构镜像）。预览只保结构一致性。
+  // 动作项归一只做结构解包、不排时长；完整排期在 row-player.html compile（真源 timing.js 同构镜像）。预览只保结构一致性。
   function normalizeActionSpecItem(item: any) {
     // B 输出格式：{ action: { tool, order, ... } } 或 { capabilityGap: {...} }
     // 代码期望格式：{ tool, order, ... }
     if (item?.capabilityGap) return null
     if (item?.action && typeof item.action === 'object') {
-
-      //   runtime 不消费也无害，保留可保结构不丢失（导出/Check/编辑器链路同款字段）
+      // entry 级字段 triggerKeyword / stage 并入解包结果（runtime 不消费也无害，保留可保结构不丢失——导出/Check/编辑器链路同款字段）
       return {
         ...item.action,
         ...(item.triggerKeyword != null ? { triggerKeyword: item.triggerKeyword } : {}),

@@ -36,8 +36,7 @@ import {
   SettingOutlined,
   FullscreenOutlined,
 } from '@ant-design/icons'
-import { recognizeProblem, fileToDataUrl, compressImageToDataUrl } from '@/services/recognitionClient'
-import { renderProblemHtml } from '@/utils/mathText'
+import { recognizeProblem, compressImageToDataUrl } from '@/services/recognitionClient'
 
 import { normalizeCanvasText } from '@/utils/canvasText.js'
 import { buildStep1Handoff, hasUsableAgentAKnowledge, QUESTION_FONT_SIZE } from '@/services/stepHandoff'
@@ -261,10 +260,6 @@ export default function Step1Entry({ onEnterBoardDraft }: Step1EntryProps) {
   useEffect(() => { setApiConfigHydrated(true) }, [])
   const apiSummaryView = apiConfigHydrated ? userApiConfig : HYDRATION_SAFE_API_VIEW
 
-  // computed agentReady：本地过交互可不配 endpoint；要真识别再要求 apiKey+endpoint+model 齐备
-  const agentReady = Boolean(agentConfig.capability) && isUserApiReady()
-
-
   // ★ 水合安全：读 apiSummaryView 而非直读 userApiConfig（首帧空态与服务端一致，挂载后切真值）
   const agentSummary = (() => {
     if (isUsingPresetApiConfig(apiSummaryView)) return `${agentConfig.capability} · 系统预设 · ${apiSummaryView.model || DEFAULT_USER_API_CONFIG.model}`
@@ -273,9 +268,6 @@ export default function Step1Entry({ onEnterBoardDraft }: Step1EntryProps) {
     const key = apiSummaryView.apiKey ? '· Key 已填' : '· Key 未填'
     return `${agentConfig.capability} · ${model} · ${ep} ${key}`
   })()
-
-  // computed problemTextHtml（与原版一致：定义于脚本、模板未引用，1:1 保留）
-  const problemTextHtml = renderProblemHtml(problemText)
 
   // 题目层落位（相对 1726×980 百分比，来自已验证 demo 落点）
   // 布局规则：图片题目区 = 左半(w≤44%) + 上半(y从标签下13.2%到50%) = maxH≈36%
@@ -330,7 +322,7 @@ export default function Step1Entry({ onEnterBoardDraft }: Step1EntryProps) {
           ...(customTopicLayoutRef.current.topicLabel || {}),
         },
 
-        //   不一致 = 上一题的排版残留，不得压过新识别回填的题目（画布显示旧题=回填"完全不一样"的真凶之一）
+        // 自定义题目排版只在题文与保存时一致才沿用；不一致 = 上一题的排版残留，不得压过新识别回填的题目（画布显示旧题=回填"完全不一样"的真凶之一）
         blocks: savedBlocksMatchCurrentText(customTopicLayoutRef.current.blocks, problemTextRef.current) || auto.blocks,
       }
     }
@@ -670,9 +662,6 @@ export default function Step1Entry({ onEnterBoardDraft }: Step1EntryProps) {
     })
   }
 
-
-  //   readCachedGridPreview（旧版网格预览图 Cache API 缓存链，GRID_PREVIEW_CACHE_KEY/NAME
-  //   全仓零活引用，自包含死块）
 
   async function planBoardLabels() {
     if (!hasBoardContent()) {

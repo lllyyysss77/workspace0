@@ -20,21 +20,6 @@ export function getAgentBoardToolCatalog() {
   }
 }
 
-export function getAgentBDirectorView() {
-  const catalog = getAgentBoardToolCatalog()
-  return {
-    version: catalog.version,
-    rule: catalog.rule,
-    tools: catalog.tools.map(({ id, purpose, actionSchema, actions, example }) => ({
-      id,
-      purpose,
-      actionSchema,
-      ...(actions ? { actions } : {}),
-      ...(example ? { example } : {}),
-    })),
-  }
-}
-
 export function validateBoardToolAction(action) {
   if (action?.tool === ROUGH_NOTATION_TOOL_ID) return validateRoughNotationAction(action)
   return { ok: false, error: `Unsupported board tool: ${action?.tool || 'empty'} (allowed: rough-notation)` }

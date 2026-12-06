@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # 构建 ZCode Sites 发布 stage（只含运行所需，剔除整仓拷贝的杂物）
 set -euo pipefail
-ROOT="/home/z/my-project"
+# 脚本位于 <项目根>/scripts/，ROOT 由脚本位置推导（不再硬编码绝对路径）
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SRC="$ROOT/.next/standalone"
 STAGE="$ROOT/.zcode-site/stage"
 

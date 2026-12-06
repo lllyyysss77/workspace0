@@ -35,10 +35,7 @@ function handoffFilename(projectCode) {
   return `handoff-${projectCode}.json`
 }
 
-// ★ KI-034（2026-10-30）：导出基准目录，供 /handoff 路由层做前缀二次防线（单一真源，防 cwd 口径漂移）
-export const HANDOFF_BASE_DIR = HANDOFF_DIR
-
-export function fullPath(filename) {
+function fullPath(filename) {
   return resolve(HANDOFF_DIR, filename)
 }
 
@@ -156,15 +153,6 @@ export async function handleHandoffStoreRequest(req, res) {
       filename: current?.filename || null,
       createdAt: current?.createdAt || null,
       handoff: current?.handoff || null,
-    })
-  }
-
-  // GET /api/handoff/list — 列出所有历史文件
-  if (req.method === 'GET' && path === '/list') {
-    return sendJson(req, res, 200, {
-      ok: true,
-      files: listHandoffFiles(),
-      current: readCurrentHandoff()?.filename || null,
     })
   }
 

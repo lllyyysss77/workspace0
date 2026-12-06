@@ -123,11 +123,6 @@ export default function BoardContentLayer({
     return () => cancelAnimationFrame(raf)
   }, [])
 
-  const realCanvasHeight = (() => {
-    const h = Number(canvasParams?.canvasSize?.height)
-    return h > 0 ? h : CANVAS_SIZE.height
-  })()
-
   const layerRef = useRef<HTMLDivElement | null>(null)
   const topicContentRef = useRef<HTMLElement | null>(null)
   const grid = useMemo(() => buildGridLines(), [])
@@ -138,8 +133,7 @@ export default function BoardContentLayer({
   const localBlockTexts = useReactiveMap<string, string>()
   const localBlockWidths = useReactiveMap<string, number>()
   const blockRealSizes = useReactiveMap<string, Record<string, number>>()
-
-  //   key = zoneKey（'analysis' / 'solution' / 'summary'），value = { w, h } 百分比
+  // 区框 resize 后的本地尺寸（优先于 plan 真源）：key = zoneKey（'analysis' / 'solution' / 'summary'），value = { w, h } 百分比
   const localZoneSizes = useReactiveMap<string, { w: number; h: number }>()
   const activeDragRef = useRef<any>(null)
   const [activeDrag, setActiveDrag] = useState<any>(null)

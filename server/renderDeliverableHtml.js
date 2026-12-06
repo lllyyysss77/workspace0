@@ -17,9 +17,8 @@ const candidateTemplatePaths = [
   resolve(__dirname, '../public/deliverable/row-player.html')
 ]
 
-// ★ 2026-10-26 模板新鲜度真源：companion 是（模板,JSON）的派生缓存，模板换代后旧 companion
-
-//   模板解析在此唯一，供 renderDeliverableHtml 渲染与 companion 过期判定（mtime 对比）同源取用。
+// ★ 2026-10-26 模板新鲜度真源：companion 是（模板,JSON）的派生缓存，模板换代后旧 companion 即过期，按 mtime 对比判定。
+// 模板路径解析在此唯一，供 renderDeliverableHtml 渲染与 companion 过期判定（mtime 对比）同源取用。
 export function currentTemplatePath() {
   return candidateTemplatePaths.find(p => existsSync(p)) || null
 }

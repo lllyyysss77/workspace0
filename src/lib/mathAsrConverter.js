@@ -92,8 +92,7 @@ export function convertPowers(text) {
   if (!text) return ''
   let res = text
 
-
-  //   旧式只认 ASCII，中文基座带 ² 会原样进 TTS）
+  // 平方读法：底数（含中文与右括号）后跟 ² → 「的平方」；只认 ASCII 底数的话，中文基座带 ² 会原样进 TTS
   res = res.replace(/([a-zA-Z0-9\u4E00-\u9FFF）\)]+)²/g, '$1的平方')
   res = res.replace(/([a-zA-Z0-9\u4E00-\u9FFF）\)]+)³/g, '$1的立方')
 
@@ -242,8 +241,7 @@ export function convertArithmeticAndVariables(text) {
   res = res.replace(/\bx\s*(加|减|乘以|除以)/gi, 'X$1')
   res = res.replace(/(加|减|乘以|除以)\s*x\b/gi, '$1X')
 
-
-  //    TTS 咽喉兜底全覆盖（fishAudioHandler / asrPolish 同走本函数），凑法记号绝不进耳机）
+  // 除号统一读「除以」（\div、÷、.-. 三种写法）；fishAudioHandler / asrPolish 同走本函数做 TTS 咽喉兜底，凑法记号绝不进耳机
   res = res.replace(/\\div|÷|\.\-\./g, '除以')
   res = res.replace(/(\d+)\s*除以\s*(\d+)/g, '$1除以$2')
 

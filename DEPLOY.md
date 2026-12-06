@@ -2,22 +2,22 @@
 
 > 面向接手人 / 运维 / 交付负责人。本文 = 两种交付物的标准 + 部署全流程 + 验收口径。
 > 原则：**没有验证过的代码不要说"好了"**——一切以本文验收口径为准。
-> 基准：`qinghuabu-teaching-workbench 1.0.0` · Next.js 16.1.3（App Router + Turbopack）· 2026-10-26
-> **2026-12-04 校准**：`scripts/build-release.sh` 已不在仓内，本文「bash scripts/build-release.sh」相关步骤作废；标准交付包请走工作台 Agent B「下载标准交付包 (ZIP)」或 `GET /api/deliverable/export?projectCode=...`。`bunx tsc --noEmit` 仅有 `examples/websocket/*` 3 条缺依赖报错，应用代码 0 条。
+> 基准：`qinghuabu-teaching-workbench 1.0.0` · Next.js 16.1.1（App Router + Turbopack）· 2026-12-05 复验
+> **2026-12-05 校准**：`scripts/build-release.sh` 已不在仓内，程序交付包改走「四、启动」的生产链（`bun run build` → `build-zcode-stage.sh` → `build_delivery_package.py`）；标准成品包请走工作台 Agent B「下载标准交付包 (ZIP)」或 `GET /api/deliverable/export?projectCode=...`。`bunx tsc --noEmit` 全仓 0 错（examples 目录已删）。
 
 ---
 
 ## 零、解压即用（3 步上手）
 
-> 拿到 `qinghuabu-teaching-workbench-*.tar.gz` 后，最快跑起来的路径：
+> 拿到 `qinghuabu-teaching-workbench-v1.0.0-delivery.zip` 后，最快跑起来的路径：
 
 ```bash
-# 1. 解压
-tar xzf qinghuabu-teaching-workbench-*.tar.gz
-cd qinghuabu-teaching-workbench-*/standalone
+# 1. 解压（zip 内含顶层目录 qinghuabu-teaching-workbench/）
+unzip qinghuabu-teaching-workbench-v1.0.0-delivery.zip
+cd qinghuabu-teaching-workbench
 
-# 2. 启动（端口默认 3000，可改 PORT=xxxx）
-node server.js          # 或: bun server.js
+# 2. 启动（端口默认 3000，可改 PORT=xxxx；自动处理只读卷回退）
+bash start.sh
 
 # 3. 浏览器打开
 #    http://localhost:3000        工作台首页
@@ -32,13 +32,13 @@ node server.js          # 或: bun server.js
 
 ## 一、两种交付物（先分清）
 
-| | 成品交付包（ZIP） | 程序交付包（tar.gz） |
+| | 成品交付包（ZIP） | 程序交付包（ZIP） |
 |---|---|---|
 | **给谁** | 最终客户（老师/机构） | 部署运维（自建服务器） |
-| **内容** | 单题微课：播放页+音频+题目图+验收清单 | 完整程序：standalone 运行时+部署说明 |
-| **怎么产** | 工作台 Agent B 弹窗「下载标准交付包 (ZIP)」<br>或 `GET /api/deliverable/export?projectCode=xxx` | `bash scripts/build-release.sh` |
-| **验收** | 包内 `manifest.json` 的 files[].md5 | `md5sum -c manifest.md5` |
-| **使用** | 解压 → 双击 `board/*.html` 即播（离线可用） | 解压 → `node standalone/server.js` |
+| **内容** | 单题微课：播放页+音频+题目图+验收清单 | 完整程序：standalone 运行时+start.sh+部署说明 |
+| **怎么产** | 工作台 Agent B 弹窗「下载标准交付包 (ZIP)」<br>或 `GET /api/deliverable/export?projectCode=xxx` | `bun run build` → `bash scripts/build-zcode-stage.sh`<br>→ `python3 scripts/build_delivery_package.py` |
+| **验收** | 包内 `manifest.json` 的 files[].md5 | 起服后回归 §七 1-3（健康检查/黄金路径） |
+| **使用** | 解压 → 双击 `board/*.html` 即播（离线可用） | 解压 → `bash start.sh` |
 
 ### 成品交付包结构（格式 v1）
 
@@ -67,7 +67,7 @@ deliverable-{项目编码}/
 
 ## 三、环境变量清单（.env / .env.local）
 
-> 优先级：`.env.local` > `.env`；**本仓 .env 已随库（私有仓库口径，严禁转公开）**——公开前必须完成密钥轮换 + git 历史清洗（见 KNOWN_ISSUES KI-038 / KI-043）。
+> 优先级：`.env.local` > `.env`；**本仓 .env 已随库（私有仓库口径，严禁转公开）**——公开前必须完成密钥轮换 + git 历史清洗（内置明文 key 的全部位置见 `doc/问题清单.md`）。
 
 | 变量 | 用途 | 缺省行为 |
 |---|---|---|
@@ -92,12 +92,14 @@ bun run dev          # http://localhost:3000，dev.log 实时日志
 
 **生产模式**（standalone，推荐交付形态）：
 ```bash
-bash scripts/build-release.sh          # 产 .release/*.tar.gz（内含 standalone+DEPLOY.md+VERSION+manifest.md5）
-# 部署机上：
-tar xzf qinghuabu-teaching-workbench-1.0.0-*.tar.gz
-cd qinghuabu-teaching-workbench-*/standalone
-cp ../DEPLOY.md . 2>/dev/null; export PORT=3000   # 或用反代
-node server.js        # 或: bun server.js
+bun run build                            # 产 .next/standalone（postbuild 自动拷入 static + public）
+node .next/standalone/server.js         # 单机直接起服；或走下面的交付包链：
+bash scripts/build-zcode-stage.sh       # 产 .zcode-site/stage（standalone + public/var/doc + start.sh）
+python3 scripts/build_delivery_package.py   # 产 download/*-delivery.zip（内含 start.sh）
+# 部署机上（交付包形态）：
+unzip qinghuabu-teaching-workbench-v1.0.0-delivery.zip && cd qinghuabu-teaching-workbench
+export PORT=3000                         # 或用反代
+bash start.sh                            # 内部 exec node server.js（自动处理只读卷回退）
 ```
 
 ## 五、反向代理（对外只暴露一个端口）
@@ -119,12 +121,12 @@ location / { proxy_pass http://127.0.0.1:3000; proxy_set_header Host $host; prox
 | 目录 | 职责 | 运行时写入 |
 |---|---|---|
 | `src/` | 前端组件 + 服务层（agent-b-v2 技能包/check-agent/共享 lib） | 否 |
-| `server/` | 12 条 API 路由的业务 handler（Node 风格，经 compat 层接入，共 20 个 js） | 否 |
+| `server/` | /api 路由的业务 handler（Node 风格，经 compat 层接入，共 16 个 js；路由 12 条 /api + /deliverable 档服务 1 条） | 否 |
 | `public/row-player.html` | 板书播放器单文件（自包含，不走构建；三胞胎机制守护） | 否 |
 | `public/audio-cache/` | TTS 合成缓存（md5 命名，跨项目复用） | 是 |
 | `public/pic/` | 题目截图 | 是 |
 | `var/handoff/` `var/deliverable/` | 交接档与交付物实体（current.json 指针 + 时间戳档） | 是 |
-| `doc/` `skills/` | 文档与平台技能库（不参与构建） | 否 |
+| `doc/` | 文档 + 运行期领域知识库 knowledge-a.compact.json（识别链路读取） | 否（只读） |
 
 > `server/productionServer.js`（Vue 时代遗留死文件）已随 2026-12-01 纯净包清理删除，Next 部署不使用。
 
@@ -134,7 +136,7 @@ location / { proxy_pass http://127.0.0.1:3000; proxy_set_header Host $host; prox
 2. **TTS 配置**：`curl -s :3000/api/tts/info` → `keyCount` 与部署密钥数一致
 3. **黄金路径**（浏览器）：输入题目 → 识别落位 → 生成执行表 → 一键语音 → 生成交付单页 → 下载标准交付包
 4. **成品包验收**：解压 → 核对 manifest.json md5 → 双击 `board/*.html` 离线播放（音频在）
-5. **程序包验收**：`md5sum -c manifest.md5` → `node standalone/server.js` → 回归 1-3
+5. **程序包验收**：解压 delivery.zip → `bash start.sh` 起服 → 回归 1-3
 
 ## 八、运维 FAQ
 
@@ -145,4 +147,4 @@ location / { proxy_pass http://127.0.0.1:3000; proxy_set_header Host $host; prox
 - **沙箱网关**：本仓开发环境经 Caddy 网关（XTransformPort 查询参数机制），生产部署无此层。
 
 ---
-*本文件随交付链路变更同步更新；变更记录见 ENGINEERING_LOG.md，决策依据见 DECISIONS.md。*
+*本文件随交付链路变更同步更新；变更记录见 `doc/变更树.md`，施工进展见 `doc/sop/07-施工进展图.mmd`，问题清单见 `doc/问题清单.md`。*

@@ -6,7 +6,7 @@
  *
  * 边界（勿越界）：
  * - 只承载「纯展示、无业务状态」的组件；Table / Button / Card / Tabs / Descriptions / Steps / Listy
- *   / Form / Upload / Drawer 等深耦合组件仍走 antd（PROTECTED_ZONES §0：先懂运行逻辑再动手）。
+ *   / Form / Upload / Drawer 等深耦合组件仍走 antd（先懂 antd 运行逻辑再动手，勿在过渡层重造）。
  * - 不实现 antd 全部 props，只实现本项目实际用到的那些；新增 prop 前先 grep 用法。
  * - 本文件是过渡层：antd Table 退场时应整体删除，不允许被业务代码反向依赖。
  */

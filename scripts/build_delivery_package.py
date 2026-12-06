@@ -10,7 +10,7 @@ import shutil
 import zipfile
 from pathlib import Path
 
-ROOT = Path('/home/z/my-project')
+ROOT = Path(__file__).resolve().parent.parent  # 脚本位于 <项目根>/scripts/
 STAGE = ROOT / '.zcode-site/stage'
 PKG_NAME = 'qinghuabu-teaching-workbench'
 PKG = ROOT / 'delivery-build' / PKG_NAME

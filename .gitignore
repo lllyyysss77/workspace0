@@ -63,9 +63,6 @@ server.log
 # Skills directory
 /skills/
 
-# 程序交付包产物（scripts/build-release.sh 输出）
-/.release/
-
 .projectmem/events.jsonl
 .projectmem/watch.pid
 .projectmem/watch.log

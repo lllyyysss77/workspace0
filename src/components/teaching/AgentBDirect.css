@@ -1481,22 +1481,6 @@
   border-radius: 0;
 }
 
-/* ponytail: 步骤徽章 (1/2/3/4 引导用户先按什么再干什么) */
-.step-badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 18px;
-  height: 18px;
-  background: #fff;
-  color: #1d4ed8;
-  border-radius: 50%;
-  font-size: 11px;
-  font-weight: 700;
-  margin-right: 4px;
-  border: 1.5px solid #1d4ed8;
-}
-
 /* ponytail: 风格切换下拉 (替代旧"提示词"按钮) */
 .skill-style-select {
   width: 148px;
@@ -1904,9 +1888,6 @@
 
 .refine-applied-fields {
   border-left: 3px solid #52c41a;
-}
-
-@media (max-width: 900px) {
 }
 
 @media (width < 640px) {

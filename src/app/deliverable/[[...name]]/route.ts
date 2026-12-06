@@ -12,7 +12,7 @@ export const dynamic = 'force-dynamic'
  *   *.md   → 命中返回 text/markdown
  * 存储目录：var/deliverable（私有目录，由本路由独占响应，保证与原中间件语义一致）
  *
- * ★ KI-034 路径穿越修复（2026-10-30）：
+ * ★ 路径穿越修复（2026-10-30）：
  *   原实现各段 decodeURIComponent 后 join('/') 直接 fullPath()，无 .. 校验
  *   （讽刺：同文件 fonts/ 分支反而有完整段校验）——实测
  *   GET /deliverable/..%2F..%2Fpackage.json 可拖全仓 json/html/md。
@@ -49,9 +49,8 @@ export async function GET(
   )
   const filename = rawName || 'current.html'
   const filePath = fullPath(filename)
-  // 防穿越第二道：解析结果必须仍位于 var/deliverable 之内
-
-  //   必然恒假 → 所有正常交付文件在 Windows 一律 404（本地 dev 实测）。统一折算正斜杠再比较。
+  // 防穿越第二道：解析结果必须仍位于 var/deliverable 之内。比较前两侧统一折算成正斜杠——
+  //   不折算则前缀比较必然恒假 → 所有正常交付文件在 Windows 一律 404（本地 dev 实测）。
   const fsPath = filePath.replace(/\\/g, '/')
   const basePath = DELIVERABLE_BASE_DIR.replace(/\\/g, '/').replace(/\/+$/, '')
   if (!fsPath.startsWith(basePath + '/')) {

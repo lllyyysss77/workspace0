@@ -5,7 +5,7 @@
 """
 import os, sys, re
 
-ROOT = "/home/z/my-project"
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # 脚本位于 <项目根>/scripts/
 SCAN_DIRS = ["src", "server", "scripts", "public"]
 SCAN_FILES = [
     "next.config.ts", "tailwind.config.ts", "postcss.config.mjs",

@@ -1,8 +1,8 @@
 flowchart TB
     subgraph PAGES["页面层 · 用户可见"]
-        HOME["/ · 主工作台<br/>page.tsx 二态壳<br/>Step1Entry 1672 行 / AgentBDirect 2966 行"]
-        PREVIEW["/board-preview · 画布预览<br/>BoardPreviewApp 1484 行<br/>BoardContentLayer 1447 行 / RealBoardPreview 507 行"]
-        PLAYER["/deliverable/name · 交付播放页<br/>public/row-player.html 2908 行<br/>单文件离线播放器"]
+        HOME["/ · 主工作台<br/>page.tsx 二态壳<br/>Step1Entry 1582 行 / AgentBDirect 2946 行"]
+        PREVIEW["/board-preview · 画布预览<br/>BoardPreviewApp 1436 行<br/>BoardContentLayer 1441 行 / RealBoardPreview 503 行"]
+        PLAYER["/deliverable/name · 交付播放页<br/>public/row-player.html 2996 行<br/>单文件离线播放器"]
     end
 
     subgraph COMPONENTS["组件层 · src/components/teaching"]
@@ -24,16 +24,16 @@ flowchart TB
         BOARD["board-tools/<br/>handActionScheduler·roughNotationTool<br/>textTargetRegistry·boardToolCatalog"]
     end
 
-    subgraph API["API 层 · src/app/api（12 route 文件 / 17 路由）"]
+    subgraph API["API 层 · src/app/api（12 个 /api route 文件；另有 /deliverable 1 条档服务路由）"]
         A1["/api/recognition/problem<br/>Agent A 题目识别"]
         A2["/api/agent-b-v2/generate<br/>五字段生成"]
         A3["/api/check-agent/check · apply<br/>审校两步"]
-        A4["/api/tts/*<br/>synthesize/save-local/batch/info"]
-        A5["/api/deliverable/*<br/>保存/list/export/update-*"]
+        A4["/api/tts/*<br/>synthesize/save-local/info"]
+        A5["/api/deliverable/*<br/>保存/export/update-font"]
         A6["/api/handoff · /api/screenshot<br/>/api/knowledge · /api/cleanup<br/>/api/health · /api/asset"]
     end
 
-    subgraph SERVER["服务实现层 · server/*.js（17 个）"]
+    subgraph SERVER["服务实现层 · server/*.js（16 个）"]
         COMPAT["compat.ts<br/>Web Request → Node req/res<br/>urlPath 剥前缀"]
         H1["recognitionHandler<br/>LRU 缓存/知识库注入"]
         H2["agentBV2Handler<br/>提示词/截图/重试/降级"]

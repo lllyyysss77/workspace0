@@ -39,7 +39,7 @@
      CSS 无法对 normal 做加法，运行时度量值经内联 lineHeight 注入（naturalLineHeight.js），
      度量不可用时回落这里的 normal 兜底。
      v2.1 字体族由 handwritingFontStack 计算属性派生（canvasParams.fontSource.handwriting →
-     真源构造器按用户下拉选择填入；未传兑底 stepHandoff.HANDWRITING_FONT_STACK），旧硬编码栈已拔 */
+     真源构造器按用户下拉选择填入；未传兜底 stepHandoff.HANDWRITING_FONT_STACK），旧硬编码栈已拔 */
   line-height: normal;
   font-weight: normal;
   letter-spacing: 0;

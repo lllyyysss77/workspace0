@@ -104,9 +104,6 @@
   #sub{min-height:50px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);
        padding:10px 14px;font-size:15px;line-height:1.6;margin-top:10px;box-shadow:var(--shadow)}
   /* .tl/.cap/canvas#tl/.lg 已摘：drawTimeline 死画布链（68 评审会） */
-  .note{font-size:12px;color:var(--muted);line-height:1.75;margin-top:12px;
-        border-left:3px solid var(--line);padding-left:10px}
-  .warn{color:#b45309}.ok{color:#15803d}
   @media (max-width:640px){
     body{padding:10px}
     .bar{padding:8px;gap:6px}
@@ -201,9 +198,6 @@
   .es-body{margin:0 0 16px;font-size:13.5px;line-height:1.95;color:#334155}
   .es-body code{background:#f1f5f9;border:1px solid var(--line);border-radius:5px;padding:1px 5px;font-size:12.5px}
   .es-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-  .es-btn{border:1px solid var(--brand);background:var(--brand);color:#fff;border-radius:8px;
-    padding:8px 16px;font-size:13.5px;font-weight:600;cursor:pointer}
-  .es-btn:hover{background:#1a45bd;border-color:#1a45bd}
   .es-hint{font-size:12.5px;color:#64748b}
 </style>
 
@@ -734,7 +728,7 @@ function compile(data){
   const W=(bp.canvas&&bp.canvas.w)||1726, H=(bp.canvas&&bp.canvas.h)||980;
   const GAP=Number(data.uiSettings&&data.uiSettings.rowGapMs)>0
     ? Number(data.uiSettings.rowGapMs) : 1000; // shared with timing.js and deliverable uiSettings
-  ZONE_WARNED={};   // ★ KI-051：每档重置区容器告警（换档不跨档抑制）
+  ZONE_WARNED={};   // 每档重置区容器告警（换档不跨档抑制）
   const tagAnchor=resolveTagAnchor(bp);   // 装载即定死：render(0) 起标签就在导出物给的位置上
   let acc=0;
   const stageIdx={};             // ★ 2026-12-03：每 stage 的条目序号（flowLayout 一次排完整区，行只查表取自己那段）
@@ -826,7 +820,7 @@ function compile(data){
       liBase+=(L.layout||[]).length;
       for(let ci2=0;ci2<rowChars.length;ci2++)boardCharsRegistry.push(rowChars[ci2]);
       plan.push({type:'board',startOffsetMs:sd,durationMs:bw,
-                 content:bContent,coord:coord,zone:zr,   // ★ KI-051：drawWriting 防御路径同 zone 同口径
+                 content:bContent,coord:coord,zone:zr,   // drawWriting 防御路径同 zone 同口径
                  layout:LV.layout,lines:LV.lines,seed:LV.seed,spJ:LV.spJ,
                  ...(rowChars.length?{chars:rowChars}:{})});
       cursor=sd+bw+HAND_LIFT_MS;
@@ -1051,7 +1045,7 @@ function sameBoardLine(a,b){
 const DPR=Math.max(2,Math.min(3,window.devicePixelRatio||1));
 let FONT_VER=0;                                     // 字体异步加载完成后 +1 → 缓存整体作废
 const ROW_CACHE=new Map();                          // Map 保插入序 → LRU 淘汰可直接取首个 key
-//   播放中途到位 = 已写板书「换脸+跳位」；且 canvas 不触发 @font-face 下载，语料不重预热就「生字走楷体兜底成花字」。
+// 字体门由来：字体播放中途到位 = 已写板书「换脸+跳位」；且 canvas 不触发 @font-face 下载，语料不重预热就「生字走楷体兜底成花字」。
 //   门规：预热世代计数（WARM_GEN/WARM_DONE），最新一次预热完成前播放按钮禁用；数据换装（load）必换语料重预热 → 门自动再关再开。
 let WARM_GEN=0, WARM_DONE=0;
 function fontReady(){return WARM_DONE>=WARM_GEN;}
@@ -1064,7 +1058,7 @@ function setPlayGate(){
 }
 let FONT_CHOICE='lijian';
 function applyHandFontChoice(choice){
-  const c=(choice==='qiaomu')?'qiaomu':(choice==='shaohua')?'shaohua':'lijian';  // 未知值兑底默认（旧档/手改 JSON 防污染；旧档显式 qiaomu/shaohua 照常兑现）
+  const c=(choice==='qiaomu')?'qiaomu':(choice==='shaohua')?'shaohua':'lijian';  // 未知值兜底默认（旧档/手改 JSON 防污染；旧档显式 qiaomu/shaohua 照常兑现）
   if(c===FONT_CHOICE)return;
   FONT_CHOICE=c; HAND_FONT=HAND_FONT_STACKS[c];
   FONT_VER++; ROW_CACHE.clear();                    // 字体换了：行图缓存整批作废（字体门同款手法）
@@ -1076,7 +1070,7 @@ function readLocalFontOverride(){ try{ return localStorage.getItem(FONT_SEL_LS_K
 function syncFontSelUI(){ if(fontSelEl)fontSelEl.value=FONT_CHOICE; }
 /* 档驱动 + 本地覆盖 双层兑现（6 处数据装载通道统一走这里） */
 function applyFontFromData(nd){
-  applyHandFontChoice(nd && nd.handwritingFontChoice);   // 档内选择（1:1 原语义：未带/未知兑底默认）
+  applyHandFontChoice(nd && nd.handwritingFontChoice);   // 档内选择（1:1 原语义：未带/未知兜底默认）
   const ov=readLocalFontOverride();
   if(ov)applyHandFontChoice(ov);                         // 本页预览记忆覆盖档值
   syncFontSelUI();
@@ -1100,8 +1094,7 @@ const GLYPH_BASELINE_JITTER=0;     // 归零：D 档基线不抖（2026-09-16；
 const GLYPH_SPACING_JITTER=0;      // 归零：D 档字距不抖（2026-09-16）
 const MAX_ROW_CACHE=120;            // LRU 上限（旧版 100）
 const MCTX=(function(){const c=document.createElement('canvas');return c.getContext('2d');})();  // 只用于量字宽
-
-//   真源 src/utils/board-doctrine.js（DOM 端 superFilter import 同源消费）；播放器是单文件离线
+// 板书符号排版常数 SYM：真源 src/utils/board-doctrine.js（DOM 端 superFilter import 同源消费）；播放器是单文件离线
 //   改常数只改真源+本块（同值步进），散落字面量已全部收敛至此。
 const SYM=Object.freeze({
   FRAC_SCALE:1,          // 分子/分母 = 板书字号本体（v9 夏夏定档「分子的字号是板书字体的（原来 3/5），分母也是板书字体的」——
@@ -1111,12 +1104,12 @@ const SYM=Object.freeze({
   FRAC_GAP:0.10,        // 分子/分母墨芯与杆的间隙 ×分数字号
   DIV_STEP:0.5,         // 除号 token 步进 ×板书字号（measureLine/揭示boardCharPool/rowImage 四处同源）
   DOT_SCALE:1.57,        // 凑点字号 ×板书字号（fontTools 黄金校准：栗坚真·字形墨芯 0.144em ÷ 句点 '.' 墨芯 0.092em ≈ 1.57，凑点墨芯=真·字形同尺寸，直径≈5.8px@40px）
-  DOT_STACK_Y:0.254,     // 凑点墨芯中心在基线上方 ×板书字号（★ KI-048 邻字墨芯带中线：数字带中 0.265/X 带中 0.242 折中；旧 0.349 真·字形中心/等号中心口径居高 3.5px@40px，2026-11-01 用户实锤「点太高应在中间」废止）
+  DOT_STACK_Y:0.254,     // 凑点墨芯中心在基线上方 ×板书字号（邻字墨芯带中线：数字带中 0.265/X 带中 0.242 折中；旧 0.349 真·字形中心/等号中心口径居高 3.5px@40px，2026-11-01 用户实锤「点太高应在中间」废止）
   DOT_BASE_Y:0.011,      // 句点 '.' 墨芯中心在自身基线下方 ×凑点字号（fontTools 轮廓常数——Chrome 对曲线字形 actualBoundingBox 虚增，勿用运行时量测，符号勿反写反点偏低）
   DOT_STEP:0.28,         // · token 步进 ×板书字号（点径 0.144 + 两侧余量；measureLine/boardCharPool/rowImage 三处同口径）
   DIV_GAP:0.06,         // 除号上下点墨芯与杆的间隙 ×板书字号
   DASH_CLOSE_STEP:0.775,// 「——」第二根步进 ×adv（负距闭合成一根连续长横）
-  //   ★ 2026-11-01 夏夏拍板：上标 24px（40px 板书时）
+  // ★ 2026-11-01 夏夏拍板：上标 24px（40px 板书时）
   //     DOM 端 font-size:24px / top:-14px / margin-left:4px
   //     画布端 0.6 × size（40×0.6=24），SUP_BASE_Y 对应上移 14px @40px = 0.35
   SUP_SCALE:0.6,            // 上标字号 ×板书字号（40px → 24px）
@@ -1371,7 +1364,7 @@ function rowImage(o){
       //   ① y 向：墨芯锚定法——上下点按杆墨芯实测带（actualBoundingBox）贴放 gap=0.06size
       //   ② x 向：三元素一律墨芯中心对齐 token 中心——栗坚 '.' 是正常步进字形（墨芯近笔位，
       //     实测 [-29,+124]/1000）；乔木是零步进字形且墨芯整在笔位左侧（[-80,-22]/1000），按步进
-      //     居中会左偏（v5 实测左偏 1.5px@40），v6 起统一按墨芯中心补正；缺 actualBoundingBox 时兑底按步进中心
+      //     居中会左偏（v5 实测左偏 1.5px@40），v6 起统一按墨芯中心补正；缺 actualBoundingBox 时兜底按步进中心
       g.font=gl.fs+'px '+o.font;               // gl.fs = 主行字号（「正常写减号」字面落实；旧 0.66 档废止）
       const cxm=gl.x+gl.w/2;
       const mB=g.measureText('-'), mD=g.measureText('.');
@@ -1390,7 +1383,7 @@ function rowImage(o){
       // ★ v10 · 中点乘号绘制：墨芯锚定用字体轮廓常数解算（Chrome 对曲线字形 '.' 的
       //   actualBoundingBox 虚增——勿用运行时量测，用 DOT_BASE_Y 常数）；点中心 = 行基线上方
       //   DOT_STACK_Y×size + DOT_BASE_Y×fs（句点墨芯中心在自身基线下方，基线上移补偿）
-      //   → 点中心=邻字墨芯带中线（★ KI-048 2026-11-01 定档 0.254=数字带中 0.265/X 带中 0.242 折中，PIL 像素实测距两中线各 0.5px@40px；旧 0.349 等号中心口径废止——栗坚真·字形[0.277,0.421]与=中心 0.361 均居高，点心高出数字带中线 3.5px）
+      //   → 点中心=邻字墨芯带中线（2026-11-01 定档 0.254=数字带中 0.265/X 带中 0.242 折中，PIL 像素实测距两中线各 0.5px@40px；旧 0.349 等号中心口径废止——栗坚真·字形[0.277,0.421]与=中心 0.361 均居高，点心高出数字带中线 3.5px）
       g.font=gl.fs+'px '+o.font;
       const cxm2=gl.x+gl.w/2;
       const baseY=gl.y-o.size*SYM.DOT_STACK_Y-SYM.DOT_BASE_Y*gl.fs;
@@ -1510,7 +1503,7 @@ function repairCommonLatexEscapeDamage(t){
           .replace(/(^|[^\w\\])rac(?=\s*\{)/g,'$1\\frac')
           .replace(/(^|[^\w\\])frac(?=\s*\{)/g,'$1\\frac');
 }
-//   b) HTML 实体：剥标签后残留 &amp; 会字面落板。⚠ &amp; 必须最后解，否则 &amp;lt; 会被二次解成 <
+// ① 转义层 b) HTML 实体：剥标签后残留 &amp; 会字面落板。⚠ &amp; 必须最后解，否则 &amp;lt; 会被二次解成 <
 //      v2: 只解码到标准 Unicode（× ÷ − ± ° ≤ …），缺字凑法统一交给 ⑦ UNICODE2SAFE（单一职责）
 function decodeHtmlEntities(t){
   return t.replace(/&times;/g,'×').replace(/&divide;/g,'÷').replace(/&minus;/g,'−')
@@ -1650,7 +1643,7 @@ function boardTextToPlain(text){
     .replace(/\.\-\./g,'÷')
     .replace(/²/g,'^2').replace(/³/g,'^3');
 }
-//   「——  分子超过3个字符的用这个   不是--」→ 分子 ≤3 字符 '-' / >3 字符 '——' 两档按字符数一刀切。
+// 分数线按分子字符数分两档（原始要求：「——  分子超过3个字符的用这个   不是--」）→ 分子 ≤3 字符 '-' / >3 字符 '——'，按字符数一刀切。
 //   画布 rowImage 第二根 0.775×adv 负步进（★ 2026-10-25 栗坚口径：'—' 墨芯实跨 [0.093,0.74]em，旧乔木
 //   0.70×adv 随默认字体退役）/ DOM 第二根 margin-left:-0.173em（字体 '—' 墨芯不满步进且在笔位右侧）。
 function barCharsFor(num){
@@ -1776,7 +1769,7 @@ function drawWriting(task,p,W,H,stage){
   // 规格：板书 1秒4~5字（基准 240ms/字，2026-12-01 回调），每行 ±10% 抖动 → 行配速系数 0.9~1.1
   const spJ=preL?(task.spJ||[]):jit(seed+2,lines.length,0.10).map(d=>1+d);
 
-  // ★ KI-051 区容器（2026-11-01 拍板，取代 2026-09-17 自由越界口径）：向下写 → 区底换列 → 列满贴区底，
+  // ★ 区容器（2026-11-01 拍板，取代 2026-09-17 自由越界口径）：向下写 → 区底换列 → 列满贴区底，
   //   绝不溢出区域；行超区宽先缩字号（下限 35）。防御路径（task.layout 缺失）同 zone 同口径。
   const layout=preL||layoutBoardLines(task.content,x,y,W,H,task.zone||null).layout;
   // ★ 区间端点不动（互斥不破），只在区间内重分配：
@@ -1883,12 +1876,12 @@ function drawAction(task,p,Q,W,H){
     console.warn('[action] unsupported tool; only rough-notation underline/circle is allowed, skipped');
     return;   // ★ 白名单门：未知工具不再静默落入 notation 兜底路径（可观测，去歧义）
   }
-  //    契约真源 prompt.js §5.2 教 Agent target={region:"question",exactText,...}（四区白名单
+  // 标注目标按 region 路由：契约真源 prompt.js §5.2 教 Agent target={region:"question",exactText,...}（四区白名单
   //    textTargetRegistry VALID_REGIONS 同源），旧实现完全无视 region、固定「板书全局池优先→题目
-  //    兑底」盲搜：解题板书重抄题目关键词（如「平行四边形」）时，Agent 想画题目上的线被劫持到板书上；
+  //    兜底」盲搜：解题板书重抄题目关键词（如「平行四边形」）时，Agent 想画题目上的线被劫持到板书上；
   //    且 occurrence 语义两侧分叉（App 侧=region 内第 N 个，旧播放器=全局池计数）。
   //    新路由：region=question → 只搜题目池；板书区 → 只搜该 stage 字池；缺 region（旧档兼容）→
-  //    维持旧兑底顺序 + warn 建议补全。板书区跨行目标由行内匹配拦下宁拒不画；题目区跨折行
+  //    维持旧兜底顺序 + warn 建议补全。板书区跨行目标由行内匹配拦下宁拒不画；题目区跨折行匹配见下方 allowWrap 说明。
   const tg=a.target||{};
   const stg=String(tg.region||'').trim();
   let pool=null, poolName='板书与题目';
@@ -1898,20 +1891,20 @@ function drawAction(task,p,Q,W,H){
     //   英文白名单（textTargetRegistry VALID_REGIONS）——契约两侧本就两套词汇，执行器单点归一。
     const zh={analysis:'分析',solution:'解答',summary:'总结'}[stg]||stg;
     pool=(task.boardChars||[]).filter(c=>c.stage===stg||c.stage===zh); poolName=stg+' 区板书'; }
-  //   exactText 分段命中不丢；板书分桶池维持行内严格（板书行 Agent 可见，跨行属失误）。旧档兼容
-  //   兑底的题目池同样开 allowWrap（同一排版同一行为，不分叉）。
+  // 题目池开 allowWrap 跨折行匹配（exactText 分段命中不丢）；板书分桶池维持行内严格（板书行 Agent 可见，跨行属失误）。
+  // 旧档兼容兜底的题目池同样开 allowWrap（同一排版同一行为，不分叉）。
   let rg=(pool&&pool.length)?findRange(pool,tg.exactText||'',tg.occurrence||1,stg==='question'?{allowWrap:true}:null):null;
-  if(!rg&&!stg){   // 旧档兼容：动作缺 region 才走旧「板书全局→题目」兑底顺序
+  if(!rg&&!stg){   // 旧档兼容：动作缺 region 才走旧「板书全局→题目」兜底顺序
     rg=(task.boardChars&&task.boardChars.length)?findRange(task.boardChars,tg.exactText||'',tg.occurrence||1):null;
     if(!rg)rg=findRange(Q.chars,tg.exactText||'',tg.occurrence||1,{allowWrap:true});
-    if(rg)console.warn('[动作] 目标缺 region，按旧顺序兑底命中（建议 actionSpec 补 target.region）："'+(tg.exactText||'')+'"');
+    if(rg)console.warn('[动作] 目标缺 region，按旧顺序兜底命中（建议 actionSpec 补 target.region）："'+(tg.exactText||'')+'"');
   }
   if(!rg){ console.warn('[动作] 在',poolName,'找不到文字 "',tg.exactText,'"（板书区跨行目标不画：宁可不画，不可画错），该标记被跳过'); return; }
   const seed=hashStr(tg.exactText||'');
   const act=a.action;
   // 字高按命中字池实际字号（板书 40 / 题目 30）：顶≈baseline-fs，底≈baseline+fs*0.27；padding 8
   // ⚠ 隐式约定注记：板书池字符带 size（boardCharPool 塞 LL.size）→真实字号；题目池 layoutText
-  //    字符不塞 size → findRange 兑底 30，恰与题目排版 30px（render 段 layoutText size=30）同值——
+  //    字符不塞 size → findRange 兜底 30，恰与题目排版 30px（render 段 layoutText size=30）同值。
   const fs=rg.size||30;
   const segs=rg.segments||[{x1:rg.x1,y1:rg.y1,x2:rg.x2,y2:rg.y2}];
   ctx.strokeStyle='#dc2626'; ctx.lineWidth=2.2; ctx.globalAlpha=0.9;
@@ -2111,11 +2104,7 @@ function loop(ts){
 }
 function play(){
   if(!C||!C.rows.length)return;   // 空档不播（原来会 seekTo 到 rows[-1] 直接抛）
-  if(!fontReady()){                                  // 字体门：分片未齐就开播 = 中途换脸跳位（2026-10-22 夏夏实锤病灶）
-    const el=document.getElementById('note');
-    if(el)el.innerHTML+='<br>⏳ 手写字体分片加载中，稍候一两秒再播放（避免板书中途换脸跳位）';
-    return;
-  }
+  if(!fontReady())return;                           // 字体门：分片未齐就开播 = 中途换脸跳位（2026-10-22 夏夏实锤病灶）
   const cur=playing?now():(pausedCur!=null?pausedCur:0);
   pausedCur=null;
   playing=true;
@@ -2489,7 +2478,7 @@ function normData(j){
     imageKind: imageKind||(keepOriginal?'has_diagram':'text_only'),
     boardPlan: pick(j,['boardPlan'])||null,
     // ★ v2.1 板书字体选择（数据键，随档走）：uiSettings.handwritingFontChoice 优先，
-    //   canvasParams.fontSource.handwriting.choice 兑底（服务端归一时两处必一致）
+    //   canvasParams.fontSource.handwriting.choice 兜底（服务端归一时两处必一致）
     handwritingFontChoice:(j.uiSettings&&j.uiSettings.handwritingFontChoice)
       ||(j.canvasParams&&j.canvasParams.fontSource&&j.canvasParams.fontSource.handwriting&&j.canvasParams.fontSource.handwriting.choice)
       ||null,
@@ -2514,7 +2503,7 @@ if(window.__INITIAL_DELIVERABLE__){try{
   setProblemImage(DATA.problemImage,DATA.problemImageFallbacks);
   load(DATA, _nd);
 }catch(e){console.warn('[deliverable] 注入数据解析失败，保持空白状态',e);}}
-//   没有元素用到该字体时浏览器根本不请求它，document.fonts.ready 也会先一步 resolve，
+// 手写字体必须显式预热：没有元素用到该字体时浏览器根本不请求它，document.fonts.ready 也会先一步 resolve，
 //   于是首帧渲成回退楷体并被行图缓存，之后怎么重绘都是错的。
 //   必须显式 document.fonts.load()（旧作 loadStickerFont 同款），加载完再 FONT_VER++ 整批作废缓存。
 // ★★ 实测（2026-09-15）：fonts.load 不带 text = 不加载，画面永远停在回退字体。
@@ -2539,20 +2528,8 @@ function warmBoardFonts(){
     done();                                          // 门先开：重排+重绘同帧同步完成，用户看不到中间态
     FONT_VER++; ROW_CACHE.clear();                   // 字体到位后旧行图全部作废，必须整批重建
     if(C){ try{ C=compile(C.data); }catch(e){ console.warn('[字体门] 重排失败',e); } }
-    if(C){ render(uiNow()); reportFontState(txt); }
+    if(C){ render(uiNow()); }
   });
-}
-// 字体没生效就明说——别让「看着像宋体」变成说不清的玄学
-function reportFontState(txt){
-  const t=txt.slice(0,12);
-  MCTX.font='40px '+HAND_FONT; const a=MCTX.measureText(t).width;
-  MCTX.font='40px serif';      const b=MCTX.measureText(t).width;
-  if(!C)return;
-  const el=document.getElementById('note');
-  if(el)el.innerHTML+='<br>✍ 板书字体：'+HAND_FONT_FAMILY[FONT_CHOICE]+'（'+(FONT_CHOICE==='lijian'?'490 栗坚主链（默认）':FONT_CHOICE==='qiaomu'?'507 乔木主链':'157 韶华主链')+'）';
-  if(Math.abs(a-b)<0.5){
-    if(el)el.innerHTML+='<br><span class="warn">⚠️ 手写字体未生效（渲染宽度与回退字体一致），检查 @import 网络与 fonts.load 的 text 参数</span>';
-  }
 }
 warmBoardFonts();
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){

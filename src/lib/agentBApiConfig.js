@@ -5,10 +5,10 @@ const STORAGE_KEY = 'qinghuabu.agentBApiConfig.v4'
 
 // 优先级：UI 填写（localStorage）> env 预设 > 内置默认；未设时行为与历史版本一致
 
-// localStorage 不落预设值），预设统一在 getAgentBApiSnapshot 取值（发起调用）时才兑底。
+// localStorage 不落预设值），预设统一在 getAgentBApiSnapshot 取值（发起调用）时才兜底。
 // ★ 2026-12-02 env 归一化：三层链 = AGENT_B 专属变量 > 共享 AI_API 变量 > 内置兜底（保命，勿删）。
 
-// localStorage 不落预设值），预设统一在 getAgentBApiSnapshot 取值（发起调用）时才兑底。
+// localStorage 不落预设值），预设统一在 getAgentBApiSnapshot 取值（发起调用）时才兜底。
 const PRESET_ENDPOINT = process.env.NEXT_PUBLIC_AGENT_B_API_ENDPOINT || process.env.NEXT_PUBLIC_AI_API_ENDPOINT
 const PRESET_API_KEY = process.env.NEXT_PUBLIC_AGENT_B_API_KEY || process.env.NEXT_PUBLIC_AI_API_KEY
 const PRESET_MODEL = process.env.NEXT_PUBLIC_AGENT_B_API_MODEL || process.env.NEXT_PUBLIC_AI_API_MODEL
@@ -42,12 +42,12 @@ function readStorage() {
     const model = String(value.model ?? '').trim()
     const candidate = { endpoint, apiKey, model }
     // ★ 预设换代迁移：与当前预设完全一致的快照（用户从未真自定义）
-    // → 清掉空着走兑底；真正改过任何一栏则原样保留
+    // → 清掉空着走兜底；真正改过任何一栏则原样保留
     if (isCurrentPresetSnapshot(candidate)) {
       localStorage.removeItem(STORAGE_KEY)
       return { endpoint: '', apiKey: '', model: '' }
     }
-    // 历史脏数据防护：非空但非法的 endpoint 视为未配置（清空走兑底），不把坏 URL 发上游
+    // 历史脏数据防护：非空但非法的 endpoint 视为未配置（清空走兜底），不把坏 URL 发上游
     if (endpoint && !isChatCompletionsEndpoint(endpoint)) {
       return { endpoint: '', apiKey, model }
     }

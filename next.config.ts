@@ -4,7 +4,7 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   // 沙箱适配：上级目录 /home/z/uv.lock 与本项目 bun.lock 形成多锁文件歧义，
   // Turbopack 会把 workspace root 推断错（找不到 next/package.json）导致编译失败。
-  // 显式锚定到项目根目录（next 进程 cwd 由 dev.sh 保证为项目根）。
+  // 显式锚定到项目根目录（next 进程 cwd 须为项目根，由在项目根执行 `bun run dev` 保证）。
   turbopack: {
     root: path.resolve(),
   },

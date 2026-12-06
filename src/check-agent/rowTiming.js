@@ -1,7 +1,7 @@
 /**
  * rowTiming.js — Check Agent 的行内/行间板书时间测算（确定性审计，不交给模型做算术）
  *
- * 口径（与 Agent B 契约 §3.1.1/§5（src/agent-b-v2/prompt.js 单文件）、Check Agent §6、PROTECTED_ZONES §0.2 同一把尺）：
+ * 口径（与 Agent B 契约 §3.1.1/§5（src/agent-b-v2/prompt.js 单文件）、Check Agent §6 同一把尺）：
  *   板书 240ms/字（BASE_CHAR_WRITE_MS，row-player 真源）
  *   口播预算 0.26 秒/字（RHYTHM_SPEECH_SEC_PER_CHAR；有实测 audioDurationMs 以实测为准）
  *   抬笔 1 秒（HAND_LIFT_GAP_MS）

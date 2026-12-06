@@ -48,7 +48,7 @@ export function useBCache({ getHandoff, getSelectedSkillId, getModel }) {
 
     const promptDigest = promptVersionDigest()
 
-    //   analysis/solution/summary 时键不变、静默吃旧 rows（60-b 实测揪出；此前靠
+    // 缓存键纳入板书四区布局摘要：只改 analysis/solution/summary 区的规划而题文不变时，其余键不变、会静默吃旧 rows（60-b 实测揪出；此前靠
     //   修订链 force=true 旁路兜底，非修订场景的布局变化仍会盲命中）
     const boardPlanDigest = fieldDigest(
       [
@@ -99,7 +99,7 @@ export function useBCache({ getHandoff, getSelectedSkillId, getModel }) {
         return null
       }
 
-      // 此层兜底 getModel 未传/模型中途切换等边缘场景）
+      // 模型不一致则作废缓存（此层兜底 getModel 未传/模型中途切换等边缘场景）
       if (getModel && data.model && getModel() && data.model !== getModel()) {
         localStorage.removeItem(bCacheKey())
         return null

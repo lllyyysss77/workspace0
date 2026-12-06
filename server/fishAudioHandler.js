@@ -128,7 +128,7 @@ export async function synthesizeSpeech({
 
   ensureAudioCacheDir()
 
-  //   ²→的平方、算式 x→乘以/艾克斯），单条/批量两 API 全覆盖（跳过 Check 的脏 speech 也被兜住）。
+  // 口播转中文读法（formatMathSpeechToChinese：²→的平方、算式 x→乘以/艾克斯），单条合成与本地存档都经此转换（跳过 Check 的脏 speech 也被兜住）。
   //   转换幂等；audio-cache hash 键随转换口径换血——旧含 DSL 字面的脏缓存永不命中、自然作废重合成。
 
   const cleanText = formatMathSpeechToChinese(text).trim()
@@ -192,8 +192,7 @@ export async function synthesizeSpeech({
       const buffer = Buffer.from(arrayBuffer)
       writeFileSync(filePath, buffer)
 
-
-      //   URL 字符串若不变，前端 setRowAudioUrl 回填的 src 与旧值一字不差 → 浏览器 audio 元素
+      // 强制重生成必须换 URL：URL 字符串若不变，前端 setRowAudioUrl 回填的 src 与旧值一字不差 → 浏览器 audio 元素
       //   不重载、直接用内存旧音频（重新生成名存实亡）。forceRefresh 路径返带时间戳版本参数的
       //   URL 破缓存：前端/时长探测/交付档全部拿到真“新链接”。（读盘消费点已同步剥 query，
       //   见 saveSpeechLocally / deliverableAssetPaths.toRelative）
@@ -296,36 +295,15 @@ export async function saveSpeechLocally({
 }
 
 /**
- * 轻量并发调度器 (限制并发数为 1~2)
- */
-async function mapConcurrent(items, limit, workerFn) {
-  if (!items.length) return []
-  const results = new Array(items.length)
-  let nextIndex = 0
-  const concurrency = Math.min(Math.max(1, limit), items.length)
-  const workers = new Array(concurrency).fill(0).map(async () => {
-    while (nextIndex < items.length) {
-      const idx = nextIndex++
-      try {
-        results[idx] = await workerFn(items[idx], idx)
-      } catch (err) {
-        results[idx] = { ok: false, error: err.message || String(err) }
-      }
-    }
-  })
-  await Promise.all(workers)
-  return results
-}
-
-/**
  * 处理 TTS 相关 HTTP 接口
  */
 export async function handleFishAudioRequest(req, res) {
   const url = new URL(req.url, 'http://127.0.0.1')
   const path = url.pathname.replace(/^\/api\/tts/, '')
 
-  // GET /api/tts/info — 获取当前语音配置信息及轮换池状态
-  if (req.method === 'GET' && (path === '/info' || path === '')) {
+  // GET /api/tts | /api/tts/info — 获取当前语音配置信息及轮换池状态
+  // （'' 为 connect 直挂根路径，'/' 为 compat 桥 urlPath 语义，与 handoff/deliverable handler 同款双匹配）
+  if (req.method === 'GET' && (path === '/info' || path === '' || path === '/')) {
     const keys = getApiKeys()
     sendJson(res, 200, {
       ok: true,
@@ -368,41 +346,6 @@ export async function handleFishAudioRequest(req, res) {
         ok: false,
         error: error.message || String(error),
       })
-      return true
-    }
-  }
-
-  // POST /api/tts/batch — 批量文本语音合成（一次并发 1-2 个，自动轮换 Key）
-  if (req.method === 'POST' && path === '/batch') {
-    try {
-      const body = await readJsonBody(req)
-      const items = Array.isArray(body.items) ? body.items : []
-      const referenceId = body.referenceId || getFishReferenceId()
-      const model = body.model || getFishModel()
-      const concurrency = Math.min(2, Math.max(1, Number(body.concurrency) || 2))
-
-      const results = await mapConcurrent(items, concurrency, async (item, index) => {
-        const text = typeof item === 'string' ? item : item.text || item.speech
-        const id = item.id !== undefined ? item.id : index + 1
-        if (!text) {
-          return { id, text: '', ok: false, error: '空文本' }
-        }
-        try {
-          const resItem = await synthesizeSpeech({ text, referenceId, model })
-          return { id, text, ok: true, ...resItem }
-        } catch (e) {
-          return { id, text, ok: false, error: e.message || String(e) }
-        }
-      })
-
-      sendJson(res, 200, {
-        ok: true,
-        concurrency,
-        items: results,
-      })
-      return true
-    } catch (error) {
-      sendJson(res, 500, { ok: false, error: error.message || String(error) })
       return true
     }
   }

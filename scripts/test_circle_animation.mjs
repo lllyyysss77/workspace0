@@ -1,7 +1,7 @@
 // 画圈/下划线新动画逻辑无头测试：从 row-player.html 提取相关函数源码在 node 里跑
 import { readFileSync } from 'node:fs'
 
-const html = readFileSync('/home/z/my-project/public/row-player.html', 'utf8')
+const html = readFileSync(new URL('../public/row-player.html', import.meta.url), 'utf8') // 路径由脚本位置推导
 
 function grab(name) {
   const start = html.indexOf(`function ${name}(`)

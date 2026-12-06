@@ -19,7 +19,7 @@ import { formatMathSpeechToChinese } from '../lib/mathAsrConverter.js'
 import { HAND_LIFT_GAP_MS, RHYTHM_SPEECH_SEC_PER_CHAR, calculateBoardWritingDuration, countCharacters } from '../agent-b-v2/timing.js'
 import { normalizeBoardLine } from '../utils/superFilter.js'
 
-// 起笔秒/字系数：与 Agent B 契约 §3.1.1/§5（src/agent-b-v2/prompt.js 单文件）、Check Agent §6、PROTECTED_ZONES §0.2 同一把尺（0.26 秒/字，保守预算口径）；
+// 起笔秒/字系数：与 Agent B 契约 §3.1.1/§5（src/agent-b-v2/prompt.js 单文件）、Check Agent §6 同一把尺（0.26 秒/字，保守预算口径）；
 // 有实测 audioDurationMs 时以实测窗口为准，不用此系数。旧 0.375（160字/分）会把手起笔推晚 1.4 倍，已废。
 const FALLBACK_SEC_PER_CHAR = RHYTHM_SPEECH_SEC_PER_CHAR
 
@@ -85,7 +85,7 @@ export function estimateKeywordStartDelay(speech, boardContent, stage) {
     }
   }
 
-  // 若找到动笔关键词且不是第0字，按兑底秒/字系数计算（真源派生，防散）
+  // 若找到动笔关键词且不是第0字，按兜底秒/字系数计算（真源派生，防散）
   if (bestIndex > 2) {
     const calculatedSec = Number((bestIndex * FALLBACK_SEC_PER_CHAR).toFixed(1))
     return Math.min(20.0, Math.max(0.5, calculatedSec))
@@ -222,9 +222,4 @@ export function polishRowsASR(originalRows) {
   })
 
   return { rows: polishedRows, changes }
-}
-
-
-export function polishBoardSpacing(rows, changes = []) {
-  return { rows: Array.isArray(rows) ? rows : [], changes }
 }

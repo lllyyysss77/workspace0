@@ -40,6 +40,10 @@
   ],
   "exclude": [
     "node_modules",
-    "public"
+    "public",
+    "skills",
+    "upload",
+    "download",
+    "backup"
   ]
 }

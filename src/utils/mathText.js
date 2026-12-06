@@ -171,9 +171,3 @@ export function renderProblemHtml(text) {
   }
   return renderDelimited(promoted)
 }
-
-/** 是否含数学内容（分支2 同名 API 补齐：先用 canvasText 修复再判定，损伤文本不漏判） */
-export function hasMathContent(text) {
-  const raw = normalizeCanvasText(text)
-  return LATEX_HINT.test(raw) || /\d+\/\d+/.test(raw)
-}

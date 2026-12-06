@@ -8,7 +8,7 @@
 """
 import os, re, subprocess, tempfile, sys
 
-ROOT = "/home/z/my-project"
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # 脚本位于 <项目根>/scripts/
 errors = []
 checked = {"js": 0, "inline": 0, "sh": 0}
 

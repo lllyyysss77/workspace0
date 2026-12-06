@@ -3,7 +3,7 @@
 给小学数学老师 / 家长的 AI 讲题工具：**拍一道题 → 自动生成分步讲解（口播 + 手写板书）→ 一键配音 → 录成讲题视频**。
 
 > 本项目免费开放使用，**开箱即用、零配置**——AI 识别 / 讲解生成 / 语音合成的密钥已内置在代码里，无需申请、无需填任何参数。
-> **2026-12-04 校准**：`bunx tsc --noEmit` 并非全仓 0 错——`examples/websocket/*` 有 3 条缺依赖报错（socket.io-client / scroll-area / socket.io），应用代码 0 条；`public/board-preview.html` 与 `scripts/build-release.sh` 已不在仓。内置密钥是「开箱即用」的保命设计，公开仓库前必须轮换。
+> **2026-12-05 校准**：`bunx tsc --noEmit` 全仓 0 错（曾报错的 `examples/websocket/*` 已随 examples 目录删除）；`public/board-preview.html` 与 `scripts/build-release.sh` 已不在仓。内置密钥是「开箱即用」的保命设计，公开仓库前必须轮换。
 
 ---
 
@@ -49,7 +49,7 @@
 
 零配置部署：密钥已内置代码，**不依赖任何 .env**（提供 env 仅作覆盖，见 DEPLOY.md）。
 
-开工前先阅读 PROTECTED_ZONES.md、项目实时架构模块图.md
+开工前先读 `doc/BUSINESS_FLOW.md`（业务流图谱·API 映射表）与 `doc/sop/00-系统全景设计规划图.mmd`（全景架构图）；问题清单见 `doc/问题清单.md`，变更记录见 `doc/变更树.md`。
 
 ## 六、调板书书写速度（唯一流程见 §七）
 
@@ -105,7 +105,7 @@ node scripts/export-agentb-prompts.mjs   # 提示词侧 58 条断言全绿（含
 - **只改代码不改提示词**：模型仍按旧的 240/0.26 算，生成表和播放器各说各话。
 - **只改提示词不改播放器**：文案说 4.2 字/秒，实际按旧值写，越算越偏。
 - **拿 0.375 当预算**：那是演示兜底语速，比预算宽 1.4 倍，会把“装不下”误判成“装得下”。
-- **startDelay 填 0 交差**：见 `PROTECTED_ZONES.md` §0.2 音画同步宪法——口播到哪、笔就写到哪；0 只允许“开口即板”。
+- **startDelay 填 0 交差**：音画同步铁律——口播到哪、笔就写到哪，0 只允许「开口即板」（规则真源 `src/agent-b-v2/prompt.js` §5；播放器侧钳制见 `public/row-player.html` compile 的 startDelay 兜底）。
 
 ## 八、参数修改总地图（要改参数，看这一节就够）
 

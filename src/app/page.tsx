@@ -10,7 +10,7 @@
  *   - document.title 随页面切换
  */
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { message } from "@/lib/message";
 import Step1Entry from "@/components/teaching/Step1Entry";
 import AgentBDirect from "@/components/teaching/AgentBDirect";
@@ -18,11 +18,6 @@ import AgentBDirect from "@/components/teaching/AgentBDirect";
 export default function WorkbenchPage() {
   const [page, setPage] = useState<"step1" | "agent-b">("step1");
   const [handoff, setHandoff] = useState<Record<string, unknown> | null>(null);
-  const handoffRef = useRef<Record<string, unknown> | null>(null);
-
-  useEffect(() => {
-    handoffRef.current = handoff;
-  }, [handoff]);
 
   useEffect(() => {
     document.title =
@@ -32,8 +27,7 @@ export default function WorkbenchPage() {
   const enterAgentB = useCallback(async () => {
     // 只从实体文件读 —— 文件是唯一真相来源
     try {
-
-      //   不再裸吐 "Unexpected token '<', \"<!DOCTYPE\"..."，改给人话提示
+      // 响应非 JSON（多为网关错误页）时不执行 res.json()，直接给人话提示，不裸吐 "Unexpected token '<'" 解析报错
       const res = await fetch("/api/handoff");
       if (!res.ok || !(res.headers.get("content-type") || "").includes("application/json")) {
         message.error(`读取存档失败：服务返回 HTTP ${res.status}（非 JSON，多为网关错误页），请稍后重试`);

@@ -151,8 +151,8 @@
   <div class="chap">第三章　核心业务</div>
   <ol>
     <li><span class="idx">8</span><span>画布预览（板书讲解）　/board-preview</span><span class="pg">P.9</span></li>
-    <li><span class="idx">9</span><span>交付物　/deliverable</span><span class="pg">P.10</span></li>
-    <li><span class="idx">10</span><span>任务交接　/handoff</span><span class="pg">P.10</span></li>
+    <li><span class="idx">9</span><span>交付单页　/deliverable/文件名.html</span><span class="pg">P.10</span></li>
+    <li><span class="idx">10</span><span>任务交接档　/var/handoff（经 /api/handoff 读写）</span><span class="pg">P.10</span></li>
   </ol>
 
   <div class="chap">第四章　智能体与能力模块</div>
@@ -424,7 +424,7 @@
   <div class="mod">
     <h3 class="title">画布预览（板书讲解）</h3>
     <span class="route">/board-preview</span>
-    <div class="where">菜单位置：侧栏「画布预览」或直接访问 <b>/board-preview</b></div>
+    <div class="where">入口：第 1 步的「全屏画布预览」按钮（新窗口打开），或直接访问 <b>/board-preview</b></div>
     <div class="field"><span class="lab">干什么用的</span><p>实时预览生成的手写板书讲解视频：左侧推导、右侧简易几何图，∵∴ 分步解题；白底黑字、红笔标重点、紫笔批注，末尾 # 收尾。底部统计区显示进度与计时。</p></div>
     <div class="field"><span class="lab">操作步骤</span>
       <ul class="steps">
@@ -439,31 +439,31 @@
 
   <div class="mod">
     <h3 class="title">交付物</h3>
-    <span class="route">/deliverable</span>
-    <div class="where">菜单位置：侧栏「交付物」或访问 <b>/deliverable</b>（含 <b>/deliverable/[[...name]]</b>）</div>
-    <div class="field"><span class="lab">干什么用的</span><p>把成片讲解视频 / 页面打包为可分享的交付物，便于导出与分发。</p></div>
+    <span class="route">/deliverable/文件名.html</span>
+    <div class="where">入口：生成表（第 2 步）点「生成交付单页」后自动打开；历史档用「下载标准交付包 (ZIP)」取回</div>
+    <div class="field"><span class="lab">干什么用的</span><p>把讲解页面、音频、题目图与本地字体固化成可离线打开的交付单页，并可打包为标准交付包（ZIP）分发。</p></div>
     <div class="field"><span class="lab">操作步骤</span>
       <ul class="steps">
-        <li>在五字段执行表点「交付与导出 → 生成交付单页」，或进入 <b>/deliverable</b> 选择题目或批次。</li>
-        <li>系统产出讲解页面 / 视频分片。</li>
-        <li>下载或复制交付物链接进行分发。</li>
+        <li>在生成表点「生成交付单页」，系统写档后自动打开播放页。</li>
+        <li>系统产出自包含的讲解页面（刷新不丢失）。</li>
+        <li>点「下载标准交付包 (ZIP)」，或复制播放页链接进行分发。</li>
       </ul>
     </div>
   </div>
 
   <div class="mod">
     <h3 class="title">任务交接</h3>
-    <span class="route">/handoff</span>
-    <div class="where">菜单位置：侧栏「任务交接」或访问 <b>/handoff</b>（含 <b>/handoff/[name]</b>）</div>
-    <div class="field"><span class="lab">干什么用的</span><p>记录生成任务的中间态与交接信息：题目 → 板书方案 → 口播文稿 → 视频分片，按阶段追踪当前指针与档案。</p></div>
+    <span class="route">/api/handoff</span>
+    <div class="where">入口：无独立页面。第 1 步点「确定进入生成表」时自动写入，进入第 2 步时自动读取</div>
+    <div class="field"><span class="lab">干什么用的</span><p>保存第 1 步交给第 2 步的全部信息（题文、题目落位、四区板书规划、画布与字体参数）。文件是唯一可信来源，保存在 var/handoff/，由 current.json 指向当前档。</p></div>
     <div class="field"><span class="lab">操作步骤</span>
       <ul class="steps">
-        <li>进入 <b>/handoff</b> 查看当前任务指针与历史档案。</li>
-        <li>按阶段（拍照考卷 → 知识点分析 → 解题图解 → 口播文稿 + 板书动作）追踪进度。</li>
-        <li>异常时回看交接档案定位断点。</li>
+        <li>在第 1 步完成题目识别与落位后，点「确定进入生成表」。</li>
+        <li>系统写入一份带时间戳的交接档，并把 current.json 指向它。</li>
+        <li>第 2 步打开时自动读取当前交接档；异常时回看 var/handoff/ 下的历史档定位断点。</li>
       </ul>
     </div>
-    <div class="tip">提示：交接档案是生成链路的唯一可信来源，每个文件必读；刷新不丢失，由持久化保证。</div>
+    <div class="tip">提示：交接档案是生成链路的唯一可信来源；文件落盘保存，刷新不丢失。</div>
   </div>
 </section>
 
@@ -548,7 +548,7 @@
         <tr><td>语音不发声</td><td>检查 tts 服务与内置密钥；本地无外网时自动降级，板书仍可用。</td></tr>
         <tr><td>题目图片识别失败</td><td>确认图片清晰、框选准确；可手动补录题目文本后继续。</td></tr>
         <tr><td>刷新预览白板</td><td>接口暂无数据时自动回退本地草稿；确保已生成交付物再刷新。</td></tr>
-        <tr><td>找不到某菜单 / 页面</td><td>本工作台为单角色本地工作台，所有功能均可见；若页面 404，检查路由是否为 /board-preview、/deliverable、/handoff。</td></tr>
+        <tr><td>找不到某菜单 / 页面</td><td>本工作台为单角色本地工作台，所有功能均可见；若页面 404，检查地址是否为 /（主工作台）、/board-preview（画布预览）或 /deliverable/文件名.html（交付单页）。</td></tr>
       </tbody>
     </table>
   </div>
