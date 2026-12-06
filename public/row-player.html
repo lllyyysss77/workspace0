@@ -2142,6 +2142,48 @@ audioEl.onerror=()=>{
   if(playing&&!rafId)rafId=requestAnimationFrame(loop);
 };
 
+/* ============ 7b. 音频预加载缓存（R8 · 2026-12-06）：换档即把全题 mp3 后台取回本地化 ============
+   病灶（用户实锤）：startRow 行首才挂 src 并等 canplaythrough——网络取完整段 mp3 才开播，
+   每行开头都要等一次网络 = 播放卡顿。
+   方案：load() 后台并发 fetch 全题 mp3 → 转成 blob: URL 原地替换各 row.mp3。
+   ① C.rows 与 DATA.rows 同对象引用，reflow 重排/换行自动吃到新地址；
+   ② 在播行的 audioEl.src 不受打扰（只在下次 startRow/seekTo 换档点才读新地址），
+      blob 本地 canplaythrough 近乎瞬时，行首不再等网络；
+   ③ blob 同源，ensureAudioGraph 录音取轨更稳（跨域无 CORS 的 MediaElementSource 会静音）；
+   ④ 失败（跨域无 CORS/404/file:// 协议）静默回退原 URL 原行为，data:/blob: 本就是本地形态直接跳过。 */
+const AUDIO_PRELOAD=new Map();   // 原始URL → Promise<blobURL|null>（同 URL 多行只取一次）
+function preloadAudioUrl(url){
+  if(AUDIO_PRELOAD.has(url))return AUDIO_PRELOAD.get(url);
+  const p=(async function(){
+    try{
+      const res=await fetch(url);
+      if(!res.ok)throw new Error('HTTP '+res.status);
+      const blob=await res.blob();
+      if(!blob||!blob.size)throw new Error('空音频');
+      return URL.createObjectURL(blob);
+    }catch(e){
+      console.warn('[row-player] 音频预加载失败（该段回退在线加载）:',url,e&&e.message);
+      return null;
+    }
+  })();
+  AUDIO_PRELOAD.set(url,p);
+  return p;
+}
+function startAudioPreload(){
+  if(!C||!C.rows||!C.rows.length)return;
+  let jobs=0;
+  C.rows.forEach(function(r){
+    const mp3=r&&r.row&&r.row.mp3;
+    if(!mp3||/^(data:|blob:)/i.test(mp3))return;   // 本地形态无需预取
+    jobs++;
+    preloadAudioUrl(mp3).then(function(blobUrl){
+      // 原地换地址：防的是预取期间已换档（row 换新档后不再是本 mp3 就不动）
+      if(blobUrl&&r.row&&r.row.mp3===mp3)r.row.mp3=blobUrl;
+    });
+  });
+  if(jobs)console.info('[row-player] 音频预加载已启动：'+jobs+' 段后台取回中（播放不再逐行等网络）');
+}
+
 /* ============ 8. 装载 + 画布一键录制 ============ */
 /* trial2-b P1：换档停旧配音——播放中 load（AgentCanvas.load/应用配置/导入）旧档配音孤儿照响，
    onended 会按新档 rowIdx 硬切跳行；pause() 即断链（保 src，重挂自然走 startRow）。 */
@@ -2161,6 +2203,7 @@ function load(data, mode){
   syncDocTitle();
   syncEmptyState();
   render(0);
+  startAudioPreload();   // ★ R8 2026-12-06：换档即后台预取全题 mp3 → blob 本地化，行首不再逐段等网络（URL 同对象引用原地替换，字体重排重编 C 也不丢）
   warmBoardFonts();   // ★ 2026-10-22：装载唯一咽喉处按真实语料重预热（canvas 不触发 @font-face 下载；换数据不换字体也必须重跑——启动预热语料只有兜底串，生字分片缺失会静默走楷体兜底成「花字」）
 }
 function syncDocTitle(){

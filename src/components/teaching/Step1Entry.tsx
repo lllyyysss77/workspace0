@@ -71,6 +71,7 @@ import { detectContentLandscape } from '@/utils/imageContentRegion.js'
 // 同源接入），本组件保留同名薄委托——行为契约不变，调用点零改动
 import { safeJsonFetch } from '@/lib/safeJsonFetch.js'
 import { getReactiveVersion, subscribeReactive } from '@/lib/vueShim.js'
+import { copyText } from '@/lib/clipboard.js'
 import './Step1Entry.css'
 
 // 生产车间第1步：真画布上贴题，不是假预览壳
@@ -149,6 +150,51 @@ const boardFocusOptions = [
   { value: 'mixed', label: '综合分析', forTypes: ['geometry', 'calculation', 'word', 'other'] },
 ]
 
+/* ★ R8 复位（2026-12-06 用户指令）：「测试应用题集」——甲方/客户快速测试用。
+   旧版在 v1.0.0「生产清理」时被误删（当时被归为测试内容，实为客户零基础快速体验的正路入口）。
+   交互契约：弹窗点题即复制到剪贴板 → 用户手动粘贴到「题目文本」框，不自动回填（保留人工确认环节）。
+   题目为小学高段经典分数/百分数/圆应用题，与原版逐字一致。 */
+const COPY_FEEDBACK_MS = 1500   // 「已复制」行内反馈展示时长（原 agentBShared 同款值）
+
+const TEST_PROBLEM_GROUPS: { group: string; items: string[] }[] = [
+  {
+    group: '应用题',
+    items: [
+      '一缸水，用去1/2和5桶，还剩30%，这缸水有多少桶？',
+      '一根钢管长10米，第一次截去它的7/10，第二次又截去余下的1/3，还剩多少米？',
+      '修筑一条公路，完成了全长的2/3后，离中点16.5千米，这条公路全长多少千米？',
+      '师徒两人合做一批零件，徒弟做了总数的2/7，比师傅少做21个，这批零件有多少个？',
+      '仓库里有一批化肥，第一次取出总数的2/5，第二次取出总数的1/3少12袋，这时仓库里还剩24袋，两次共取出多少袋？',
+      '甲乙两地相距1152千米，一列客车和一列货车同时从两地对开，货车每小时行72千米，比客车快2/7，两车经过多少小时相遇？',
+      '一件上衣比一条裤子贵160元，其中裤子的价格是上衣的3/5，一条裤子多少元？',
+    ],
+  },
+  {
+    group: '百分数的应用题',
+    items: [
+      '某化肥厂今年产值比去年增加了20%，比去年增加了500万元，今年产值是多少万元？',
+      '果品公司储存一批苹果，售出这批苹果的30%后，又运来160箱，这时比原来储存的苹果多1/10，这时有苹果多少箱？',
+      '一件商品，原价比现价少20%，现价是1028元，原价是多少元？',
+      '教育储蓄所得的利息不用纳税。爸爸为笑笑存了三年期的教育储蓄基金，年利率为5.40%，到期后共领到了本金和利息22646元。爸爸为笑笑存的教育储蓄基金的本金是多少？',
+      '服装店同时卖出了两件衣服，每件衣服各得120元，但其中一件赚20%，另一件赔了20%，问服装店卖出的两件衣服是赚钱了还是亏本了？',
+      '爸爸今年43岁，女儿今年11岁，几年前女儿年龄是爸爸的20%？',
+      '比5分之2吨少20%是（ ）吨，（ ）吨的30%是60吨。',
+      '一本200页的书，读了20%，还剩下（ ）页没读。甲数的40%与乙数的50%相等，甲数是120，乙数是（ ）。',
+      '某工厂四月份下半月用水5400吨，比上半月节约20%，上半月用水多少吨？',
+      '张平有500元钱，打算存入银行两年可以有两种储蓄办法，一种是存两年期的，年利率是2.43%；一种是先存一年期的，年利率是2.25%，第一年到期时再把本金和税后利息取出来合在一起，再存入一年。选择哪种办法得到的税后利息多一些？',
+    ],
+  },
+  {
+    group: '圆的应用题',
+    items: [
+      '画一个周长12.56厘米的圆，并用字母标出圆心和一条半径，再求出这个圆的面积。',
+      '学校有一块圆形草坪，它的直径是30米，这块草坪的面积是多少平方米？如果沿着草坪的周围每隔1.57米摆一盆菊花，要准备多少盆菊花？',
+      '一个圆和一个扇形的半径相等，圆面积是30平方厘米，扇形的圆心角是36度。求扇形的面积。',
+      '前轮在720米的距离里比后轮多转40周，如果后轮的周长是2米，求前轮的周长。',
+    ],
+  },
+]
+
 const HYDRATION_SAFE_API_VIEW = Object.freeze({ endpoint: '', apiKey: '', model: '' })
 
 interface Step1EntryProps {
@@ -164,6 +210,22 @@ export default function Step1Entry({ onEnterBoardDraft }: Step1EntryProps) {
   // 用户原图落盘后的 URL（/pic/source-*.jpg）；与 screenshotUrl（画布整版快照）严格分家
   const [savedSourceImageUrl, setSavedSourceImageUrl, savedSourceImageUrlRef] = useSyncedRef<string>('')
   const [sourceImagePreviewOpen, setSourceImagePreviewOpen] = useState(false)
+  // ★ R8 复位：测试题集弹窗开关 + 刚复制题目 key（行内「已复制」反馈用）
+  const [testBankOpen, setTestBankOpen] = useState(false)
+  const [copiedProblemKey, setCopiedProblemKey] = useState('')
+
+  // 点击题目 → 复制到剪贴板（用户自己粘贴到题目框，不自动回填）
+  //   copy 事件注入为主路径（copyText 真源），异步 clipboard API 仅兑底。
+  const handleCopyTestProblem = async (text: string, key: string) => {
+    const ok = await copyText(text)
+    if (ok) {
+      setCopiedProblemKey(key)
+      message.success('已复制，请粘贴到「题目文本」框')
+      setTimeout(() => setCopiedProblemKey(''), COPY_FEEDBACK_MS)
+    } else {
+      message.warning('复制失败，请手动选中题目文本复制')
+    }
+  }
   const [keepOriginal, setKeepOriginal, keepOriginalRef] = useSyncedRef<boolean>(false)
   const [recognizeStatus, setRecognizeStatus, recognizeStatusRef] = useSyncedRef<string>('idle')
   const [layoutStatus, setLayoutStatus, layoutStatusRef] = useSyncedRef<string>('idle') // idle | ready | regenerating
@@ -894,7 +956,56 @@ export default function Step1Entry({ onEnterBoardDraft }: Step1EntryProps) {
               title="创建一道题"
               className="main-card qh-surface-card"
               variant="borderless"
+              extra={
+                <Button
+                  className="btn-testbank-cute"
+                  size="small"
+                  onClick={() => setTestBankOpen(true)}
+                >
+                  测试应用题集
+                </Button>
+              }
             >
+              {/* 测试题库弹窗：只负责复制题目到剪贴板，不自动回填题目框（用户手动粘贴，保留人工确认环节） */}
+              <Dialog open={testBankOpen} onOpenChange={(o) => { if (!o) setTestBankOpen(false) }}>
+                <DialogContent className="max-w-[760px]">
+                  <DialogHeader>
+                    <DialogTitle>测试应用题集（点击题目即可复制）</DialogTitle>
+                  </DialogHeader>
+                  <div className="max-h-[62vh] overflow-y-auto">
+                    {TEST_PROBLEM_GROUPS.map((group) => (
+                      <div key={group.group} className="mb-3">
+                        <div className="font-semibold my-1">{group.group}</div>
+                        {group.items.map((text, i) => (
+                          <Button
+                            key={i}
+                            type="text"
+                            block
+                            onClick={() => handleCopyTestProblem(text, `${group.group}-${i}`)}
+                            style={{
+                              textAlign: 'left',
+                              justifyContent: 'flex-start',
+                              whiteSpace: 'normal',
+                              height: 'auto',
+                              padding: '6px 8px',
+                              lineHeight: 1.7,
+                              fontSize: 13,
+                            }}
+                          >
+                            <span style={{ display: 'flex', width: '100%', textAlign: 'left', gap: 6 }}>
+                              <span style={{ color: '#999' }}>{i + 1}.</span>
+                              <span style={{ flex: 1, minWidth: 0, wordBreak: 'break-word' }}>{text}</span>
+                              {copiedProblemKey === `${group.group}-${i}` && (
+                                <span style={{ color: '#52c41a', whiteSpace: 'nowrap' }}>已复制</span>
+                              )}
+                            </span>
+                          </Button>
+                        ))}
+                      </div>
+                    ))}
+                  </div>
+                </DialogContent>
+              </Dialog>
               <div className="agent-a-params">
                 <div className="param-head">
                   <div>

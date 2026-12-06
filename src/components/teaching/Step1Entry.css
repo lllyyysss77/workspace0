@@ -171,6 +171,23 @@
   background: #ffe3e8 !important;
 }
 
+/* ★ R8 测试应用题集小按钮（2026-12-06 复位）：挂「创建一道题」卡片标题栏右侧，
+   品牌墨绿胶囊白字（与「识别并贴上画布」同族渐变），小小一枚不抢戏 */
+.btn-testbank-cute {
+  border: none !important;
+  border-radius: 999px !important;
+  padding: 2px 14px !important;
+  background: linear-gradient(135deg, #16856f 0%, #116b5b 100%) !important;
+  color: #ffffff !important;
+  font-weight: 600 !important;
+  box-shadow: 0 2px 8px rgba(22, 133, 111, 0.28);
+}
+
+.btn-testbank-cute:hover:not(:disabled) {
+  filter: brightness(1.06);
+  box-shadow: 0 4px 12px rgba(22, 133, 111, 0.36);
+}
+
 /* 拍立得手账相纸风格 */
 .image-mini {
   display: flex;

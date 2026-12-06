@@ -116,7 +116,7 @@ DELIVERY_NOTES = '''# 交付说明 · 小学数学讲题工作台 v1.0.0
 
 - 删除无效目录：`db/`、`prisma/`、`mini-services/`、`examples/`（项目无数据库依赖，均为模板残留）。
 - 删除未使用文件：`server/proxySelfCheck.js`（开发自检脚本）、`public/*.code-workspace`、`dev.log`。
-- 删除测试 / 开发内容：Step1Entry「测试应用题集」、BoardPreviewApp「测试录屏」入口、调试 `console.log`。
+- 删除测试 / 开发内容：BoardPreviewApp「测试录屏」入口、调试 `console.log`。（注：Step1Entry「测试应用题集」2026-12-06 R8 起为保留特性——客户快速测试入口，不再随包清理。）
 - 清空运行期测试数据：`public/pic`、`public/board-result`、`public/audio-cache`、`var/handoff`、`var/deliverable`。
 - 文档收敛：仅保留知识库、用户手册、README、交付说明；删除过期 md / 变更树 / 问题清单 / 工程日志。
 - 依赖 / 脚本：移除 prisma db 脚本；保留实际使用依赖。
