@@ -1670,12 +1670,16 @@ let C=null, T=0, playing=false, rafId=0;   /* trial2-b P3：lastTs/hasAudio 全�
 
 // 内嵌素材加载（data URI 同步解码前先建 Image，onload 后重绘一次）
 const IMG={canvas:new Image(),icons:{}};
-/* 画布专属素材（2026-09-17 16:30 夏夏提供 i.ibb.co CDN 版）：
+/* 画布专属素材（2026-09-17 16:30 夏夏提供；★ R9 2026-12-06 外链清零正名）：
    canvas.png = 1726×980 底图（实测 RGBA 板面 alpha=0 透明挖空，板书不被遮）；
    question/analysis/solution/summary.png = 四枚 stage 贴纸（~100×40，原尺寸直画，无需缩放）。
-   加载策略：CDN 优先 → onerror 回退内嵌 base64（离线双击可开的死规不破）。 */
-const STAGE_ASSET_CDN={
-  canvas:"https://i.ibb.co/G3b008B9/canvas.png",
+   ★★ 项目硬规则（用户明令，scripts/check-external-assets.py 闸门强制拦截，部署前置）：
+   页面素材一律用项目内 public/ 本地文件（本表根路径直读），【严禁】引用 i.ibb.co 等
+   任何外部图床/CDN——图床撤图/限流即全站画布缺底图。历史上的 CDN 底图已于 R9 全部
+   换成本地 /canvas.png（与 App 侧 RealBoardPreview/BoardContentLayer 同源同口径），勿再回退。
+   加载策略：本地文件优先 → onerror 回退内嵌 base64（file:// 离线双击可开的死规不破）。 */
+const STAGE_ASSET_SRC={
+  canvas:"/canvas.png",
   icons:{
     "题目":"/topic.png",
     "分析":"/analysis.png",
@@ -1683,15 +1687,18 @@ const STAGE_ASSET_CDN={
     "总结":"/summary.png"
   }
 };
-function loadStageImg(img,cdnSrc,fallbackSrc){
+function loadStageImg(img,src,fallbackSrc){
   let usedFallback=false;
-  img.crossOrigin='anonymous';   // ★ 68-a P0-4：无 crossOrigin 的 CDN 图画进主画布=画布污染，●录制 captureStream 必抛 SecurityError（按钮僵尸零反馈）。i.ibb.co 实测回 ACAO:*；万一 CDN 撤头 onerror 自动落 base64 兜底链，录制照常活
+  // ★ 68-a P0-4 教训保留：跨源图直接画进主画布=画布污染，●录制 captureStream 必抛 SecurityError。
+  //   R9 起素材全部同源本地（public/）无污染风险；保留条件判断——万一未来再挂 http(s) 跨源 URL，
+  //   自动补 crossOrigin 防污染（外链本身另有闸门脚本拦截，双保险）。
+  if(/^https?:\/\//i.test(src)) img.crossOrigin='anonymous';
   img.onload=()=>{if(C)render(uiNow());};
   img.onerror=()=>{if(usedFallback||!fallbackSrc)return;usedFallback=true;img.src=fallbackSrc;};
-  img.src=cdnSrc||fallbackSrc;
+  img.src=src||fallbackSrc;
 }
-loadStageImg(IMG.canvas,STAGE_ASSET_CDN.canvas,ASSET.canvas);
-for(const k in ASSET.icons){const im=new Image();IMG.icons[k]=im;loadStageImg(im,STAGE_ASSET_CDN.icons[k],ASSET.icons[k]);}
+loadStageImg(IMG.canvas,STAGE_ASSET_SRC.canvas,ASSET.canvas);
+for(const k in ASSET.icons){const im=new Image();IMG.icons[k]=im;loadStageImg(im,STAGE_ASSET_SRC.icons[k],ASSET.icons[k]);}
 
 let PROBLEM_IMG=null;
 // ★ Task 40-B：题目图改「主候选 + 兜底链」——旧版单值 pick 让 screenshotUrl（/pic/ 相对化后

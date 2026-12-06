@@ -6,6 +6,10 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SRC="$ROOT/.next/standalone"
 STAGE="$ROOT/.zcode-site/stage"
 
+# 0) R9 闸门：外链资产清零（用户明令硬规则——页面素材一律本地 public/，禁止 i.ibb.co 等
+#    任何外部图床/CDN 引用；违规即中止组包，站点永不带外链资源上线）
+python3 "$ROOT/scripts/check-external-assets.py"
+
 rm -rf "$STAGE"
 mkdir -p "$STAGE"
 

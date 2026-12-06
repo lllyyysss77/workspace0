@@ -7,7 +7,8 @@
     "build": "next build --webpack",
     "postbuild": "node scripts/postbuild.mjs",
     "start": "node .next/standalone/server.js",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "check:assets": "python3 scripts/check-external-assets.py"
   },
   "dependencies": {
     "@ant-design/icons": "^6.3.4",

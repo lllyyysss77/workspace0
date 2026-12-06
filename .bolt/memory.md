@@ -23,3 +23,9 @@
 
 - Assume Webpack fallback remains necessary until the platform supports Turbopack bindings.
 - Actual product purpose, audience, and design direction are still unknown.
+
+## Deployed site & asset policy (R9, 2026-12-06)
+
+- Live site domain: **https://ttss-sjrc.zai-ai.site** (user-changed on ZCode site `2129503394818326528`; the old `qinghuabu-workbench-5i6m.zai-ai.site` is obsolete — always deploy/verify/document against the NEW domain).
+- **HARD RULE (user mandate, non-negotiable)**: every page asset must be a LOCAL file under `public/` referenced by root path (e.g. `/canvas.png`). NEVER reference external image hosts/CDNs (`i.ibb.co` etc.). Enforced by `scripts/check-external-assets.py` — run `npm run check:assets`; it is also step 0 of `scripts/build-zcode-stage.sh`, which aborts the deploy on any violation.
+- `public/row-player.html` loads stage assets via `STAGE_ASSET_SRC` root paths (`/canvas.png` + 4 sticker PNGs) with embedded base64 fallback for `file://` offline use. Do not revert these to CDN URLs.
