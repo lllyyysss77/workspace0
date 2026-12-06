@@ -5,6 +5,8 @@ import { getSkillById, DEFAULT_SKILL_ID } from '../src/agent-b-v2/skills/index.j
 import { parseAgentBV2Response, normalizeAgentBV2BoardCells, sanitizeRowLayout } from '../src/agent-b-v2/contract.js'
 import { DEFAULT_TEMPERATURE } from '../src/agent-b-v2/service.js'
 import { writeResultFile } from './boardResultStore.js'
+// 目录推导唯一真源 runtimeStorage（2026-12-06 部署病根修复）：附图读盘与截图写盘同根
+import { publicDir } from './runtimeStorage.js'
 // 画布参数唯一真源：src/services/stepHandoff.js
 import { CANVAS_SIZE, QUESTION_FONT_SIZE, BOARD_FONT_RATIO_TEXT } from '../src/services/stepHandoff.js'
 import {
@@ -176,7 +178,9 @@ function resolveLocalScreenshotPath(rawUrl) {
   // /pic/x、../pic/x、./pic/x、pic/x 一律落 public/pic/x；其余（外链/异形）不属于本地文件
   const m = bare.match(/^(?:\.\.\/|\.\/|\/)?(pic\/.+)$/)
   if (!m) return null
-  return path.resolve(process.cwd(), 'public', m[1])
+  // 运行期存储根唯一真源：与截图写方（screenshotStoreHandler）同根，Vercel 等
+  // 只读 cwd 形态下写读都落 /tmp，不再 resolve(process.cwd(),'public') 漂移到只读区
+  return path.resolve(publicDir(), m[1])
 }
 
 export async function handleAgentBV2Request(req, res) {

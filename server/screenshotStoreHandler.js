@@ -6,10 +6,11 @@
 import { writeFileSync, readFileSync, existsSync, mkdirSync } from 'fs'
 import { resolve } from 'path'
 import { isOptions, readJsonBody, sendJson } from './http.js'
+import { picDir } from './runtimeStorage.js'
 
-const __dirname = resolve(process.cwd(), "server")
-const projectRoot = resolve(__dirname, '..')
-const PIC_DIR = resolve(projectRoot, 'public', 'pic')
+// 目录推导唯一真源 runtimeStorage（2026-12-06 部署病根修复）：
+// dev/standalone 落项目内 public/pic；Vercel 等只读 cwd 自动落 /tmp，mkdir 不再 ENOENT
+const PIC_DIR = picDir()
 
 function pad(n, width = 2) {
   return String(n).padStart(width, '0')

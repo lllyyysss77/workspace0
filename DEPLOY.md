@@ -80,6 +80,7 @@ deliverable-{项目编码}/
 | `NEXT_PUBLIC_AI_API_KEY` | 大模型密钥（前端读） | 同上 |
 | `NEXT_PUBLIC_AI_API_MODEL` | 多模态识别模型名（前端读） | 同上 |
 | `NEXT_PUBLIC_AI_CHECK_MODEL` | 审校 Agent 专用模型（前端读） | 同上 |
+| `RUNTIME_DATA_ROOT` | 运行期数据根目录覆盖（server/runtimeStorage.js 唯一真源；自托管定制/持久卷接入用） | 自动探测：cwd 可写且含 package.json 用 cwd，否则落 `/tmp/qinghuabu-runtime`（无服务器形态） |
 
 > 大模型密钥可走 env 预设，也可走页面配置（后者优先，适合逐客户交付）。TTS 密钥可走 env，未配置时用内置演示密钥池（转公开前必须轮换）。
 
@@ -117,7 +118,27 @@ location / { proxy_pass http://127.0.0.1:3000; proxy_set_header Host $host; prox
 ```
 > WebSocket 当前未使用（全部交互为 HTTP API），无需 upgrade 配置。
 
-## 六、目录职责
+## 六、无服务器平台部署（Vercel / Bolt 等）
+
+> 2026-12-06 R6 落地：旧代码假设「cwd = 可写项目根」，无服务器平台（Vercel 函数包根 `/var/task` 只读）下 mkdir 直接 ENOENT（用户实报：`mkdir '/var/task/public/pic'`、`mkdir '/var/task/var/handoff'`），截图存档/题目存档/音频落盘全链路断裂。现由 `server/runtimeStorage.js` 统一治理，业务代码零感知。
+
+| 项 | 行为 |
+|---|---|
+| 可写根判定 | 真实写探测（非 env 猜测）：`RUNTIME_DATA_ROOT` 显式覆盖 → cwd 可写且含 package.json（dev/自托管/standalone）→ `/tmp/qinghuabu-runtime` 兑底 |
+| 写读同根 | 截图/handoff/board-result/deliverable/音频全部写方与 `/api/asset` 读方同根，任何平台不漂移（dev 路径与旧版完全一致，零迁移） |
+| repo 只读资产 | 字体/播放器模板/知识库/package.json 走 cwd 相对读，`outputFileTracingIncludes` 已显式随函数包分发（Vercel 包内可见） |
+| dev 域名 | allowedDevOrigins 已整体移除（未配置 = 仅告警不拦截），任何预览网关/反代域名均可访问 |
+
+**已知物理限制（如实披露）**：`/tmp` 跨实例不共享、冷启动清空——单实例连续操作整条业务流可用
+（拍题→生成→配音→交付在同一热实例内闭环）；**跨实例/重启持久化需接外部存储**
+（Vercel Blob/KV、S3 等），属后续施工项（接入点：落盘层换持久卷 + `RUNTIME_DATA_ROOT` 指向，业务代码零改动）。
+
+部署后验收（3 分钟）：
+1. `curl -s https://<域名>/api/health` → `"ok":true`
+2. 工作台第 1 步拍题 → 截图存档不再报 ENOENT
+3. F12 网络面板：`POST /api/screenshot` 与 `GET /pic/shot-*.jpg` 均 200
+
+## 七、目录职责
 
 | 目录 | 职责 | 运行时写入 |
 |---|---|---|
@@ -131,7 +152,7 @@ location / { proxy_pass http://127.0.0.1:3000; proxy_set_header Host $host; prox
 
 > `server/productionServer.js`（Vue 时代遗留死文件）已随 2026-12-01 纯净包清理删除，Next 部署不使用。
 
-## 七、验收口径（收工六步之"测试通过/验证无误"）
+## 八、验收口径（收工六步之"测试通过/验证无误"）
 
 1. **健康检查**：`curl -s :3000/api/health` → `{"ok":true,"status":"healthy","service":"qinghuabu-nextjs",...}`（service 名以 `src/app/api/health/route.ts:11` 为准，不带 `-dev` 后缀）
 2. **TTS 配置**：`curl -s :3000/api/tts/info` → `keyCount` 与部署密钥数一致
@@ -139,12 +160,13 @@ location / { proxy_pass http://127.0.0.1:3000; proxy_set_header Host $host; prox
 4. **成品包验收**：解压 → 核对 manifest.json md5 → 双击 `board/*.html` 离线播放（音频在）
 5. **程序包验收**：解压 delivery.zip → `bash start.sh` 起服 → 回归 1-3
 
-## 八、运维 FAQ
+## 九、运维 FAQ
 
 - **TTS 报限流/并发**：免费档有并发限制；多枚 key 自动轮询，批量合成已按 3 并发波次推进，勿调高。
 - **交付物被清了**：`/api/cleanup` 按档引用保活清理 audio-cache/pic/board-result；误清后重走交付链路即恢复（export 对缺失资源如实披露进 manifest.missing）。
 - **板书字体不对**：字体已本地化（`public/fonts/` 本地 TTF + `board-local.css`，零 CDN 依赖）；交付包内含 `board/fonts/`，解压后若字体异常先检查包完整性（manifest md5）。
 - **改了播放器**：`public/row-player.html` 是唯一真身，改后交付物模板随 renderDeliverableHtml 生效；var/deliverable 内嵌副本不回写。
+- **无服务器上存档丢了**：/tmp 冷启动即清，属平台物理限制（§六）；不报错只丢档 = 正常形态；要持久接 Blob/KV（后续施工项）。报 ENOENT = 部署的还是旧代码（R6 之前的提交），拉最新分支。
 - **沙箱网关**：本仓开发环境经 Caddy 网关（XTransformPort 查询参数机制），生产部署无此层。
 
 ---

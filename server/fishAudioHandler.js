@@ -2,12 +2,13 @@ import { createHash } from 'crypto'
 import { existsSync, mkdirSync, writeFileSync, readFileSync } from 'fs'
 import { resolve } from 'path'
 import { formatMathSpeechToChinese } from '../src/lib/mathAsrConverter.js'
+// 目录推导唯一真源 runtimeStorage（2026-12-06 部署病根修复）：
+// dev/standalone 落项目内 public/{audio-cache,audio,pic}；Vercel 等只读 cwd 自动落 /tmp
+import { audioCacheDir, audioDir, picDir, publicDir } from './runtimeStorage.js'
 
-const __dirname = resolve(process.cwd(), "server")
-const projectRoot = resolve(__dirname, '..')
-const AUDIO_CACHE_DIR = resolve(projectRoot, 'public', 'audio-cache')
-const AUDIO_DIR = resolve(projectRoot, 'public', 'audio')
-const PIC_DIR = resolve(projectRoot, 'public', 'pic')
+const AUDIO_CACHE_DIR = audioCacheDir()
+const AUDIO_DIR = audioDir()
+const PIC_DIR = picDir()
 
 //   env（FISH_AUDIO_API_KEYS / FISH_AUDIO_API_KEY）仅作运行时覆盖：设了则整池替代内置池（Task 18 口径不变）。
 //   key 池轮换：parseKeyList 分隔符宽容（半角,与全角，都认），单/复数 env 名都过同一分割器。
@@ -240,7 +241,7 @@ export async function saveSpeechLocally({
   if (audioUrl && !forceRefresh) {
     // ★ 剥 query（?v= 时间戳版本参数是破浏览器缓存用的，磁盘路径不能带）
     const cleanRelPath = String(audioUrl).split('?')[0].replace(/^\//, '')
-    const localCandidate = resolve(projectRoot, 'public', cleanRelPath)
+    const localCandidate = resolve(publicDir(), cleanRelPath)
     if (existsSync(localCandidate)) {
       try {
         const stat = readFileSync(localCandidate)
@@ -262,7 +263,7 @@ export async function saveSpeechLocally({
       apiKey,
       forceRefresh,
     })
-    const cacheFile = resolve(projectRoot, 'public', synthResult.audioUrl.split('?')[0].replace(/^\//, ''))
+    const cacheFile = resolve(publicDir(), synthResult.audioUrl.split('?')[0].replace(/^\//, ''))
     if (existsSync(cacheFile)) {
       buffer = readFileSync(cacheFile)
     }

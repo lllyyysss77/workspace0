@@ -1,5 +1,8 @@
 import { existsSync, readFileSync, statSync } from "node:fs";
-import { extname, join, resolve, sep } from "node:path";
+import { extname, join, sep } from "node:path";
+// 目录推导唯一真源 runtimeStorage（2026-12-06 部署病根修复）：
+// 读盘根与各写方 handler 同源，Vercel 等只读 cwd 形态下写读都落 /tmp 不漂移
+import { publicDir as runtimePublicDir } from "@server/runtimeStorage.js";
 
 export const dynamic = "force-dynamic";
 
@@ -18,9 +21,9 @@ export const dynamic = "force-dynamic";
  * URL 形状保持不变（前端播放器、row-player.html、交付 JSON 的
  * 序列化引用与离线 ../audio-cache/ 相对路径契约零改动）。
  *
- * 路径解析与各业务处理器同口径（server/fishAudioHandler.js 等）：
- * 一律以 process.cwd() 为根 —— dev 模式 cwd=项目根、本地 standalone
- * cwd=.next/standalone、发布部署 cwd=next-service-dist，三种形态下
+ * 路径解析与各业务处理器同口径（唯一真源 server/runtimeStorage.js）：
+ * dev 模式 cwd=项目根、本地 standalone cwd=.next/standalone、无服务器
+ * （Vercel 等）只读 cwd 自动落 /tmp/qinghuabu-runtime，三种形态下
  * 处理器写盘与本路由读盘始终指向同一目录，天然一致。
  */
 
@@ -68,7 +71,7 @@ function prepare(request: Request, segments: string[]): Prepared | null {
   // 首段必须是运行期资产目录白名单
   if (!ALLOWED_ROOTS.has(segments[0])) return null;
 
-  const publicDir = resolve(process.cwd(), "public");
+  const publicDir = runtimePublicDir();
   const filePath = join(publicDir, ...segments);
   // 二次防线：解析结果必须仍位于 public/ 之内
   if (!filePath.startsWith(publicDir + sep)) return null;

@@ -1,20 +1,22 @@
 import { existsSync, readdirSync, statSync, unlinkSync, readFileSync } from 'fs'
 import { resolve } from 'path'
 import { isOptions, sendJson } from './http.js'
-
-const __dirname = resolve(process.cwd(), "server")
-const publicDir = resolve(__dirname, '..', 'public')
+// 目录推导唯一真源 runtimeStorage（2026-12-06 部署病根修复）：
+// 清扫目标与各写方同根，Vercel 等只读 cwd 形态下扫的是 /tmp 里的运行期数据
+import { publicDir, boardResultDir, deliverableDir, handoffDir } from './runtimeStorage.js'
 
 // ★ 缓存音频年龄保护：48h 内的 audio-cache 文件视为活跃（播放中/刚生成中间态）
 const AUDIO_CACHE_MAX_AGE_MS = 48 * 60 * 60 * 1000
 
+// ★ 清扫规则：dir 改绝对目录（runtimeStorage 唯一真源），label 保留相对名用于返回值可读
+//   （旧口径 'dir' 相对路径 + basePath 拼接，与运行期可写根解耦后不再成立）
 const CLEANUP_RULES = [
-  { dir: 'audio-cache', keep: (name, keepSet, dirPath) => keepSet.has(name) || isFreshFile(dirPath, name) },
-  { dir: 'audio', keep: (name, keepSet) => keepSet.has(name) },
-  { dir: 'pic', keep: (name, keepSet) => keepSet.has(name) },
-  { dir: 'board-result', keep: (name, keepSet) => keepSet.has(name) || name === 'current.json' },
-  { dir: '../var/deliverable', keep: (name, keepSet) => keepSet.has(name) || name === 'current.json' || name === 'current.html' },
-  { dir: '../var/handoff', keep: (name, keepSet) => keepSet.has(name) || name === 'current.json' },
+  { label: 'audio-cache', dir: () => resolve(publicDir(), 'audio-cache'), keep: (name, keepSet, dirPath) => keepSet.has(name) || isFreshFile(dirPath, name) },
+  { label: 'audio', dir: () => resolve(publicDir(), 'audio'), keep: (name, keepSet) => keepSet.has(name) },
+  { label: 'pic', dir: () => resolve(publicDir(), 'pic'), keep: (name, keepSet) => keepSet.has(name) },
+  { label: 'board-result', dir: () => boardResultDir(), keep: (name, keepSet) => keepSet.has(name) || name === 'current.json' },
+  { label: 'var/deliverable', dir: () => deliverableDir(), keep: (name, keepSet) => keepSet.has(name) || name === 'current.json' || name === 'current.html' },
+  { label: 'var/handoff', dir: () => handoffDir(), keep: (name, keepSet) => keepSet.has(name) || name === 'current.json' },
 ]
 
 function isFreshFile(dirPath, name) {
@@ -52,14 +54,14 @@ function addPayloadAssetRefs(keep, payload) {
   for (const row of rows) addUrlName(keep, row?.audioUrl || row?.mp3 || row?.audio)
 }
 
-function collectKeepSet(basePath = publicDir) {
+function collectKeepSet() {
   const keep = new Set()
-  const boardResultDir = resolve(basePath, 'board-result')
-  const deliverableDir = resolve(basePath, '..', 'var', 'deliverable')
-  const handoffDir = resolve(basePath, '..', 'var', 'handoff')
+  const boardResultDirAbs = boardResultDir()
+  const deliverableDirAbs = deliverableDir()
+  const handoffDirAbs = handoffDir()
 
   // Keep current pointers and their entities. board-result is in public; other stores are in var.
-  for (const dir of [boardResultDir, deliverableDir]) {
+  for (const dir of [boardResultDirAbs, deliverableDirAbs]) {
     const pointer = readJsonSafe(resolve(dir, 'current.json'))
     if (pointer?.filename) keep.add(pointer.filename)
     if (pointer?.htmlFilename) keep.add(pointer.htmlFilename)
@@ -68,22 +70,22 @@ function collectKeepSet(basePath = publicDir) {
   }
 
   // Dereference handoff pointer and keep current entity plus referenced assets.
-  const handoffPointer = readJsonSafe(resolve(handoffDir, 'current.json'))
+  const handoffPointer = readJsonSafe(resolve(handoffDirAbs, 'current.json'))
   if (handoffPointer?.filename) {
     keep.add(handoffPointer.filename)
-    const handoffEntity = readJsonSafe(resolve(handoffDir, handoffPointer.filename))
+    const handoffEntity = readJsonSafe(resolve(handoffDirAbs, handoffPointer.filename))
     addPayloadAssetRefs(keep, handoffEntity)
   }
 
   return keep
 }
 
-function cleanupGeneratedFiles(basePath = publicDir) {
-  const keep = collectKeepSet(basePath)
+function cleanupGeneratedFiles() {
+  const keep = collectKeepSet()
   const removed = []
   let bytes = 0
   for (const rule of CLEANUP_RULES) {
-    const dir = resolve(basePath, rule.dir)
+    const dir = rule.dir()
     if (!existsSync(dir)) continue
     for (const name of readdirSync(dir)) {
       if (rule.keep(name, keep, dir)) continue
@@ -93,7 +95,7 @@ function cleanupGeneratedFiles(basePath = publicDir) {
         if (!stat.isFile()) continue
         bytes += stat.size
         unlinkSync(path)
-        removed.push(`${rule.dir}/${name}`)
+        removed.push(`${rule.label}/${name}`)
       } catch {
         // 单个损坏或正在使用的文件不应阻断其他文件清理。
       }

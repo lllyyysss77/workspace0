@@ -24,13 +24,18 @@ import { resolve } from 'path'
 import { createHash } from 'crypto'
 import JSZip from 'jszip'
 import { normalizeDeliverableAssetPaths } from '../src/lib/deliverableAssetPaths.js'
+// 目录推导唯一真源 runtimeStorage（2026-12-06 部署病根修复）：
+// 运行期数据资产（audio-cache/pic）跟可写根走，与写方同根；
+// 字体是 repo 只读资产，跟 repo 走（cwd 相对，Vercel 靠 outputFileTracingIncludes 入包）。
+import { publicDir as runtimePublicDir, repoAssetPath } from './runtimeStorage.js'
 
-const PUBLIC_DIR = resolve(process.cwd(), 'public')
+const PUBLIC_DIR = runtimePublicDir()
+const REPO_PUBLIC_DIR = repoAssetPath('public')
 
 // 生成器署名（读 package.json 单源，不硬编码版本）
 function readGeneratorSignature() {
   try {
-    const pkg = JSON.parse(readFileSync(resolve(process.cwd(), 'package.json'), 'utf-8'))
+    const pkg = JSON.parse(readFileSync(repoAssetPath('package.json'), 'utf-8'))
     return `${pkg.name || 'qinghuabu-teaching-workbench'}/${pkg.version || '0.0.0'}`
   } catch {
     return 'qinghuabu-teaching-workbench/unknown'
@@ -176,7 +181,8 @@ export function buildReleasePackageFiles({ deliverable, projectCode, htmlContent
   //   缺字体时如实披露（板书将按字体栈降级）。
   //   模板相对引用 href="fonts/board-local.css" 在线上（/row-player.html → /fonts/）与
   //   ZIP（board/xxx.html → board/fonts/）双场景同构命中，零模板手术。
-  const FONTS_DIR = resolve(PUBLIC_DIR, 'fonts')
+  //   ★ 字体是 repo 只读资产：REPO_PUBLIC_DIR（非运行期可写根），两根分家防 /tmp 形态丢字体。
+  const FONTS_DIR = resolve(REPO_PUBLIC_DIR, 'fonts')
   let fontFiles = 0
   if (existsSync(FONTS_DIR)) {
     const walk = (dir) => {
@@ -184,7 +190,7 @@ export function buildReleasePackageFiles({ deliverable, projectCode, htmlContent
         const disk = resolve(dir, name)
         if (statSync(disk).isDirectory()) { walk(disk); continue }
         if (!/\.(css|ttf|woff2?|otf)$/i.test(name)) continue
-        const rel = disk.slice(PUBLIC_DIR.length + 1).split('\\').join('/')   // fonts/lijian/… 相对 public/
+        const rel = disk.slice(REPO_PUBLIC_DIR.length + 1).split('\\').join('/')   // fonts/lijian/… 相对 repo public/
         pushFile(`${rootDir}/board/${rel}`, readFileSync(disk))
         fontFiles += 1
       }

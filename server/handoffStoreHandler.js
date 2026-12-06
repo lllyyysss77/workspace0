@@ -7,12 +7,13 @@
 import { writeFileSync, readFileSync, existsSync, readdirSync, mkdirSync } from 'fs'
 import { resolve } from 'path'
 import { isOptions, readJsonBody, sendJson } from './http.js'
+// 目录推导唯一真源 runtimeStorage（2026-12-06 部署病根修复）：
+// dev/standalone 落项目内 var/handoff；Vercel 等只读 cwd 自动落 /tmp，mkdir 不再 ENOENT
+import { handoffDir } from './runtimeStorage.js'
 // 画布参数唯一真源在 src/services/stepHandoff.js，此处只复用，不复制字面值
 import { buildCanvasParams } from '../src/services/stepHandoff.js'
 
-const __dirname = resolve(process.cwd(), "server")
-const projectRoot = resolve(__dirname, '..')
-const HANDOFF_DIR = resolve(projectRoot, 'var', 'handoff')
+const HANDOFF_DIR = handoffDir()
 const CURRENT_POINTER = resolve(HANDOFF_DIR, 'current.json')
 
 function ensureHandoffDir() {

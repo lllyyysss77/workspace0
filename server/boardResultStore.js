@@ -7,11 +7,11 @@
 
 import { writeFileSync, readFileSync, existsSync, readdirSync, mkdirSync } from 'fs'
 import { resolve } from 'path'
+// 目录推导唯一真源 runtimeStorage（2026-12-06 部署病根修复）：
+// dev/standalone 落项目内 public/board-result；Vercel 等只读 cwd 自动落 /tmp
+import { boardResultDir } from './runtimeStorage.js'
 
-const __dirname = resolve(process.cwd(), "server")
-const projectRoot = resolve(__dirname, '..')
-const PUBLIC_DIR = resolve(projectRoot, 'public')
-const RESULT_DIR = resolve(PUBLIC_DIR, 'board-result')
+const RESULT_DIR = boardResultDir()
 const CURRENT_POINTER = resolve(RESULT_DIR, 'current.json')
 
 function ensureDir() {

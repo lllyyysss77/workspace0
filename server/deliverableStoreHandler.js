@@ -26,9 +26,11 @@ import {
 //   抖动快照值全部改 import 派生，与客户端同源不漂移
 import { DEFAULT_BOARD_PLAN } from '../src/utils/boardLayout.js'
 
-const __dirname = resolve(process.cwd(), "server")
-const projectRoot = resolve(__dirname, '..')
-const DELIVERABLE_DIR = resolve(projectRoot, 'var', 'deliverable')
+// 目录推导唯一真源 runtimeStorage（2026-12-06 部署病根修复）：
+// dev/standalone 落项目内 var/deliverable；Vercel 等只读 cwd 自动落 /tmp，mkdir 不再 ENOENT
+import { deliverableDir } from './runtimeStorage.js'
+
+const DELIVERABLE_DIR = deliverableDir()
 const CURRENT_POINTER = resolve(DELIVERABLE_DIR, 'current.json')
 
 function ensureDeliverableDir() {
