@@ -6,6 +6,7 @@
 > 最近校验：2026-12-01（文档回写至实态；哨兵体系已于 2026-12-02 删除）。
 > **2026-12-05 复验（R2 施工后）**：死端点已清除——`GET /api/screenshot`（只留 POST）、`POST /api/tts/batch`、`GET /api/handoff/list`、`GET /api/deliverable/list`、`POST /api/deliverable/update-sync`、`/update-layout`、文件路由 `/handoff/<name>`；`GET /api/tts` 根路径已修复 200，`GET /api/tts` 与 `/api/tts/info` 保留为部署自检项（见 `DEPLOY.md` §七）。全仓 route 文件 13 个（12 条 /api + `/deliverable` 1 条档服务路由）；改动明细见 `doc/变更树.md` R2。
 > **2026-12-06 R5 复验**：上表 13 条路由、16 个 handler、四处超时、TTS 无超时、CORS 反射逐项与实码比对全部成立；「58 断言」过期口径改 122；页面/触发点视角见 `doc/页面与API分析.md`；哨兵注释清理与文档校准见 `doc/变更树.md` R5。
+> **2026-12-06 R6/R7 复验**：handler 16→17（新增 runtimeStorage 存储真源，R6）；全部落盘路径改由 runtimeStorage 三形态判定（env→cwd→/tmp），写读同根不漂移；七步勘探总账见 `doc/勘探报告-2026-12-06.md`。
 
 ---
 
@@ -206,8 +207,10 @@ graph LR
 
 | 形态 | 启动 | cwd | 写盘指向 |
 |---|---|---|---|
-| 本机 / 沙箱 dev（唯一口径） | `npm run dev`（`next dev --webpack`，R4 起显式回退 Turbopack） | 项目根 | 同目录直写 |
-| 本机生产 | `bun run build`（standalone；`start`=`node .next/standalone/server.js`——`next start` 与 output:standalone 冲突已实测废弃，条目 65） | 项目根 | 同目录直写 |
-| 发布部署 | `node server.js`（release 包内 standalone） | 包内 standalone | 包内目录（首次为快照副本） |
+| 本机 / 沙箱 dev（唯一口径） | `npm run dev`（`next dev --webpack`，R4 起显式回退 Turbopack） | 项目根 | 同目录直写（project 模式，路径与历史口径零迁移） |
+| 本机生产 | `npm run build`（standalone；`start`=`node .next/standalone/server.js`——`next start` 与 output:standalone 冲突已实测废弃，条目 65） | 项目根 | 同目录直写（project 模式） |
+| 发布部署 | `node server.js`（release 包内 standalone） | 包内 standalone | 包内目录（首次为快照副本，project 模式） |
+| 无服务器（Vercel/Bolt 等） | 平台托管函数 | **只读**（如 /var/task） | **/tmp/qinghuabu-runtime**（tmp 模式；跨实例不共享、冷启动失忆，见 DEPLOY §六） |
 
+> 目录推导唯一真源 = `server/runtimeStorage.js`：① env `RUNTIME_DATA_ROOT` 显式覆盖 → ② cwd 真实写探测（可写且含 package.json）→ ③ /tmp 兜底。读方（asset 路由/AgentB 附图/cleanup/releasePackage）与写方同源取目录，任何形态不漂移。repo 只读资产（fonts/row-player/知识库/package.json）走 `repoAssetPath()`（cwd 相对）+ `outputFileTracingIncludes` 入函数包。
 > 2026-10-30 收口：`scripts/prod-serve.sh` / `daemonize_prod.py` 已删除，禁止任何 bash 包装启动或第二套 Next 进程。

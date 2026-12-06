@@ -1,8 +1,9 @@
 # 页面与 API 交互分析（页面视角 · 施工初始化交付物）
 
-> 基准：`qinghuabu-teaching-workbench 1.0.0` · commit `bd17ab8` 后工作树（R5 施工初始化）· 2026-12-06
+> 基准：`qinghuabu-teaching-workbench 1.0.0` · commit `34e5a5c` 后工作树（R7 勘探复验）· 2026-12-06
 > 事实口径：以实际代码为唯一事实。行号为 **R5 施工后**口径，会随施工漂移，**以符号名为准**。
-> 文档分工：本文档管「页面/组件/触发」视角；`doc/BUSINESS_FLOW.md` 管服务/API 视角；`doc/sop/*.mmd` 管流程图；`doc/问题清单.md` 管问题。
+> R6/R7 影响核对：R6 只动 server 侧存储推导（runtimeStorage 唯一真源，前端零改动），本文档全部行号与触发口径 R7 复验仍成立；存储落盘位置按运行形态分流（见 `doc/BUSINESS_FLOW.md` §5）。
+> 文档分工：本文档管「页面/组件/触发」视角；`doc/BUSINESS_FLOW.md` 管服务/API 视角；`doc/sop/*.mmd` 管流程图；`doc/问题清单.md` 管问题；`doc/勘探报告-2026-12-06.md` 管七步勘探总账。
 
 ---
 
