@@ -84,7 +84,7 @@ export function resolveUserCredentials(body, defaultModel = null) {
   const model = String(body?.model || fallbackModel || '').trim()
   if (!apiKeyRaw) throw Object.assign(new Error('缺少 apiKey：请在前端「Agent 配置」里填写用户自己的 API Key（支持多个以逗号,或，隔开轮询）'), { code: 'MISSING_API_KEY' })
   if (!endpoint) throw Object.assign(new Error('缺少 endpoint：请在前端「Agent 配置」里填写完整接口 URL'), { code: 'MISSING_ENDPOINT' })
-  if (!model) throw Object.assign(new Error('缺少 model：请在前端「Agent 配置」里填写支持多模态的模型名'), { code: 'MISSING_MODEL' })
+  if (!model) throw Object.assign(new Error('缺少 model：请在前端「Agent 配置」里填写模型名（Agent A 识题 / Agent B 生成链路需支持多模态）'), { code: 'MISSING_MODEL' })
 
   const apiKeys = parseApiKeys(apiKeyRaw)
   if (apiKeys.length === 0) {

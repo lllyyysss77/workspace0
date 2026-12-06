@@ -22,11 +22,11 @@ function extractJsonFromText(text) {
 // 字段级 merge：只覆盖知识点相关字段，其他字段保持原样（防上游乱改）
 
 // （与 buildStep1Handoff 生产端、B/Check 消费端同位；旧顶层 merge 会造出幽灵字段且真值滞留旧档）
-// ★ 2026-11-30 export：纯加法导出供哨兵 test-refine-slim-contract.mjs 直测（防桩漂移），行为零变化
+// refine 白名单字段（与 buildStep1Handoff 生产端字段对齐）
 const REFINE_TOP_FIELDS = ['relatedKnowledge']
 const REFINE_NESTED_FIELDS = ['teachingFocus', 'keyFormulaList', 'formulaHints', 'commonMistakes']
 
-export function mergeKnowledgeFields(original, refined) {
+function mergeKnowledgeFields(original, refined) {
   if (!refined || typeof refined !== 'object') return original
   const merged = { ...original }
   for (const field of REFINE_TOP_FIELDS) {

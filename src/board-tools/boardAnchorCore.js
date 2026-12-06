@@ -3,9 +3,9 @@
  *
  * 同源纪律：findRange / sameBoardLine / tokenizeLine / readBrace 四函数体与 row-player.html
  *   内嵌版【字节级一致】——本文件是它们的唯一 ESM 真源（供生成工作台校验消费）；row-player
- *   三胞胎（root/public/dist）md5 铁律零触碰，播放器行为零变化。镜像对拍哨兵
- *   scripts/test-player-mirror-parity.mjs B13 锁死两版行为+源文本不漂移：
- *   改这里必须同步改 row-player.html 并过五重门；改那里同理（哨兵会当场揪出半边改）。
+ *   三胞胎（root/public/dist）md5 铁律零触碰，播放器行为零变化。镜像对拍哨兵已于
+ *   2026-12-02 随哨兵体系删除，现为人工同步镜像、无自动守卫：
+ *   改这里必须同步改 row-player.html 并实跑对拍；改那里同理（半边改只能靠人工对拍发现）。
  *
  * 消费方：AgentBDirect.actionAnchorStatus（生成期「锚定存在性校验」）。
  *   旧实现 pool.includes 字符串近似无视行界与 occurrence——校验放行、播放器拒画
@@ -85,7 +85,7 @@ function tokenizeLine(s){
   return toks;
 }
 
-/* ★ 中英词汇桥（与 row-player drawAction 内联桥同字面量，哨兵 B13 锁死）：
+/* ★ 中英词汇桥（与 row-player drawAction 内联桥同字面量，人工对拍维护）：
    rows.stage 中文硬约束（prompt.js「题目/分析/解答/总结」）↔ target.region 英文白名单
    （textTargetRegistry VALID_REGIONS）——契约两侧本就两套词汇，校验与执行器单点归一。 */
 const REGION_STAGE_ZH = { analysis: '分析', solution: '解答', summary: '总结' };

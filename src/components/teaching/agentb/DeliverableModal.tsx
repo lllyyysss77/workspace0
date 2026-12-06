@@ -38,7 +38,7 @@ export default function DeliverableModal({
     <Dialog open={open} onOpenChange={(o) => { if (!o) onClose() }}>
       <DialogContent className="max-w-[640px] w-full max-h-[88vh] flex flex-col p-0 gap-0 overflow-hidden shadow-2xl border">
         <DialogHeader className="p-5 px-6 pb-4 border-b shrink-0 bg-muted/10">
-          <DialogTitle className="text-base sm:text-lg font-semibold">🎉 教学视频素材参数产物单页已生成</DialogTitle>
+          <DialogTitle className="text-base sm:text-lg font-semibold">🎉 教学视频素材交付单页已生成</DialogTitle>
         </DialogHeader>
 
         <div className="flex-1 overflow-y-auto overscroll-contain p-6 min-h-0 deliverable-modal-body">
@@ -50,7 +50,7 @@ export default function DeliverableModal({
             </p>
             <div className="flex flex-wrap gap-4 justify-center">
               <Button size="lg" className="btn-modal-open-deliverable" onClick={onOpenDeliverablePage}>
-                <Eye className="h-4 w-4" /> 立即打开 HTML 产物单页
+                <Eye className="h-4 w-4" /> 立即打开 HTML 交付单页
               </Button>
               <Button size="lg" variant="outline" onClick={onDownloadReleasePackage}>
                 <FileArchive className="h-4 w-4" /> 下载标准交付包 (ZIP)

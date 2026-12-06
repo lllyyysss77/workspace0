@@ -314,7 +314,7 @@ export async function handleAgentBV2Request(req, res) {
 
     // ★ 附图默认开（2026-12-04）：删掉按模型名猜视觉能力的白名单门禁——
     // 旧白名单（vision/4o/claude/gemini 关键词）把默认预设 agnes-3.0-flash 和 GLM 系全数拦下，
-    // 图读到了也在这一步被静默丢弃，而 resolveUserCredentials 的报错文案还写着“请填写支持
+    // 图读到了也在这一步被静默丢弃，而 resolveUserCredentials 的报错文案曾写着“请填写支持
     // 多模态的模型名”，门禁与系统预期直接矛盾。现在：图在就随请求发 image_url（Anthropic
     // 通道 toAnthropicContent 自动转 base64 block）；纯文本网关若拒收附图，走上方
     // !response.ok 的 4xx 报错链——可见、可换模型，不再静默。

@@ -59,7 +59,7 @@ export const HANDWRITING_FONT_CHOICES = [
 ]
 export const HANDWRITING_FONT_CHOICE_DEFAULT = 'lijian'
 // ★ v2.4 完整字体栈（与 row-player.html HAND_FONT_STACKS 块同步镜像；值级一致由
-//   test-font-single-source H2 哨兵 noWs 压缩比对锁死，改栈先跑哨兵）
+//   人工同值维护——自动对拍哨兵已于 2026-12-02 删除，改栈必须双侧同改并实测字体加载）
 //   默认态（lijian）顺序：490 栗壳坚坚体（主）→ 507 平方乔木体 → 157 平方韶华体 → 511 平方上上谦体
 //   → 510 平方三生体 → 509 平方韶拓体 → 系统楷体
 export const HANDWRITING_FONT_STACK = [

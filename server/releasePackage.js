@@ -81,7 +81,7 @@ function buildReadme({ projectCode, createdAt, problemText, rowsCount, mp4Guide 
     '  页面内点「录制」按钮 → 播放一遍 → 自动下载 .webm 录像，再二选一转成 MP4：',
     '  方法A（零门槛）：把 webm 拖进剪映（CapCut）→ 直接导出 MP4。',
     `  方法B（命令行）：${mp4Guide}`,
-    '  （板书字体 CDN 需联网；离线打开时会回退为系统手写字体，不影响播放。）',
+    '  （板书字体已本地化随包 board/fonts/，零 CDN 依赖，离线可正常手写体播放。）',
     '',
     '四、验收',
     '  打开 manifest.json 核对 files 列表的 md5 值即可确认交付包完整性。',
@@ -93,7 +93,7 @@ function buildReadme({ projectCode, createdAt, problemText, rowsCount, mp4Guide 
 }
 
 /**
- * 组装交付包文件集合（纯数据，不含 zip；供测试直测与 handler 消费）。
+ * 组装交付包文件集合（纯数据，不含 zip；由 deliverableStoreHandler 调用）。
  * @param {object} input
  * @param {object} input.deliverable 交付物 JSON（盘上档，出口①已归一；此处幂等再归一）
  * @param {string} input.projectCode 项目编码

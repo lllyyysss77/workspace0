@@ -1,5 +1,6 @@
 # 板书子系统 · 资源清单（阶段一交付物 1/3）
 
+> ⚠ **历史存档文档（2026-12-06 R5 标注）**：本文写作于 Vue 时代（组件为 `.vue`），`roughDrawingTool.js` / `drawIntentTool.js` 等文件已删除，相关条目为当时快照，**不代表现状**。现行架构见 `doc/页面与API分析.md`、`doc/BUSINESS_FLOW.md` 与 `doc/sop/00-系统全景设计规划图.mmd`；文件清单以实际代码为准（本仓 board-tools 现存 7 文件：boardAnchorCore/boardToolCatalog/boardToolTiming/handActionScheduler/roughNotationTool/stableHash/textTargetRegistry）。
 > 来源：refactor-discovery 阶段一 X-RAY 四层扫描。覆盖 `src/board-tools/`、`src/components/`、`src/services/`、`src/utils/` 中与板书相关的模块。
 > 核验日期：2026 勘察轮次。所有结论均基于真实代码读取（verified code is truth）。
 

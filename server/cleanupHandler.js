@@ -117,6 +117,3 @@ export function handleCleanupRequest(req, res) {
     return sendJson(req, res, 500, { ok: false, error: error?.message || String(error) })
   }
 }
-
-// 供测试与上层复用
-export { cleanupGeneratedFiles, collectKeepSet }

@@ -6,8 +6,7 @@
    存储格式：{ rows, model, usage, createdAt, handoffFilename } */
 
 import { writeFileSync, readFileSync, existsSync, readdirSync, mkdirSync } from 'fs'
-import { resolve, dirname } from 'path'
-import { fileURLToPath } from 'url'
+import { resolve } from 'path'
 
 const __dirname = resolve(process.cwd(), "server")
 const projectRoot = resolve(__dirname, '..')
@@ -124,5 +123,5 @@ export function listResultFiles() {
 
 
 // 唯一读方 check-agent revert 链已整链移除；knowledgeRefineHandler 用的是其文件内自建的一套，互不相干
-// （注：knowledge 侧备份链已随 revert 链一并移除；handoff 实体目录为 var/handoff/（2026-12-04 勘误：旧注释写 public/handoff/ 为过期描述），不在 /api/cleanup 清扫范围，
+// （注：knowledge 侧备份链已随 revert 链一并移除；handoff 实体目录为 var/handoff/（旧注释写 public/handoff/ 为过期描述），在 /api/cleanup 清扫范围内——keep 集合保活 current 指针、指向实体及其引用的音图资产。）
 

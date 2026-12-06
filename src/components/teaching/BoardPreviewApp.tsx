@@ -1,6 +1,6 @@
 'use client'
 
-/* 教学板书 · 视频素材参数产物单页 / 全屏画布
+/* 教学板书 · 视频素材交付单页 / 全屏画布
  * 功能：
  *   1. 锁定 1726 × 980 画布比例，防止任何全屏或缩放畸变
  *   2. 呈现专业级参数框（题目信息、真画布四区落点坐标、讲题五字段时序表、下游流水线 JSON）
@@ -671,7 +671,7 @@ export default function BoardPreviewApp() {
       description: isReady
         ? `题目文本已就绪（共 ${text.length} 字），画布题目区正常渲染展示。`
         : '尚未检测到题目文本或题目尚未在「第 1 步 贴题识别」中完成识别落位与确认。',
-      guide: '请返回「第 1 步 贴题识别」页面，上传清晰题目截图或粘贴题文，完成落位并点击「确认使用此题」，确保交付微课具备完整题面板书。',
+      guide: '请返回「第 1 步 贴题识别」页面，上传清晰题目截图或粘贴题文，完成落位并点击「确定进入生成表」，确保交付微课具备完整题面板书。',
       actionText: '前往「第 1 步 贴题识别」',
       actionHref: '/',
     }
@@ -942,7 +942,6 @@ export default function BoardPreviewApp() {
               <span>分区辅助线</span>
             </label>
 
-            {}
             <div className="nav-font-switch" title="板书手写字体：切换后写入交付档（播放页 / 导出同步生效）">
               <div className="text-xs text-muted-foreground mb-1">
                 💡 解方程推荐使用：平方韶华体
@@ -969,7 +968,6 @@ export default function BoardPreviewApp() {
           </div>
 
           <div className="nav-right-actions">
-            {}
             {layoutEditMode && (
               <Button
                 size="sm"
@@ -1211,7 +1209,7 @@ export default function BoardPreviewApp() {
               <div className="tab-pane-content tab-rows-pane" style={activeTab === 'rows' ? undefined : { display: 'none' }}>
                 {!rows.length ? (
                   <div className="empty-hint-card">
-                    <InfoCircleOutlined /> 暂无五字段生成数据，可在生成器中点击「生成产物单页」同步
+                    <InfoCircleOutlined /> 暂无五字段生成数据，可在生成器中点击「生成交付单页」同步
                   </div>
                 ) : (
                   <div className="execution-table-wrap">
@@ -1405,7 +1403,6 @@ export default function BoardPreviewApp() {
             </div>
           </div>
 
-          {}
           <div className="precheck-format-tips">
             <div className="format-tips-header">
               <InfoCircleOutlined className="guide-icon" />

@@ -2,7 +2,7 @@
 
 > 面向接手人 / 运维 / 交付负责人。本文 = 两种交付物的标准 + 部署全流程 + 验收口径。
 > 原则：**没有验证过的代码不要说"好了"**——一切以本文验收口径为准。
-> 基准：`qinghuabu-teaching-workbench 1.0.0` · Next.js 16.1.1（App Router + Turbopack）· 2026-12-05 复验
+> 基准：`qinghuabu-teaching-workbench 1.0.0` · Next.js 16.1.1（App Router + Webpack 回退模式，dev/build 显式 `--webpack`，R4 返修）· 2026-12-06 R5 复验
 > **2026-12-05 校准**：`scripts/build-release.sh` 已不在仓内，程序交付包改走「四、启动」的生产链（`bun run build` → `build-zcode-stage.sh` → `build_delivery_package.py`）；标准成品包请走工作台 Agent B「下载标准交付包 (ZIP)」或 `GET /api/deliverable/export?projectCode=...`。`bunx tsc --noEmit` 全仓 0 错（examples 目录已删）。
 
 ---
@@ -52,7 +52,7 @@ deliverable-{项目编码}/
   README.txt                      客户使用说明（UTF-8 BOM，含 webm→MP4 转换指引）
 ```
 
-- 播放页内资源引用为相对路径（`../audio-cache/`），**http 与 file:// 双击双协议均可命中**，离线可用（板书字体 CDN 需联网，离线回退系统手写字体）。
+- 播放页内资源引用为相对路径（`../audio-cache/`），**http 与 file:// 双击双协议均可命中**，离线可用（板书字体已本地化随包 `board/fonts/`，零 CDN 依赖）。
 - `manifest.json` 的 `missing` 数组 = 档里引用了但文件已被清理的资源（如 cleanup 后的题目图）——**导出时如实披露，不炸包**；`external` = 外链资源（不入包）。
 - 验收脚本口径：逐文件核对 `bytes` + `md5`（manifest 不含自身，自指不成立）。
 
@@ -62,7 +62,8 @@ deliverable-{项目编码}/
 
 | 项 | 要求 |
 |---|---|
-| Node.js | ≥ 20（bun ≥ 1.x 更佳，本仓锁文件为 bun.lock） || 端口 | 3000（单端口，全部 API/页面同源） |
+| Node.js | ≥ 20（bun ≥ 1.x 更佳，本仓锁文件为 bun.lock） |
+| 端口 | 3000（单端口，全部 API/页面同源） |
 | 系统 | Linux / macOS / Windows（standalone 自带精简 node_modules） |
 
 ## 三、环境变量清单（.env / .env.local）
@@ -72,7 +73,7 @@ deliverable-{项目编码}/
 | 变量 | 用途 | 缺省行为 |
 |---|---|---|
 | `FISH_AUDIO_API_BASE_URL` | Fish Audio TTS 接入点 | `https://api.fish.audio` |
-| `FISH_AUDIO_API_KEYS` | TTS 密钥（**多枚半角逗号分隔，逐请求轮询+故障自动切换**） | 未配置则 TTS 合成不可用（页面明确报错） |
+| `FISH_AUDIO_API_KEYS` | TTS 密钥（**多枚半角逗号分隔，逐请求轮询+故障自动切换**） | 未配置时走代码内置 3 把演示密钥兑底（问题清单 0-2，P0 不可动区） |
 | `FISH_AUDIO_MODEL` | TTS 模型 | `s2.1-pro-free` |
 | `FISH_AUDIO_REFERENCE_ID` | 复刻音色参考 | 内置默认 |
 | `NEXT_PUBLIC_AI_API_ENDPOINT` | Agent A/B 大模型接入点（前端读） | 用户在工作台「Agent 配置」抽屉填写（localStorage 持久化） |
@@ -80,7 +81,7 @@ deliverable-{项目编码}/
 | `NEXT_PUBLIC_AI_API_MODEL` | 多模态识别模型名（前端读） | 同上 |
 | `NEXT_PUBLIC_AI_CHECK_MODEL` | 审校 Agent 专用模型（前端读） | 同上 |
 
-> 大模型密钥可走 env 预设，也可走页面配置（后者优先，适合逐客户交付）。TTS 密钥**只走 env**。
+> 大模型密钥可走 env 预设，也可走页面配置（后者优先，适合逐客户交付）。TTS 密钥可走 env，未配置时用内置演示密钥池（转公开前必须轮换）。
 
 ## 四、启动
 
@@ -142,7 +143,7 @@ location / { proxy_pass http://127.0.0.1:3000; proxy_set_header Host $host; prox
 
 - **TTS 报限流/并发**：免费档有并发限制；多枚 key 自动轮询，批量合成已按 3 并发波次推进，勿调高。
 - **交付物被清了**：`/api/cleanup` 按档引用保活清理 audio-cache/pic/board-result；误清后重走交付链路即恢复（export 对缺失资源如实披露进 manifest.missing）。
-- **板书字体不对**：字体 CDN（fontsapi.zeoseven.com）需外网可达；离线自动回退系统手写字体，不影响播放。
+- **板书字体不对**：字体已本地化（`public/fonts/` 本地 TTF + `board-local.css`，零 CDN 依赖）；交付包内含 `board/fonts/`，解压后若字体异常先检查包完整性（manifest md5）。
 - **改了播放器**：`public/row-player.html` 是唯一真身，改后交付物模板随 renderDeliverableHtml 生效；var/deliverable 内嵌副本不回写。
 - **沙箱网关**：本仓开发环境经 Caddy 网关（XTransformPort 查询参数机制），生产部署无此层。
 

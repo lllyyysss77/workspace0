@@ -46,7 +46,7 @@ export const TOPIC_IMAGE_W_PCT = 38
  * 两个值系并存导致「同一缺省场景、不同页面见到不同默认」。现统一为程序规划真产物：
  * planLabelsFromTopic 走纯文字竖版规划，产 question{6,13.2,40.4} + analysis{6,40.62,44,54.38}
  * + solution/summary + 全标签九键。此后所有 fallback 一律 import 此处，禁止手抄数字
- * （scripts/test-board-layout-single-source.mjs 哨兵锁死）。 */
+ * （单一真源，自动哨兵已删；改值需 grep 全仓确认无手抄副本）。 */
 export const DEFAULT_BOARD_PLAN = planLabelsFromTopic({
   topicLabel: BOARD_LAYOUT.topicLabel,
   question: { x: BOARD_LAYOUT.question.x, y: BOARD_LAYOUT.question.y, w: TOPIC_TEXT_W_PCT },

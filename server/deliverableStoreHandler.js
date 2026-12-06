@@ -6,8 +6,7 @@
    支持刷新不丢失、支持历史产物回溯 */
 
 import { writeFileSync, readFileSync, existsSync, readdirSync, mkdirSync, statSync } from 'fs'
-import { resolve, dirname } from 'path'
-import { fileURLToPath } from 'url'
+import { resolve } from 'path'
 import { isOptions, readJsonBody, sendJson } from './http.js'
 import { renderDeliverableHtml, normalizeDeliverableAssetPaths, currentTemplatePath } from './renderDeliverableHtml.js'
 import { buildReleasePackageFiles, zipReleasePackageFiles, releasePackageFilename } from './releasePackage.js'
@@ -29,7 +28,6 @@ import { DEFAULT_BOARD_PLAN } from '../src/utils/boardLayout.js'
 
 const __dirname = resolve(process.cwd(), "server")
 const projectRoot = resolve(__dirname, '..')
-const PUBLIC_DIR = resolve(projectRoot, 'public')
 const DELIVERABLE_DIR = resolve(projectRoot, 'var', 'deliverable')
 const CURRENT_POINTER = resolve(DELIVERABLE_DIR, 'current.json')
 

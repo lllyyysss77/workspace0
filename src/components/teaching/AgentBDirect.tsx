@@ -92,7 +92,7 @@ import {
   applyBoardPlanRevision,
 } from '@/services/stepHandoff.js'
 // ★ Task 60 坐标归一：默认四区布局唯一真源派生（boardLayout.js），本文件 3 处 fallback
-//   原手押的抖动快照值（两组误冻结的历史值系）全部改 import 派生，哨兵锁死不再漂移
+//   原手押的抖动快照值（两组误冻结的历史值系）全部改 import 派生（单一真源，不再手抄）
 import { DEFAULT_BOARD_PLAN } from '@/utils/boardLayout.js'
 
 // 板书锚点查找统一从 boardAnchorCore 导入（唯一 ESM 真源），近似 pool.includes 的镜像实现已退役
@@ -333,7 +333,7 @@ export default function AgentBDirect({ initialHandoff, onBackToStep1 }: AgentBDi
     setBoardFontChoice(readStoredFontChoice())
   }, [])
 
-  // ★ 音色下拉（Fish Audio reference_id）：三处合成口（单行试听/重新生成/批量/修复行）共用此值，禁止字面量；
+  // ★ 音色下拉（Fish Audio reference_id）：全部合成口（单行试听/重新生成/批量语音/保存本地）共用此值，禁止字面量；
   //   跨会话 localStorage 记忆；挂载后再读，SSR 安全
   const [voiceReferenceId, setVoiceReferenceId, voiceReferenceIdRef] = useSyncedRef<string>(VOICE_REFERENCE_DEFAULT)
   useEffect(() => {
@@ -590,7 +590,6 @@ export default function AgentBDirect({ initialHandoff, onBackToStep1 }: AgentBDi
                 className="board-content-input"
                 onChange={(event: any) => updateBoardContent(index, event.target.value)}
               />
-              {}
               <div className="board-delay-edit">
                 <span className="board-delay-edit-label">落笔延迟（秒）：</span>
                 <InputNumber
@@ -1866,7 +1865,7 @@ export default function AgentBDirect({ initialHandoff, onBackToStep1 }: AgentBDi
         ...buildCanvasParams(boardFontChoiceRef.current),
       },
       // handoff 四区布局（真相源）+ Label 坐标（row-player 标签贴纸位置真源）
-      // ★ Task 60：逐键 fallback 改 DEFAULT_BOARD_PLAN 派生（原手押抖动快照值），哨兵锁死
+      // ★ Task 60：逐键 fallback 改 DEFAULT_BOARD_PLAN 派生（原手押抖动快照值）
       boardPlan: {
         canvas: { w: CANVAS_SIZE.width, h: CANVAS_SIZE.height },
         topicLabel: hbp.topicLabel || DEFAULT_BOARD_PLAN.topicLabel,
@@ -1958,10 +1957,10 @@ export default function AgentBDirect({ initialHandoff, onBackToStep1 }: AgentBDi
   }
 
 
-  // 固化生成最终交付产物单页：写入 var/deliverable/ 永久文件，刷新不丢失
+  // 固化生成交付单页：写入 var/deliverable/ 永久文件，刷新不丢失
   async function generateDeliverablePage() {
     if (!rowsRef.current.length) {
-      message.warning('当前无生成内容，请先生成五字段后再固化产物单页')
+      message.warning('当前无生成内容，请先生成五字段后再固化交付单页')
       return
     }
     setDeliverableGenerating(true)
@@ -2006,12 +2005,12 @@ export default function AgentBDirect({ initialHandoff, onBackToStep1 }: AgentBDi
           problemType: localHandoffRef.current?.problemType || '',
         })
         setDeliverableModalOpen(true)
-        message.success('教学视频素材产物单页已成功生成并归档！')
+        message.success('教学视频素材交付单页已成功生成并归档！')
       } else {
-        message.error(`生成产物单页失败：${data.error || '未知错误'}`)
+        message.error(`生成交付单页失败：${data.error || '未知错误'}`)
       }
     } catch (err: any) {
-      message.error(`生成产物单页网络异常：${err.message || String(err)}`)
+      message.error(`生成交付单页网络异常：${err.message || String(err)}`)
     } finally {
       setDeliverableGenerating(false)
     }
@@ -2165,8 +2164,7 @@ export default function AgentBDirect({ initialHandoff, onBackToStep1 }: AgentBDi
   async function applyRefine() {
     if (refineApplyingRef.current) return
     if (!refineResultRef.current?.handoff) return
-    // refineResult 被 Vue ref 代理，handoff 对象带 ReactiveEffect 循环引用
-    // 必须 toRaw + 安全深拷贝脱壳后再发请求，杜绝潜在的不可序列化对象抛错
+    // refineResult 可能带嵌套引用：安全深拷贝脱壳后再发请求，杜绝不可序列化对象抛错
     const proposal = safeDeepClone(refineResultRef.current.handoff)
     setRefineApplying(true)
     try {
@@ -2917,7 +2915,7 @@ export default function AgentBDirect({ initialHandoff, onBackToStep1 }: AgentBDi
         onClose={() => setApiConfigOpen(false)}
       />
 
-      {/* 产物单页生成成功弹窗 */}
+      {/* 交付单页生成成功弹窗 */}
       <DeliverableModal
         open={deliverableModalOpen}
         deliverableResult={deliverableResult}

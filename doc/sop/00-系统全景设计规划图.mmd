@@ -1,8 +1,8 @@
 flowchart TB
     subgraph PAGES["页面层 · 用户可见"]
-        HOME["/ · 主工作台<br/>page.tsx 二态壳<br/>Step1Entry 1582 行 / AgentBDirect 2946 行"]
-        PREVIEW["/board-preview · 画布预览<br/>BoardPreviewApp 1436 行<br/>BoardContentLayer 1441 行 / RealBoardPreview 503 行"]
-        PLAYER["/deliverable/name · 交付播放页<br/>public/row-player.html 2996 行<br/>单文件离线播放器"]
+        HOME["/ · 主工作台<br/>page.tsx 二态壳<br/>Step1Entry 1582 行 / AgentBDirect 2944 行"]
+        PREVIEW["/board-preview · 画布预览<br/>BoardPreviewApp 1433 行<br/>BoardContentLayer 1440 行 / RealBoardPreview 501 行"]
+        PLAYER["/deliverable/name · 交付播放页<br/>public/row-player.html 2993 行<br/>单文件离线播放器"]
     end
 
     subgraph COMPONENTS["组件层 · src/components/teaching"]
@@ -12,7 +12,7 @@ flowchart TB
         BCL["BoardContentLayer<br/>题目层/拖拽/网格/越界 HUD"]
         RBP["RealBoardPreview<br/>L1-L4 分层/动作播放"]
         VT["VisualTimeline<br/>仅 AgentB 使用"]
-        MODS["agentb/ 7 子模块<br/>ToolsCard/ApiConfig/CheckResult<br/>Refine/Knowledge/Deliverable"]
+        MODS["agentb/ 8 文件（7 弹窗卡片 + shared）<br/>ToolsCard/ApiConfig/CheckResult/Refine<br/>Knowledge/Deliverable/HandoffAssetLink"]
     end
 
     subgraph CORE["共享核心层 · 框架无关 JS"]

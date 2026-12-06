@@ -1098,7 +1098,7 @@ const MCTX=(function(){const c=document.createElement('canvas');return c.getCont
 //   改常数只改真源+本块（同值步进），散落字面量已全部收敛至此。
 const SYM=Object.freeze({
   FRAC_SCALE:1,          // 分子/分母 = 板书字号本体（v9 夏夏定档「分子的字号是板书字体的（原来 3/5），分母也是板书字体的」——
-                         //   40→40px，分数行 lineStackRows 按 2 行自然行高，全尺寸填满=老师讲解观感；旧 0.667/0.6/.82em 退役。真源同值，哨兵 A12 对拍）
+                         //   40→40px，分数行 lineStackRows 按 2 行自然行高，全尺寸填满=老师讲解观感；旧 0.667/0.6/.82em 退役。真源同值，人工对拍维护）
   FRAC_MARGIN:0.28,     // 分数 token 两侧余量 ×板书字号（治稀稀拉拉）
   FRAC_STACK_Y:0.28,    // 分数栈中心相对基线上移 ×板书字号（对齐行内数字墨芯中心带）
   FRAC_GAP:0.10,        // 分子/分母墨芯与杆的间隙 ×分数字号
@@ -2186,7 +2186,6 @@ function seekTo(v){
     }
     audioEl.currentTime=seekAudioTime;
     if(playing&&audioEl.paused)playAudioWhenReady(seekAudioTime);
-    if(playing&&audioEl.paused)playAudioWhenReady(seekAudioTime);
   }
   else{ rowHasAudio=false; audioEl.pause(); }   
   T=v; render(v);
@@ -2936,8 +2935,6 @@ function clearBoard(){
   DATA.projectCode='';DATA.problemText='';DATA.rows=[];
   DATA.keepOriginal=false;DATA.imageKind='text_only';
   DATA.problemImage='';DATA.problemImageFallbacks=[];PROBLEM_IMG=null;
-  DATA.problemImage='';DATA.problemImageFallbacks=[];
-  PROBLEM_IMG=null;
   load(DATA);
   return {ok:true};
 }

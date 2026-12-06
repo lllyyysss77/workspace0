@@ -8,7 +8,7 @@
  *   消费端①（DOM 端）src/utils/superFilter.js — `import { SYM }` 构建 DIV_HTML/分数/长横 HTML；
  *   消费端②（画布端）row-player.html — 顶部 `const SYM=Object.freeze({...})` 镜像块（播放器是
  *     单文件离线三胞胎，无法 import src/，按既有镜像惯例内嵌同值块）；
- *   哨兵 scripts/test-board-doctrine.mjs A/B/C/D 四组对拍——真源↔镜像逐值对拍、三端禁字面、旧档绝迹。
+ *   镜像纪律：真源↔row-player SYM 镜像块逐值人工对拍（原 A/B/C/D 哨兵已删）、三端禁字面、旧档绝迹。
  *
  * 各常数出处（实测记档见 superFilter.js / row-player.html 注释）：
  *   - FRAC_SCALE 1        v9 定档 2026-10-25 夏夏「分子的字号是板书字体的（原来 3/5），分母也是
@@ -30,7 +30,7 @@
  *   - SUP_SCALE 0.6      平方/立方上标字号 ×板书字号（2026-11-01 拍板；40px 板书 → 24px 上标「2」「3」）
  *   - SUP_BASE_Y 0.35   上标基线相对行基线上移 ×板书字号（右上角纵向落位；旧名 SUP_RISE 已退役）
  *
- * ⚠ 改这里的值 = 画布/DOM 两端同时生效；改完必跑 node scripts/test-board-doctrine.mjs（A/B/C/D 四组哨兵）。
+ * ⚠ 改这里的值 = 画布/DOM 两端同时生效；改完必须人工对拍 row-player SYM 镜像块并实测一轮播放（自动哨兵已删）。
  */
 export const SYM = Object.freeze({
   // —— 分数（\frac 上下堆叠）——

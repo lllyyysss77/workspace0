@@ -82,7 +82,6 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="zh-CN" suppressHydrationWarning>
-      {}
       <body suppressHydrationWarning>
         <script dangerouslySetInnerHTML={{ __html: FETCH_GUARD_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: FONT_LOADER_SCRIPT }} />

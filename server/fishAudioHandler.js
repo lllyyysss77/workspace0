@@ -1,7 +1,6 @@
 import { createHash } from 'crypto'
 import { existsSync, mkdirSync, writeFileSync, readFileSync } from 'fs'
-import { resolve, dirname } from 'path'
-import { fileURLToPath } from 'url'
+import { resolve } from 'path'
 import { formatMathSpeechToChinese } from '../src/lib/mathAsrConverter.js'
 
 const __dirname = resolve(process.cwd(), "server")
@@ -160,7 +159,7 @@ export async function synthesizeSpeech({
   const allKeys = getApiKeys()
   const candidateKeys = apiKey ? [apiKey] : allKeys
   if (candidateKeys.length === 0) {
-    throw new Error('未配置语音合成 API key：请在 .env 或环境变量设置 FISH_AUDIO_API_KEYS（71 起 source 不再内置密钥）')
+    throw new Error('未配置语音合成 API key：请在 .env 或环境变量设置 FISH_AUDIO_API_KEYS（防御性分支：env 与内置兜底池同时为空才触发）')
   }
 
   let lastError = null

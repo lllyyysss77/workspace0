@@ -4,8 +4,7 @@
    最简存储：接收 base64 直接写文件，不做格式解码验证 */
 
 import { writeFileSync, readFileSync, existsSync, mkdirSync } from 'fs'
-import { dirname, resolve } from 'path'
-import { fileURLToPath } from 'url'
+import { resolve } from 'path'
 import { isOptions, readJsonBody, sendJson } from './http.js'
 
 const __dirname = resolve(process.cwd(), "server")

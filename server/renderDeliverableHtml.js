@@ -1,10 +1,9 @@
 import { readFileSync, existsSync } from 'fs'
-import { resolve, dirname } from 'path'
-import { fileURLToPath } from 'url'
+import { resolve } from 'path'
 // ★ Task 40（2026-10-16）：#017 归一提为前后端共享真源 src/lib/deliverableAssetPaths.js——
 //   客户端导出出口（AgentBDirect downloadDeliverableJson / BoardPreviewApp pipelineJsonString）
 //   此前不归一（服务端双出口已治、客户端 JSON 出口是 #017 同型缺口，file:// 导入必哑），
-//   现四出口同一实现。此处 re-export 维持既有 import 路径（deliverableStoreHandler / 哨兵测试）不破坏。
+//   现四出口同一实现。此处 re-export 维持既有 import 路径（deliverableStoreHandler）不破坏。
 import { normalizeDeliverableAssetPaths } from '../src/lib/deliverableAssetPaths.js'
 
 export { normalizeDeliverableAssetPaths }
@@ -33,11 +32,11 @@ export function currentTemplatePath() {
  * 杜绝多套 HTML 页面分化，统一归拢为单一高保真微课演播交付物
  */
 
-// ★ 防御层：模板头规范矫正（export 供测试直测）
+// ★ 防御层：模板头规范矫正
 // 史上模板首行曾漏尖角括号（!DOCTYPE html>），浏览器无 DOCTYPE 声明
 // 会掉怪异模式（盒模型/行高/字号继承全按 1998 老标准，板书排版对不齐的
 // 隐形根源），且本函数会把病头继承进每个固化导出件。生成时自动补正 + 留痕。
-export function ensureDoctype(html) {
+function ensureDoctype(html) {
   if (/^\s*<!doctype\s+html\s*>/i.test(html)) return html
   // 常见手滑：`!DOCTYPE html>`（漏左尖角括号）→ 原位补上
   const patched = html.replace(/^(\s*)!DOCTYPE(\s+html\s*>)/i, '$1<!DOCTYPE$2')

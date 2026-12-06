@@ -778,7 +778,7 @@ export default function Step1Entry({ onEnterBoardDraft }: Step1EntryProps) {
         imageKind: keepOriginalRef.current ? 'has_diagram' : 'text_only',
         hasSourceImage: Boolean(sourceImageUrlRef.current),
         sourceImageName: sourceImageNameRef.current,
-        // B 图片传输冻结：原图只用于 Agent A 识图，不进入 A -> B handoff。
+        // B 图片传输冻结：图片字节不内联进 handoff JSON，A→B 只传落盘 URL（sourceImageUrl）。
         topicLayout: {
           topicLabel: topicLayout.topicLabel,
           question: topicLayout.question,
@@ -788,7 +788,7 @@ export default function Step1Entry({ onEnterBoardDraft }: Step1EntryProps) {
         },
         boardPlan: boardPlanRef.current,
         showGrid: showGridRef.current,
-        // B 图片传输冻结：快照仍由第 1 步缓存，但不进入 A -> B handoff。
+        // B 图片传输冻结：快照字节不内联，handoff 只携带 screenshotUrl 落盘路径。
         suggestedGrade: suggestedGradeRef.current,
         uncertainItems: uncertainItemsRef.current,
         suggestedLayout: suggestedLayoutRef.current,

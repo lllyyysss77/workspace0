@@ -87,12 +87,10 @@ function rebuildCheckedRow(row, orig) {
 }
 
 
-// 此前 handoff 对象在 handler 里已读到（problemText/commonMistakes 等都拼进了 userContent），
-// 唯独 stageRatioSuggestion 没拼 → Check 只能拿系统提示词里的静态死规则（撑死 3 行）
-// 去砍 B 按 c 类题型配比（分析 25-35%）合规生成的分析行。
-// 双键名兼容与 AgentBDirect 一致（stageRatioSuggestion / 环节配比占比）。
-
-// 自主决定，Check 不做任何行数/占比核对。双键名兼容与 AgentBDirect 一致。
+// 环节配比 guidance 的历史坑：stageRatioSuggestion 曾没拼进 userContent → Check 拿系统提示词
+// 里的静态死规则（撑死 3 行）去砍 B 按 c 类题型配比合规生成的分析行；现已拼入（userContent
+// 构建处调用 buildStageRatioGuidance）。现行口径：行数与配比由 Agent B 自主决定，Check
+// 不做任何行数/占比核对。双键名兼容与 AgentBDirect 一致（stageRatioSuggestion / 环节配比占比）。
 export function buildStageRatioGuidance(ratioData) {
   const sr = ratioData && typeof ratioData === 'object' && !Array.isArray(ratioData)
     ? ratioData.suggestedRatio
@@ -117,8 +115,8 @@ export function buildStageRatioGuidance(ratioData) {
 // Check Agent 允许改动的字段白名单（行数/配比 Agent B 自己决定，收尾金句绝不可删）
 const ALLOWED_FIELDS = new Set(['speech', 'board', 'board_timing', 'actionSpec', 'action_timing', 'answer_error', 'common_mistake', 'structure', 'skillViolation'])
 
-// export 供测试直测（test-check-ratio.mjs / 行数守恒用例）
-export function parseCheckResponse(text, originalRows) {
+// 解析 Check 响应（本函数内含行数守恒钢门；apply 链另有同款校验）
+function parseCheckResponse(text, originalRows) {
   const parsed = parseLLMJson(text)
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
     return { ok: false, error: '返回内容不是 JSON 对象' }
@@ -454,5 +452,3 @@ export async function handleCheckApplyRequest(req, res) {
     })
   }
 }
-
-// ---------- Vite 插件 ----------

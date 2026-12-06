@@ -4,6 +4,7 @@
 
 > 本项目免费开放使用，**开箱即用、零配置**——AI 识别 / 讲解生成 / 语音合成的密钥已内置在代码里，无需申请、无需填任何参数。
 > **2026-12-05 校准**：`bunx tsc --noEmit` 全仓 0 错（曾报错的 `examples/websocket/*` 已随 examples 目录删除）；`public/board-preview.html` 与 `scripts/build-release.sh` 已不在仓。内置密钥是「开箱即用」的保命设计，公开仓库前必须轮换。
+> **2026-12-06 R5 复验**：tsc 0 错、自检五脚本全绿、`node scripts/export-agentb-prompts.mjs` **122 断言全绿**（旧文档「58 断言」口径已过期修正）；dev 起服 `/`、`/board-preview`、`/api/health` 200。页面/组件/触发点分析见 `doc/页面与API分析.md`。
 
 ---
 
@@ -49,7 +50,7 @@
 
 零配置部署：密钥已内置代码，**不依赖任何 .env**（提供 env 仅作覆盖，见 DEPLOY.md）。
 
-开工前先读 `doc/BUSINESS_FLOW.md`（业务流图谱·API 映射表）与 `doc/sop/00-系统全景设计规划图.mmd`（全景架构图）；问题清单见 `doc/问题清单.md`，变更记录见 `doc/变更树.md`。
+开工前先读 `doc/BUSINESS_FLOW.md`（业务流图谱·API 映射表）、`doc/页面与API分析.md`（页面/组件/触发点分析）与 `doc/sop/00-系统全景设计规划图.mmd`（全景架构图）；问题清单见 `doc/问题清单.md`，变更记录见 `doc/变更树.md`。
 
 ## 六、调板书书写速度（唯一流程见 §七）
 
@@ -60,7 +61,7 @@
 ```bash
 bunx tsc --noEmit                        # 类型零错
 bun run build                            # 构建通过
-node scripts/export-agentb-prompts.mjs   # 提示词侧 58 条断言全绿（含 startDelay 预算零超窗）
+node scripts/export-agentb-prompts.mjs   # 提示词侧 122 条断言全绿（含 startDelay 预算零超窗）
 ```
 
 > 注：原哨兵测试体系（`scripts/test-*.mjs` 18 项）与 `accept-agent-b.mjs` 已于 2026-12-02 全部删除（夏夏拍板）；改动验证改为 tsc + build + 手测 + 提示词侧 export-agentb-prompts.mjs 全绿。

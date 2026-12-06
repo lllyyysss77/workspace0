@@ -106,7 +106,7 @@ export async function handleRecognitionRequest(req, res, knowledge = {}) {
     const { response, data } = await requestChatCompletion({
       ...credentials,
 
-      //   （图片+知识库上下文+全量 JSON 输出），视觉模型常见 60-180 秒；旧 60 秒对慢模型必杀
+      // 超时为何取 110s：多模态识题（图片+知识库上下文+全量 JSON 输出），视觉模型常见 60-180 秒；旧 60 秒对慢模型必杀
       //   ——每次都是转圈两分钟后 504，永远走不完第一步。110s 单次尝试在 Vercel maxDuration 120s
       //   函数预算内可完成；超时不重试（慢上游重试=再白等一程，只拖长转圈时间）。
       timeoutMs: 110000,

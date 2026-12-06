@@ -23,8 +23,8 @@ export const RHYTHM_SPEECH_SEC_PER_CHAR = 0.26
 export const HAND_LIFT_GAP_MS = MIN_HAND_LIFT_GAP_MS // 动作抬笔换手间隔（真源 boardToolTiming.js）
 
 // ★ Task 52（2026-10-19 夏夏拍板「234 要统一」）：以下三块口径镜像 row-player 实播轴——
-//   ★ Task 61 起改为「哨兵对拍」而非「人肉两处同改」：scripts/test-player-mirror-parity.mjs B 组
-//   用同一语料双跑本文件与播放器提取代码，分叉即红。行号引用全改函数名锚（旧 L1520/L283 等行号大化石已清）：
+//   ★ 对拍哨兵已于 2026-12-02 删除（原 test-player-mirror-parity B 组），现为人工纪律：
+//   本文件与播放器镜像代码双侧同改并实跑对拍（引用一律函数名锚，旧 L1520/L283 行号大化石已清）：
 //   ① 音频行判定（镜像 row-player isAudioSrc）
 //   ② 板书字数口径（镜像 row-player visualLen / isRuleLine / compile 内 estSpeech 兜底公式）
 //   ③ startDelay 字面语义 + 板书先动作后 + 音频行锁时长锁 gap（镜像 row-player compile 音频铁律段）
@@ -130,7 +130,7 @@ export function calculateBoardWritingDuration(content) {
 // underline duration: <=5 chars 1000ms; >5 chars 1500ms; >10 chars 2000ms.
 // highlight / rough-arrow / draw 已砍（「其他做我怕做不好」）。
 // 旧表 {highlight:1400, underline:1200, circle:1500} 同步废弃。
-// ★ Task 61：六常量改导出——roughNotationTool 手抄副本退役改 import，对拍哨兵锁双侧同值
+// ★ Task 61：五常量改导出——roughNotationTool 手抄副本退役改 import（单一真源，双侧同值）
 export const NOTATION_DURATION_MS = { underline: 1000, circle: 1000 }
 export const UNDERLINE_LONG_MS = 1500        // >5 字
 export const UNDERLINE_XLONG_MS = 2000       // >10 字

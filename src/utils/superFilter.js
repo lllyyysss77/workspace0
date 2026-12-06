@@ -39,7 +39,7 @@
  *     多余即没有价值）。「——」负距闭合：平方乔木体 '—' 墨芯不满步进（实测 adv 20.1px
  *     /墨芯 15px@26px），原生两连断成两截——夏夏「——」是一根连续长横（不是 --），
  *     DOM 第二根 margin-left:-0.25em / 画布第二根 0.70×adv 负步进拼接，不透明墨叠加
- *     不可见（横杆口径两侧镜像，行为对拍哨兵 test-player-mirror-parity A6）。
+ *     不可见（横杆口径两侧镜像，人工对拍维护——自动哨兵已删）。
  *
  * v7 (2026-10-25 晚): 夏夏三教义连发——①默认板书字体换栗壳坚坚体(490)（字体宪法 v2.4，
  *   stepHandoff 真源；DIV_HTML 墨芯常数随栗坚重测：上 -0.510em/下 -0.165em/left +0.125em
@@ -51,7 +51,7 @@
  *
  * v8 (2026-10-25 归一化): 夏夏拍板「归一化，合并提取文件统一管理」——本文件与画布端
  *   row-player.html 的分数/除号/长横版式常数，全部收敛到 src/utils/board-doctrine.js
- *   单一真源（SYM 对象），本文件 import 消费、播放器内嵌同值镜像块；哨兵 A10/A11/A12 锁口径。
+ *   单一真源（SYM 对象），本文件 import 消费、播放器内嵌同值镜像块；镜像无自动守卫，改值双侧同改。
  *
  * v9 (2026-10-25): 夏夏两教义连发——①分数字号定档：分子/分母 = 板书字号本体（FRAC_SCALE 1，
  *   40→40px——「分子的字号是板书字体的（原来是 3/5），分母也是板书字体的」，分数行按 2 行自然
@@ -244,7 +244,7 @@ export function normalizeBoardLine(s) {
   // ①' 字面量 \n 还原：排除 \n 开头的 LaTeX 命令（\neq \not \notin \nabla）与单字母变量（\nS \na \nu，
   //     单字母后随边界视为变量不还原）；多字母非命令如 \nstep 视为转义损伤还原为换行。
   //     ★ Task 61 与 row-player 镜像统一到同一超集正则（旧窄正则连自家注释宣称保护的 \nS/\na 都护不住），
-  //     行为对拍哨兵 = scripts/test-player-mirror-parity.mjs A 组。
+  //     镜像行为人工对拍（自动哨兵已于 2026-12-02 删除）。
   t = t.replace(/\\r\\n/g, '\n').replace(/\\n(?!(?:eq|ot|abla|otin|e\b|[a-zA-Z]\b))/g, '\n')
   // ② 控制字符 \t \b \v \f 退化为空格
   t = t.replace(/[\t\u0008\u000B\u000C]+/g, ' ')
@@ -423,7 +423,7 @@ const STACK_CSS = 'display:inline-flex;flex-direction:column;align-items:center;
  * ⚠ '——' 渲染层须负距闭合（字体 '—' 墨芯不满步进，原生两连断两截）：
  *   DOM 第二根 margin-left / 画布第二根步进均为真源 board-doctrine.js SYM.DASH_CLOSE_* 常数。
  *   不透明墨叠加不可见。
- * 行为对拍哨兵：test-player-mirror-parity A6（播放器 §5c 镜像节同语料双跑）。
+ * 镜像行为人工对拍：播放器 §5c 镜像节同语料双端实跑（自动哨兵已删）。
  */
 export function barCharsFor(num) {
   return String(num == null ? '' : num).length > 3 ? '——' : '-'

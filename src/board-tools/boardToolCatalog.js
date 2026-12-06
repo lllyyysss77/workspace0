@@ -39,7 +39,7 @@ export function createBoardToolRuntime({
   const scheduler = createHandActionScheduler()
   const preparedPlans = new Set()
 
-  // 路径自身抛 ReferenceError 炸死整批播放（复现见 scripts/test-board-tool-catalog.mjs）。
+  // 路径自身抛 ReferenceError 炸死整批播放（历史复现记录）。
   function degradedPlan(action, type) {
     const order = Number.isFinite(action?.order) ? Math.round(action.order) : 1
     return {

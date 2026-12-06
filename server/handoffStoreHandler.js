@@ -5,15 +5,13 @@
    A 写、修缮层改写、B 读，三者完全解耦 */
 
 import { writeFileSync, readFileSync, existsSync, readdirSync, mkdirSync } from 'fs'
-import { resolve, dirname } from 'path'
-import { fileURLToPath } from 'url'
+import { resolve } from 'path'
 import { isOptions, readJsonBody, sendJson } from './http.js'
 // 画布参数唯一真源在 src/services/stepHandoff.js，此处只复用，不复制字面值
 import { buildCanvasParams } from '../src/services/stepHandoff.js'
 
 const __dirname = resolve(process.cwd(), "server")
 const projectRoot = resolve(__dirname, '..')
-const PUBLIC_DIR = resolve(projectRoot, 'public')
 const HANDOFF_DIR = resolve(projectRoot, 'var', 'handoff')
 const CURRENT_POINTER = resolve(HANDOFF_DIR, 'current.json')
 

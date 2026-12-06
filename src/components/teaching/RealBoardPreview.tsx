@@ -396,7 +396,6 @@ export default function RealBoardPreview({
         onClick={onClick}
       >
         <div className="board-layer board-layer-l1" data-board-layer="L1">
-          {}
           <img
             className="board-paper"
             src={backgroundImageUrl || canvasImageUrl}
@@ -405,7 +404,6 @@ export default function RealBoardPreview({
           />
         </div>
 
-        {}
         {!backgroundImageUrl && (
           <BoardContentLayer
             problemText={problemText}

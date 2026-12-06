@@ -1292,7 +1292,6 @@ export default function BoardContentLayer({
         </>
       )}
 
-      {}
       {zoneEditable && showExtraLabels && (
         <>
           {zoneEditList.map((z) => (
