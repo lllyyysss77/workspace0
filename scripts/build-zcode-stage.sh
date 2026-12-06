@@ -14,10 +14,16 @@ cp "$SRC/server.js"            "$STAGE/server.js"
 cp "$SRC/package.json"         "$STAGE/package.json"
 cp -a "$SRC/.next"             "$STAGE/.next"
 cp -a "$SRC/node_modules"      "$STAGE/node_modules"
-cp -a "$SRC/src"               "$STAGE/src"
-cp -a "$SRC/server"            "$STAGE/server"
+# src/ 与 server/ 统一取项目根源码：Turbopack standalone 会把源码文件原样带进产物，
+# Webpack standalone 则整体打进 chunk、产物里没有这两个目录；统一从项目根取源，
+# 保证两种打包器下 stage 布局一致（多余文件不被读取，惰性无害）
+cp -a "$ROOT/src"              "$STAGE/src"
+cp -a "$ROOT/server"           "$STAGE/server"
 
 # 2) cwd 相对读取的运行期资源
+# var/ 是 gitignore 产物，干净克隆 / 沙箱回收后不存在：组包前补齐空目录
+# （应用运行期按「文件系统即存储、指针自愈」设计自建，这里只保证组包不挂）
+mkdir -p "$ROOT/var/handoff" "$ROOT/var/deliverable"
 cp -a "$SRC/public"            "$STAGE/public"     # fonts/row-player/pic/audio-cache/board-result
 cp -a "$ROOT/var"              "$STAGE/var"        # handoff + deliverable 种子数据
 cp -a "$ROOT/doc"              "$STAGE/doc"        # 知识库 knowledge-a.compact.json（运行期读取）
