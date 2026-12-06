@@ -3,8 +3,8 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "dev": "next dev -p 3000 2>&1 | tee dev.log",
-    "build": "next build",
+    "dev": "next dev --webpack -p 3000 2>&1 | tee dev.log",
+    "build": "next build --webpack",
     "postbuild": "node scripts/postbuild.mjs",
     "start": "node .next/standalone/server.js",
     "lint": "eslint ."
